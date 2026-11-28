@@ -14,6 +14,12 @@ import org.junit.jupiter.api.Test
 class UtilsTest {
 
     @Test
+    fun test_isXray() {
+        // A new applicationId must not silently switch the app to the non-Xray code paths
+        assertTrue(Utils.isXray())
+    }
+
+    @Test
     fun test_parseInt() {
         assertEquals(Utils.parseInt("1234"), 1234)
     }

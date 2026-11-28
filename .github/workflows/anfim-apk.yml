@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - master
+      - 'anfim/**'
 
 permissions:
   contents: read
@@ -19,6 +20,27 @@ jobs:
       with:
         submodules: 'recursive'
         fetch-depth: '0'
+
+    - name: Setup Java
+      uses: actions/setup-java@v6
+      with:
+        distribution: 'temurin'
+        java-version: '21'
+
+    # Checked first so a wrong secret fails in seconds, not after the native build.
+    - name: Prepare signing key
+      env:
+        KEYSTORE_BASE64: ${{ secrets.APP_KEYSTORE_BASE64 }}
+        KEYSTORE_PASSWORD: ${{ secrets.APP_KEYSTORE_PASSWORD }}
+        KEY_ALIAS: ${{ secrets.APP_KEYSTORE_ALIAS }}
+        KEY_PASSWORD: ${{ secrets.APP_KEY_PASSWORD }}
+      run: |
+        for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+          if [ -z "${!name}" ]; then echo "::error::Signing secret $name is empty or missing"; exit 1; fi
+        done
+        printf '%s' "$KEYSTORE_BASE64" | base64 -d -i > "$RUNNER_TEMP/anfim.jks"
+        keytool -list -keystore "$RUNNER_TEMP/anfim.jks" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" > /dev/null \
+          || { echo "::error::Keystore, password and alias do not match"; exit 1; }
 
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
@@ -55,31 +77,49 @@ jobs:
         fileName: 'libv2ray.aar'
         out-file-path: V2rayNG/app/libs/
 
-    - name: Setup Java
-      uses: actions/setup-java@v6
-      with:
-        distribution: 'temurin'
-        java-version: '21'
-
-    # Test build signed with the runner's temporary debug key, no secrets needed.
-    - name: Build APK
+    - name: Unit tests
       working-directory: V2rayNG
       run: |
         echo "sdk.dir=${ANDROID_HOME}" > local.properties
         chmod +x gradlew
         ./gradlew licenseFdroidReleaseReport
-        ./gradlew assemblePlaystoreDebug --stacktrace
+        ./gradlew testPlaystoreDebugUnitTest --stacktrace
+
+    # Signed with the permanent AnfimRoute key, so a new build installs over the previous one.
+    - name: Build signed APK
+      working-directory: V2rayNG
+      env:
+        KEYSTORE_PASSWORD: ${{ secrets.APP_KEYSTORE_PASSWORD }}
+        KEY_ALIAS: ${{ secrets.APP_KEYSTORE_ALIAS }}
+        KEY_PASSWORD: ${{ secrets.APP_KEY_PASSWORD }}
+      run: |
+        ./gradlew assemblePlaystoreRelease --stacktrace \
+          -Pandroid.injected.signing.store.file="$RUNNER_TEMP/anfim.jks" \
+          -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+          -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+          -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+
+    - name: Remove signing key
+      if: always()
+      run: rm -f "$RUNNER_TEMP/anfim.jks"
+
+    - name: Show package, label and certificate
+      run: |
+        for apk in V2rayNG/app/build/outputs/apk/playstore/release/*arm64-v8a*.apk; do
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$apk" | grep -E "^package:|^application-label:"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$apk"
+        done
 
     - name: Upload arm64 APK
       uses: actions/upload-artifact@v7
       with:
         name: AnfimRoute-arm64
-        path: V2rayNG/app/build/outputs/apk/playstore/debug/*arm64-v8a*.apk
+        path: V2rayNG/app/build/outputs/apk/playstore/release/*arm64-v8a*.apk
         if-no-files-found: error
 
     - name: Upload universal APK
       uses: actions/upload-artifact@v7
       with:
         name: AnfimRoute-universal
-        path: V2rayNG/app/build/outputs/apk/playstore/debug/*universal*.apk
+        path: V2rayNG/app/build/outputs/apk/playstore/release/*universal*.apk
         if-no-files-found: error

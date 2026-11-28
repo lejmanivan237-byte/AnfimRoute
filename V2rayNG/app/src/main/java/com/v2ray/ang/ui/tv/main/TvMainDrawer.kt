@@ -36,7 +36,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
@@ -55,10 +54,8 @@ import androidx.tv.material3.NavigationDrawerScope
 import androidx.tv.material3.Text as TvText
 import androidx.tv.material3.lightColorScheme as tvColorScheme
 import com.v2ray.ang.R
-import com.v2ray.ang.ui.mobile.compose.LocalDarkTheme
 import com.v2ray.ang.ui.mobile.compose.AppDivider
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.Image
 import com.v2ray.ang.ui.tv.compose.dpadLogicalHorizontalNavigation
@@ -162,12 +159,11 @@ private fun NavigationDrawerScope.TvMainDrawerContent(
             if (drawerValue == TvDrawerValue.Open) {
                 Box(modifier = Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                        val isDarkTheme = LocalDarkTheme.current
                         Image(
-                            painter = painterResource(R.mipmap.ic_launcher_foreground),
+                            painter = painterResource(R.drawable.ic_launcher_monochrome),
                             contentDescription = null,
                             modifier = Modifier.size(36.dp),
-                            colorFilter = if (isDarkTheme) ColorFilter.tint(Color.White, BlendMode.SrcIn) else null
+                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
                         )
                         AppBrandTitle(
                             style = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.onSurface),
