@@ -405,7 +405,65 @@ nav button.sel svg{stroke-width:2.3;transform:translateY(-1px) scale(1.04)}
 .log{font:11.5px/1.7 ui-monospace,Menlo,monospace;color:var(--sub);padding:14px;overflow-wrap:anywhere;margin-top:14px}
 #toast{position:absolute;left:50%;transform:translateX(-50%) translateY(10px);bottom:calc(var(--nav) + var(--safe-b) + 22px);padding:11px 18px;border-radius:99px;background:var(--sheet);border:1px solid var(--line);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);box-shadow:0 12px 30px -12px rgba(0,0,0,.5);z-index:30;opacity:0;pointer-events:none;transition:.25s var(--ease);font-size:.86em;max-width:calc(100% - 32px);width:max-content;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
-@media (max-height:640px){.orbwrap{margin:22px 0 28px}.timer{font-size:1.7em}}
+/* ---------- First launch ---------- */
+#welcome{position:absolute;inset:0;z-index:15;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;padding:calc(var(--safe-t) + 16px) calc(var(--pad) + 6px) calc(var(--safe-b) + 14px);text-align:center;transition:opacity .45s var(--ease),transform .55s var(--ease)}
+#welcome.leave{opacity:0;transform:scale(1.07);pointer-events:none}
+.welcoming main,.welcoming nav,.welcoming #pages{visibility:hidden;opacity:0;pointer-events:none}
+.welcoming #toast{bottom:calc(var(--safe-b) + 26px)}
+.w-top{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 0}
+.w-mark{position:relative;width:clamp(118px,22vh,168px);aspect-ratio:1;margin-bottom:34px}
+.w-mark::before{content:"";position:absolute;inset:-8%;border-radius:50%;border:1px solid var(--line);background:var(--well);transition:background .5s,border-color .5s}
+.w-mark svg{position:relative;width:100%;height:100%;stroke:var(--accent-ink);overflow:visible}
+.w-mark .ring{stroke-width:87;stroke-dasharray:100 100;transition:opacity .3s}
+.w-mark .stem{stroke-width:40;stroke-dasharray:1 1}
+.w-mark .node-a,.w-mark .node-b{fill:var(--accent-ink);stroke:none;transform-box:fill-box;transform-origin:center}
+.w-in .w-mark .ring{animation:w-ring 1.05s cubic-bezier(.5,0,.15,1) .15s backwards}
+.w-in .w-mark .node-b{animation:w-node .45s var(--spring) .8s backwards}
+.w-in .w-mark .stem{animation:w-stem .4s var(--ease) .95s backwards}
+.w-in .w-mark .node-a{animation:w-node .5s var(--spring) 1.25s backwards}
+@keyframes w-ring{from{stroke-dasharray:0 100;opacity:0}8%{opacity:1}}
+@keyframes w-stem{from{stroke-dashoffset:1;opacity:0}}
+@keyframes w-node{from{transform:scale(0)}}
+.w-title{font-size:min(2.1em,9vw);font-weight:750;letter-spacing:-.03em;line-height:1.1}
+.w-sub{color:var(--sub);margin-top:8px;max-width:19em;min-height:1.35em}
+.w-form{flex:none;display:flex;flex-direction:column;gap:10px;text-align:left}
+.w-in .w-title,.w-in .w-sub{animation:w-rise .55s var(--ease) 1.15s backwards}
+.w-in .w-form{animation:w-rise .6s var(--ease) 1.35s backwards}
+@keyframes w-rise{from{opacity:0;transform:translateY(14px)}}
+.w-input{position:relative;display:flex}
+.w-input .field{padding-right:48px;min-height:54px}
+.w-input .x{position:absolute;right:2px;top:5px}
+.w-input.bad .field{border-color:var(--bad)}
+.w-input.shake{animation:w-shake .4s var(--ease)}
+@keyframes w-shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}
+.w-error{display:flex;gap:8px;align-items:flex-start;color:var(--bad);font-size:.84em;line-height:1.4;padding:0 4px}
+.w-error svg{width:16px;height:16px;margin-top:2px}
+.w-form .btn{flex:none;min-height:52px;font-size:.96em}
+.w-two{display:flex;gap:10px}
+.w-two .btn{flex:1;background:var(--card);border:1px solid var(--line);font-size:.9em}
+.w-skip{min-height:var(--tap);text-align:center;color:var(--sub);font-weight:600;font-size:.9em}
+/* loading and result */
+.w-busy .w-mark .ring{animation:w-load 1.25s cubic-bezier(.45,.15,.55,.85) infinite}
+@keyframes w-load{0%{stroke-dasharray:14 100;stroke-dashoffset:0}50%{stroke-dasharray:62 100;stroke-dashoffset:-20}100%{stroke-dasharray:14 100;stroke-dashoffset:-100}}
+.w-track{position:absolute;inset:0;stroke:var(--line)!important}
+.w-track path{stroke-width:87}
+.w-busy .w-mark .node-a,.w-busy .w-mark .node-b,.w-busy .w-mark .stem{animation:w-wait 1.25s ease-in-out infinite alternate}
+.w-busy .w-mark .stem{animation-delay:.15s}
+.w-busy .w-mark .node-a{animation-delay:.3s}
+@keyframes w-wait{to{opacity:.28}}
+.w-done .w-mark::before{background:var(--tint);border-color:var(--edge)}
+.w-done .w-mark{animation:thump .75s var(--ease)}
+.w-mark .wave{inset:-8%}
+.w-done .w-mark .wave{animation:burst 1.15s cubic-bezier(.15,.7,.3,1) both}
+.w-done .w-mark .wave:nth-of-type(2){animation-delay:.12s}
+.w-done .w-title,.w-done .w-sub,.w-busy .w-sub{animation:swap .38s var(--ease)}
+.w-bar{width:min(220px,70%);height:4px;border-radius:9px;background:var(--well);overflow:hidden;margin-top:18px;visibility:hidden}
+.w-busy .w-bar,.w-done .w-bar{visibility:visible}
+.w-bar i{display:block;height:100%;width:100%;border-radius:9px;background:var(--accent-ink);transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease)}
+.w-cancel{visibility:hidden}
+.w-busy .w-cancel{visibility:visible}
+.w-busy .w-form > :not(.w-cancel),.w-done .w-form > *{visibility:hidden}
+@media (max-height:640px){.w-mark{width:104px;margin-bottom:18px}.w-top{padding:8px 0}.orbwrap{margin:22px 0 28px}.timer{font-size:1.7em}}
 [data-anim="0"] *,[data-anim="0"] *::before,[data-anim="0"] *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:360px){:root{--pad:12px}.row{gap:9px;padding-left:11px;padding-right:11px}.row .ico{width:28px;height:28px}.row.has-ico + .row.has-ico::before{left:48px}.row .lbl{font-size:.95em}header{gap:6px}.tools .ib{width:34px}.demo{display:none}.seg button{flex:1 1 auto;padding:4px 2px;font-size:.78em}}
@@ -430,6 +488,7 @@ nav button.sel svg{stroke-width:2.3;transform:translateY(-1px) scale(1.04)}
   </main>
   <div id="pages"></div>
   <nav class="glass" aria-label="Разделы"></nav>
+  <div id="welcome" hidden></div>
   <div id="overlay"></div>
   <div id="toast" role="status"></div>
   <input type="file" id="photo" accept="image/*" hidden>
@@ -441,7 +500,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const P={
  home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
  server:'<rect x="4" y="4" width="16" height="7" rx="2.5"/><rect x="4" y="13" width="16" height="7" rx="2.5"/><path d="M8 7.5h.01M8 16.5h.01"/>',
- gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>',
+ gear:'<path d="M10.08 4.85L10.50 2.52A9.6 9.6 0 0 1 13.50 2.52L13.92 4.85A7.4 7.4 0 0 1 15.70 5.59L15.70 5.59L17.64 4.23A9.6 9.6 0 0 1 19.77 6.36L18.41 8.30A7.4 7.4 0 0 1 19.15 10.08L19.15 10.08L21.48 10.50A9.6 9.6 0 0 1 21.48 13.50L19.15 13.92A7.4 7.4 0 0 1 18.41 15.70L18.41 15.70L19.77 17.64A9.6 9.6 0 0 1 17.64 19.77L15.70 18.41A7.4 7.4 0 0 1 13.92 19.15L13.92 19.15L13.50 21.48A9.6 9.6 0 0 1 10.50 21.48L10.08 19.15A7.4 7.4 0 0 1 8.30 18.41L8.30 18.41L6.36 19.77A9.6 9.6 0 0 1 4.23 17.64L5.59 15.70A7.4 7.4 0 0 1 4.85 13.92L4.85 13.92L2.52 13.50A9.6 9.6 0 0 1 2.52 10.50L4.85 10.08A7.4 7.4 0 0 1 5.59 8.30L5.59 8.30L4.23 6.36A9.6 9.6 0 0 1 6.36 4.23L8.30 5.59A7.4 7.4 0 0 1 10.08 4.85Z"/><circle cx="12" cy="12" r="3.1"/>',
  power:'<path d="M12 3v9"/><path d="M7 6.5a8 8 0 1 0 10 0"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
  refresh:'<path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/>',
@@ -1236,7 +1295,7 @@ $('main').addEventListener('click',e=>{
   else if(d.act==='power')power();
   else if(d.act==='add')addSheet();
   else if(d.act==='check')toast('Задержка '+(cur().ms||40)+' мс, выход: '+cur().n+' (демо)');
-  else if(d.act==='demo')sheet('Это макет','<p class="flabel">Серверы, трафик, срок, задержка и скорость выдуманы для примера. VPN не подключается, ссылки никуда не отправляются.</p>');
+  else if(d.act==='demo'){const el=sheet('Это макет','<p class="flabel">Серверы, трафик, срок, задержка и скорость выдуманы для примера. VPN не подключается, ссылки никуда не отправляются.</p><div class="btns"><button class="btn main" data-again>Показать первый запуск</button></div>');$('[data-again]',el).onclick=showWelcome}
   else if(d.act==='foldprov')toggleProv(b);
   else if(d.act==='note'){noteOpen=!noteOpen;b.classList.toggle('full',noteOpen);b.setAttribute('aria-expanded',noteOpen)}
   else if(d.act==='toservers')setTab(1);
@@ -1257,7 +1316,100 @@ $('main').addEventListener('click',e=>{
     ['trash','Удалить нерабочие профили',()=>ask('Удалить нерабочие?','Сначала выполни проверку задержки.','Удалить',demo('Нерабочих нет (макет)')),true],
     ['trash','Удалить профили',()=>ask('Удалить профили?','Будут удалены все показанные профили.','Удалить',demo('В макете список не очищается')),true]]);
 });
-apply();renderHome();renderServers();renderSettings();setTab(0);
+/* ---------- first launch ---------- */
+/* In the app this screen shows only while there are no servers. The mockup shows it on every open. */
+const W_ICONS={
+  paste:'<rect x="6" y="4.5" width="12" height="16" rx="2.5"/><path d="M9 4.5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v.5M9.5 11h5M9.5 15h5"/>',
+  qr:'<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM19 14h1M14 19v1"/>'};
+const wi=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${W_ICONS[n]}</svg>`;
+const RING='M747.5 452A210 210 0 1 1 507.5 452';
+const MARK=`<svg class="w-track" viewBox="237.5 204 780 780" aria-hidden="true" style="position:absolute;fill:none;stroke-linecap:round"><path d="${RING}"/></svg>
+  <svg viewBox="237.5 204 780 780" aria-hidden="true"><path class="ring" d="${RING}" pathLength="100"/><path class="stem" d="M627.5 690V364.5" pathLength="1"/>
+  <circle class="node-b" cx="627.5" cy="690" r="32.5"/><circle class="node-a" cx="627.5" cy="364.5" r="53.5"/></svg>`;
+let wTimers=[];
+const wEl=()=>$('#welcome');
+const wLater=(ms,fn)=>wTimers.push(setTimeout(fn,motion()?ms:Math.min(ms,500)));
+const wStop=()=>{wTimers.forEach(clearTimeout);wTimers=[]};
+/* what the app can import: a subscription address or a single server link */
+function wCheck(v){
+  if(!v)return 'Сначала вставьте ссылку';
+  if(/^http:\/\//i.test(v))return 'Это ссылка без шифрования (http). Нужна ссылка, которая начинается с https://';
+  if(/\s/.test(v)||!/^(https|vless|vmess|trojan|ss|socks|hysteria2|hy2|wireguard):\/\/[^/]+/i.test(v))return 'Это не похоже на ссылку. Она начинается с https:// или, например, vless://';
+  return '';
+}
+function showWelcome(){
+  wStop();closeSheet();
+  if(stack.length){stack=[];$('#pages').innerHTML='';$('#app').classList.remove('sub')}
+  const w=wEl();w.hidden=false;w.className='';void w.offsetWidth;w.className='w-in';
+  $('#app').classList.add('welcoming');$('main').inert=$('nav').inert=true;
+  w.innerHTML=`<div class="w-top">
+      <div class="w-mark"><i class="wave"></i><i class="wave"></i>${MARK}</div>
+      <h1 class="w-title">AnfimRoute</h1>
+      <p class="w-sub" role="status">Вставьте ссылку подписки</p>
+      <div class="w-bar"><i></i></div>
+    </div>
+    <form class="w-form" novalidate>
+      <div class="w-input"><input class="field" id="wurl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://" aria-label="Ссылка подписки"><button type="button" class="x" data-wclear aria-label="Очистить поле" hidden>${ic('close')}</button></div>
+      <p class="w-error" role="alert" hidden></p>
+      <button type="submit" class="btn main" data-wmain></button>
+      <div class="w-two"><button type="button" class="btn" data-wqr>${wi('qr')}QR-код</button><button type="button" class="btn" data-wfile>${ic('file')}Из файла</button></div>
+      <button type="button" class="w-skip" data-wskip>Пропустить</button>
+      <button type="button" class="w-skip w-cancel" data-wcancel style="position:absolute;left:0;right:0;bottom:calc(var(--safe-b) + 14px)">Отмена</button>
+    </form>`;
+  const input=$('#wurl'),main=$('[data-wmain]',w);
+  const paint=()=>{
+    const filled=!!input.value.trim();
+    main.innerHTML=filled?`${ic('plus')}Добавить`:`${wi('paste')}Вставить из буфера`;
+    $('[data-wclear]',w).hidden=!filled;
+  };
+  const clearError=()=>{$('.w-error',w).hidden=true;$('.w-input',w).classList.remove('bad')};
+  input.oninput=()=>{clearError();paint()};
+  $('[data-wclear]',w).onclick=()=>{input.value='';clearError();paint();input.focus()};
+  $('.w-form',w).onsubmit=e=>{
+    e.preventDefault();
+    const v=input.value.trim();
+    if(!v){input.value='https://example.com/sub/demo';clearError();paint();toast('Подставлена ссылка-пример (макет)');return}
+    const bad=wCheck(v);
+    if(bad)wError(bad);else wLoad(v);
+  };
+  $('[data-wqr]',w).onclick=demo('Здесь откроется камера (макет)');
+  $('[data-wfile]',w).onclick=demo('Здесь откроется выбор файла (макет)');
+  $('[data-wskip]',w).onclick=()=>{hideWelcome(0);toast('В приложении главный экран будет пустым')};
+  $('[data-wcancel]',w).onclick=()=>{wStop();wState('');wText('Вставьте ссылку подписки')};
+  paint();
+  wLater(2200,()=>w.classList.remove('w-in'));
+}
+function wState(c){const w=wEl();w.className=c;$$('.w-form button,.w-form input',w).forEach(el=>{el.disabled=c==='w-done'||(c==='w-busy'&&!el.hasAttribute('data-wcancel'))})}
+function wText(sub,title='AnfimRoute'){const w=wEl();$('.w-title',w).textContent=title;const p=$('.w-sub',w);p.textContent=sub;replay(p,'in')}
+function wBar(x){$('#welcome .w-bar i').style.transform=`scaleX(${x})`}
+function wError(text){
+  const w=wEl(),box=$('.w-input',w),err=$('.w-error',w);
+  box.classList.add('bad');replay(box,'shake');
+  err.innerHTML=ic('warn')+`<span>${esc(text)}</span>`;err.hidden=false;
+}
+function wLoad(url){
+  wStop();document.activeElement?.blur();
+  $('.w-error').hidden=true;$('.w-input').classList.remove('bad');
+  wState('w-busy');wBar(0);wText('Загружаю подписку…');
+  wEl().scrollTop=0;
+  wLater(60,()=>wBar(.45));
+  /* mockup only: an address containing "error" shows how a failed download looks */
+  if(/error/i.test(url)){wLater(1800,()=>{wState('');wText('Вставьте ссылку подписки');wError('Провайдер не ответил. Проверьте интернет и ссылку, затем нажмите «Добавить» ещё раз.')});return}
+  wLater(1300,()=>{wText('Разбираю список серверов…');wBar(.8)});
+  wLater(2500,()=>{
+    wState('w-done');wBar(1);
+    wText('Найдено: '+nServers(SRV.filter(s=>s.g===PROV).length)+' (пример)','Готово');
+    wLater(1500,()=>hideWelcome(1));
+  });
+}
+function hideWelcome(added){
+  wStop();
+  const w=wEl();
+  $('#app').classList.remove('welcoming');$('main').inert=$('nav').inert=false;setTab(0);
+  w.classList.add('leave');
+  wLater(480,()=>{w.hidden=true;w.innerHTML='';w.className=''});
+}
+apply();renderHome();renderServers();renderSettings();setTab(0);showWelcome();
 </script>
 </body>
 </html>
