@@ -593,4 +593,56 @@
     <string name="action_more">بیشتر</string>
     <string name="action_clear">پاک کردن</string>
     <string name="connection_connected_tv">منپیز هڌ</string>
+
+    <!-- AnfimRoute home and first launch -->
+    <string name="anfim_status_connected">وصل</string>
+    <string name="anfim_status_connecting">ی وصل بۊدن…</string>
+    <string name="anfim_hint_connect">سی وصل بۊدن دۊگمه ن بزنین</string>
+    <string name="anfim_hint_connecting">ی وصل کردن</string>
+    <string name="anfim_hint_no_server">اشتراک ازاف کۊنین ۉ سرور پسند کۊنین</string>
+    <string name="anfim_check_connection">واجۊری اتصال</string>
+    <string name="anfim_no_server">سروری پسند نوابیه</string>
+    <string name="anfim_expand">واز کردن</string>
+    <string name="anfim_collapse">بستن نومگه</string>
+    <string name="anfim_update_sub">وه رۊ کردن اشتراک</string>
+    <string name="anfim_test_sub">آزمایش تأخیر</string>
+    <string name="anfim_sub_settings">سامووا اشتراک</string>
+    <string name="anfim_all_servers">همه سرورا (%1$d)</string>
+    <string name="anfim_usage">%1$s ز %2$s</string>
+    <string name="anfim_used_unlimited">%1$s استفاده وابیه، بی مهدۊدیت</string>
+    <string name="anfim_expired">تموم وابیه</string>
+    <string name="anfim_usage_percent">%1$d%% ز ترافیک استفاده وابیه</string>
+    <string name="anfim_support">پشتیبۊوی</string>
+    <string name="anfim_site">وبگه</string>
+    <string name="anfim_tab_home">حۊنه</string>
+    <string name="anfim_tab_servers">سرورا</string>
+    <string name="anfim_add_subscription">ازاف کردن اشتراک</string>
+    <string name="anfim_updating">ی وه رۊ وابیدن…</string>
+    <string name="anfim_welcome_prompt">لینک اشتراک خوتۊن ن بنین</string>
+    <string name="anfim_welcome_paste">نیادن ز کلیپ‌بورد</string>
+    <string name="anfim_welcome_add">ازاف کردن</string>
+    <string name="anfim_welcome_qr">کود QR</string>
+    <string name="anfim_welcome_file">ز فایل</string>
+    <string name="anfim_welcome_skip">رد کردن</string>
+    <string name="anfim_welcome_close">بستن</string>
+    <string name="anfim_welcome_loading">ی بارگیری اشتراک…</string>
+    <string name="anfim_welcome_done">انجوم وابی</string>
+    <string name="anfim_welcome_found">سرورا جۊرسه: %1$d</string>
+    <string name="anfim_welcome_clear">پاک کردن</string>
+    <string name="anfim_link_field">لینک اشتراک</string>
+    <string name="anfim_err_empty_clipboard">کلیپ‌بورد خالیه</string>
+    <string name="anfim_err_empty">اول ی لینک بنین</string>
+    <string name="anfim_err_http">لینک http:// رمز نواره. ز لینک https:// استفاده کۊنین.</string>
+    <string name="anfim_err_not_link">یو چی لینک نیۊفته</string>
+    <string name="anfim_err_no_answer">سروری نرسی. لینک ۉ اینترنت ن واجۊری کۊنین.</string>
+    <string name="anfim_err_nothing">مین ای متن سروری نی</string>
+    <string name="anfim_err_exists">ای اشتراک زیتر ازاف وابیه</string>
+    <plurals name="anfim_server_count">
+        <item quantity="one">%1$d سرور</item>
+        <item quantity="other">%1$d سرور</item>
+    </plurals>
+    <plurals name="anfim_days_left">
+        <item quantity="one">%1$d رۊز مهنده</item>
+        <item quantity="other">%1$d رۊز مهنده</item>
+    </plurals>
 </resources>

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Bitmap
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -34,6 +35,12 @@ import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.SettingsManager
 import com.v2ray.ang.handler.SubscriptionUpdater
 import com.v2ray.ang.helper.MessageHelper
+import com.v2ray.ang.ui.mobile.home.HomeData
+import com.v2ray.ang.ui.mobile.home.HomeLogic
+import com.v2ray.ang.ui.mobile.home.HomeServer
+import com.v2ray.ang.ui.mobile.home.HomeSubscription
+import com.v2ray.ang.ui.mobile.home.ImportFailure
+import com.v2ray.ang.ui.mobile.home.WelcomeState
 import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.ui.mobile.main.MainServiceEvent
 import com.v2ray.ang.ui.mobile.main.MainStatus
@@ -61,6 +68,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -188,6 +196,17 @@ class MainViewModel(
         )
     )
     val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
+
+    // ---------- Home screen ----------
+    private val _homeData = MutableStateFlow<HomeData?>(null)
+    internal val homeData: StateFlow<HomeData?> = _homeData.asStateFlow()
+    private var homeJob: Job? = null
+
+    private val _welcomeState = MutableStateFlow<WelcomeState>(WelcomeState.Idle)
+    internal val welcomeState: StateFlow<WelcomeState> = _welcomeState.asStateFlow()
+    private var welcomeJob: Job? = null
+    private val welcomeMutex = Mutex()
+    private var connectTimeoutJob: Job? = null
 
     // ---------- Keyword filtering ----------
     private var filterJob: Job? = null
@@ -396,6 +415,8 @@ class MainViewModel(
             is MainAction.Search -> filterConfig(action.query)
             is MainAction.ImportBatchConfig -> importBatchConfig(action.configText)
             MainAction.ImportClipboard -> importClipboardAsync()
+            is MainAction.WelcomeImport -> importFromWelcome(action.text)
+            is MainAction.TestGroup -> testGroup(action.groupId)
             is MainAction.ShareClipboard -> {
                 AngConfigManager.share2Clipboard(app, action.guid)
             }
@@ -417,6 +438,9 @@ class MainViewModel(
             MainAction.TestCurrentServer,
             MainAction.ImportQRcode,
             MainAction.ImportConfigLocal,
+            MainAction.WelcomeScanQRcode,
+            MainAction.WelcomePickFile,
+            is MainAction.EditSubscription,
             is MainAction.ImportManually,
             MainAction.RestartService,
             MainAction.LocateSelectedServer,
@@ -578,6 +602,7 @@ class MainViewModel(
                         groups = groups,
                         selectedGroupId = selectedGroup,
                         selectedGuid = getSelectServer(),
+                        dataRevision = it.dataRevision + 1,
                     )
                 }
                 groups.forEach { mutableServerGroupState(it.id) }
@@ -843,6 +868,7 @@ class MainViewModel(
                 if (index > 0) delay(32)
                 updateGroupUi(groupId, loadGroup(groupId, forceRefresh = true))
             }
+            _uiState.update { it.copy(dataRevision = it.dataRevision + 1) }
         }
     }
 
@@ -1031,12 +1057,168 @@ class MainViewModel(
         }
     }
 
+    // ---------- Home screen data ----------
+    internal fun refreshHome() {
+        homeJob?.cancel()
+        homeJob = viewModelScope.launch(ioDispatcher) {
+            try {
+                _homeData.value = buildHomeData()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                LogUtil.e(AppConfig.TAG, "Failed to load home screen data", error)
+            }
+        }
+    }
+
+    private suspend fun buildHomeData(): HomeData {
+        val selected = getSelectServer()
+        val subscriptions = MmkvManager.decodeSubscriptions().mapNotNull { cache ->
+            currentCoroutineContext().ensureActive()
+            val guids = MmkvManager.decodeServerList(cache.guid)
+            val item = cache.subscription
+            if (item.url.isBlank() && guids.isEmpty()) return@mapNotNull null
+            HomeSubscription(
+                id = cache.guid,
+                name = HomeLogic.displayName(item.remarks, item.usageInfo?.title),
+                serverCount = guids.size,
+                usage = item.usageInfo,
+                canUpdate = item.url.isNotBlank() && item.enabled,
+                preview = HomeLogic.previewGuids(guids, selected).mapNotNull(::homeServer),
+            )
+        }
+        return HomeData(
+            totalServers = MmkvManager.decodeAllServerList().size,
+            selected = selected?.let(::homeServer),
+            subscriptions = subscriptions.sortedByDescending { sub -> sub.preview.any { it.guid == selected } },
+        )
+    }
+
+    private fun homeServer(guid: String): HomeServer? {
+        val profile = decodeServerConfig(guid) ?: return null
+        val delayMillis = decodeAffiliationInfo(guid)?.testDelayMillis ?: 0L
+        val row = buildServerRowUiModel(ServersCache(guid, profile, delayMillis), "")
+        return HomeServer(
+            guid = guid,
+            name = HomeLogic.nameWithoutFlag(profile.remarks),
+            flag = HomeLogic.leadingFlag(profile.remarks),
+            protocol = row.typeDescription,
+            delayMillis = delayMillis,
+        )
+    }
+
+    /** Seconds the connection has been up, from the start time the service recorded. */
+    internal suspend fun connectionStartedAt(): Long = withContext(ioDispatcher) {
+        MmkvManager.decodeSettingsLong(AppConfig.CACHE_CONNECTED_AT, 0L)
+    }
+
+    internal fun connectedSeconds(startedAtMillis: Long): Long? =
+        HomeLogic.connectedSeconds(startedAtMillis, SystemClock.elapsedRealtime())
+
+    /** Tests every server of one group, after it has been loaded as the current group. */
+    private fun testGroup(groupId: String) {
+        subscriptionIdChanged(groupId)
+        val load = selectedGroupLoadJob
+        viewModelScope.launch {
+            load?.join()
+            if (uiState.value.selectedGroupId == groupId) testAllRealPing()
+        }
+    }
+
+    // ---------- First launch ----------
+    private fun importFromWelcome(text: String) {
+        val link = text.trim()
+        welcomeJob?.cancel()
+        _welcomeState.value = WelcomeState.Loading
+        welcomeJob = viewModelScope.launch(ioDispatcher) {
+            // The importer blocks and cannot be interrupted, so a retry waits for its cleanup.
+            welcomeMutex.withLock {
+                ensureActive()
+                val before = MmkvManager.decodeSubscriptions().mapTo(HashSet()) { it.guid }
+                var keep = false
+                try {
+                    val result = runWelcomeImport(link)
+                    ensureActive()
+                    if (result is WelcomeState.Done) {
+                        selectFirstServerIfNone()
+                        keep = true
+                        setupGroupTab(forceRefresh = true)
+                    }
+                    _welcomeState.value = result
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    // The text may hold credentials, so it is never logged.
+                    LogUtil.e(AppConfig.TAG, "First launch import failed", error)
+                    _welcomeState.value = WelcomeState.Failed(ImportFailure.NOTHING_FOUND)
+                } finally {
+                    if (!keep) removeUnfinishedSubscriptions(before, onlyEmpty = isActive)
+                }
+            }
+        }
+    }
+
+    private fun runWelcomeImport(link: String): WelcomeState {
+        val existing = MmkvManager.decodeSubscriptions().firstOrNull { it.subscription.url == link }
+        if (existing != null) {
+            if (MmkvManager.decodeServerList(existing.guid).isNotEmpty()) {
+                return WelcomeState.Failed(ImportFailure.ALREADY_ADDED)
+            }
+            // The importer skips a known link, so an earlier empty one is updated in place.
+            val update = AngConfigManager.updateConfigViaSub(existing)
+            return if (update.configCount > 0) WelcomeState.Done(update.configCount)
+            else WelcomeState.Failed(ImportFailure.NO_SERVERS_RECEIVED)
+        }
+        val totalBefore = MmkvManager.decodeAllServerList().size
+        val (count, countSub) = importBatchConfigFromText(link, "", true)
+        val added = maxOf(count, MmkvManager.decodeAllServerList().size - totalBefore)
+        return when {
+            added > 0 -> WelcomeState.Done(added)
+            countSub > 0 -> WelcomeState.Failed(ImportFailure.NO_SERVERS_RECEIVED)
+            else -> WelcomeState.Failed(ImportFailure.NOTHING_FOUND)
+        }
+    }
+
+    private fun selectFirstServerIfNone() {
+        val selected = getSelectServer()
+        if (selected != null && decodeServerConfig(selected) != null) return
+        val first = MmkvManager.decodeAllServerList().firstOrNull() ?: return
+        setSelectServer(first)
+    }
+
+    /** Drops what a failed or cancelled attempt added, so the same link can be tried again. */
+    private fun removeUnfinishedSubscriptions(before: Set<String>, onlyEmpty: Boolean) {
+        MmkvManager.decodeSubscriptions()
+            .filter { it.guid !in before }
+            .filter { !onlyEmpty || MmkvManager.decodeServerList(it.guid).isEmpty() }
+            .forEach { MmkvManager.removeSubscription(it.guid) }
+        setupGroupTab(forceRefresh = true)
+    }
+
+    internal fun resetWelcome() {
+        welcomeJob?.cancel()
+        welcomeJob = null
+        _welcomeState.value = WelcomeState.Idle
+    }
+
     // ---------- Running state ----------
+    internal fun onStartRequested() {
+        connectTimeoutJob?.cancel()
+        _uiState.update { it.copy(isConnecting = true) }
+        // A start that dies without a reply must not leave the button spinning.
+        connectTimeoutJob = viewModelScope.launch {
+            delay(CONNECT_TIMEOUT_MS)
+            _uiState.update { it.copy(isConnecting = false) }
+        }
+    }
+
     private fun updateRunningState(running: Boolean, clearTestingText: Boolean = true) {
         if (!running || clearTestingText) testRequests.invalidateCurrent()
+        connectTimeoutJob?.cancel()
         _uiState.update { state ->
             state.copy(
                 isRunning = running,
+                isConnecting = false,
                 isTesting = testRequests.isTesting,
                 status = if (!clearTestingText && state.isRunning == running) state.status
                 else if (running) MainStatus.Connected else MainStatus.Disconnected
@@ -1191,5 +1373,6 @@ class MainViewModel(
     private companion object {
         const val SEARCH_QUERY_KEY = "main_search_query"
         const val TEST_RESULT_FLUSH_INTERVAL_MS = 500L
+        const val CONNECT_TIMEOUT_MS = 20_000L
     }
 }

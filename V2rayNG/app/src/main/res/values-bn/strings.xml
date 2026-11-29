@@ -593,4 +593,56 @@
     <string name="action_more">আরও</string>
     <string name="action_clear">সাফ করুন</string>
     <string name="connection_connected_tv">সংযুক্ত</string>
+
+    <!-- AnfimRoute home and first launch -->
+    <string name="anfim_status_connected">সংযুক্ত</string>
+    <string name="anfim_status_connecting">সংযোগ হচ্ছে…</string>
+    <string name="anfim_hint_connect">সংযোগ করতে বোতামে চাপুন</string>
+    <string name="anfim_hint_connecting">সংযোগ স্থাপন করা হচ্ছে</string>
+    <string name="anfim_hint_no_server">সাবস্ক্রিপশন যোগ করে সার্ভার বেছে নিন</string>
+    <string name="anfim_check_connection">সংযোগ পরীক্ষা করুন</string>
+    <string name="anfim_no_server">কোনো সার্ভার নির্বাচিত নেই</string>
+    <string name="anfim_expand">প্রসারিত করুন</string>
+    <string name="anfim_collapse">সংকুচিত করুন</string>
+    <string name="anfim_update_sub">সাবস্ক্রিপশন আপডেট করুন</string>
+    <string name="anfim_test_sub">বিলম্ব পরীক্ষা করুন</string>
+    <string name="anfim_sub_settings">সাবস্ক্রিপশন সেটিংস</string>
+    <string name="anfim_all_servers">সব সার্ভার (%1$d)</string>
+    <string name="anfim_usage">%2$s-এর মধ্যে %1$s</string>
+    <string name="anfim_used_unlimited">%1$s ব্যবহৃত, কোনো সীমা নেই</string>
+    <string name="anfim_expired">মেয়াদ শেষ</string>
+    <string name="anfim_usage_percent">%1$d%% ট্রাফিক ব্যবহৃত</string>
+    <string name="anfim_support">সহায়তা</string>
+    <string name="anfim_site">ওয়েবসাইট</string>
+    <string name="anfim_tab_home">হোম</string>
+    <string name="anfim_tab_servers">সার্ভার</string>
+    <string name="anfim_add_subscription">সাবস্ক্রিপশন যোগ করুন</string>
+    <string name="anfim_updating">আপডেট হচ্ছে…</string>
+    <string name="anfim_welcome_prompt">আপনার সাবস্ক্রিপশন লিঙ্ক পেস্ট করুন</string>
+    <string name="anfim_welcome_paste">ক্লিপবোর্ড থেকে পেস্ট করুন</string>
+    <string name="anfim_welcome_add">যোগ করুন</string>
+    <string name="anfim_welcome_qr">QR কোড</string>
+    <string name="anfim_welcome_file">ফাইল থেকে</string>
+    <string name="anfim_welcome_skip">এড়িয়ে যান</string>
+    <string name="anfim_welcome_close">বন্ধ করুন</string>
+    <string name="anfim_welcome_loading">সাবস্ক্রিপশন লোড হচ্ছে…</string>
+    <string name="anfim_welcome_done">সম্পন্ন</string>
+    <string name="anfim_welcome_found">পাওয়া সার্ভার: %1$d</string>
+    <string name="anfim_welcome_clear">মুছুন</string>
+    <string name="anfim_link_field">সাবস্ক্রিপশন লিঙ্ক</string>
+    <string name="anfim_err_empty_clipboard">ক্লিপবোর্ড খালি</string>
+    <string name="anfim_err_empty">আগে একটি লিঙ্ক পেস্ট করুন</string>
+    <string name="anfim_err_http">http:// লিঙ্ক এনক্রিপ্টেড নয়। https:// লিঙ্ক ব্যবহার করুন।</string>
+    <string name="anfim_err_not_link">এটি লিঙ্কের মতো দেখাচ্ছে না</string>
+    <string name="anfim_err_no_answer">কোনো সার্ভার পাওয়া যায়নি। লিঙ্ক ও ইন্টারনেট সংযোগ পরীক্ষা করুন।</string>
+    <string name="anfim_err_nothing">এই লেখায় কোনো সার্ভার পাওয়া যায়নি</string>
+    <string name="anfim_err_exists">এই সাবস্ক্রিপশন আগেই যোগ করা হয়েছে</string>
+    <plurals name="anfim_server_count">
+        <item quantity="one">%1$dটি সার্ভার</item>
+        <item quantity="other">%1$dটি সার্ভার</item>
+    </plurals>
+    <plurals name="anfim_days_left">
+        <item quantity="one">%1$d দিন বাকি</item>
+        <item quantity="other">%1$d দিন বাকি</item>
+    </plurals>
 </resources>

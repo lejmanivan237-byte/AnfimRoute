@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import android.system.OsConstants
 import androidx.core.content.ContextCompat
 import com.v2ray.ang.AppConfig
@@ -178,6 +179,7 @@ object CoreServiceManager {
         }
 
         if (!isReload) {
+            MmkvManager.encodeSettings(AppConfig.CACHE_CONNECTED_AT, SystemClock.elapsedRealtime())
             MessageHelper.sendMsg2UI(service, AppConfig.MSG_STATE_START_SUCCESS, "")
         }
         NotificationManager.startSpeedNotification()

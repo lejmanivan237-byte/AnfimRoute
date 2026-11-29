@@ -96,6 +96,8 @@ object AppConfig {
 
     /** Cache keys. */
     const val CACHE_SUBSCRIPTION_ID = "cache_subscription_id"
+    /** Monotonic clock reading at the last successful start, written by the daemon. */
+    const val CACHE_CONNECTED_AT = "cache_connected_at"
 
     /** Protocol identifiers. */
     const val PROTOCOL_FREEDOM = "freedom"

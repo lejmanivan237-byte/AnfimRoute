@@ -593,4 +593,56 @@
     <string name="action_more">بیشتر</string>
     <string name="action_clear">پاک کردن</string>
     <string name="connection_connected_tv">متصل است</string>
+
+    <!-- AnfimRoute home and first launch -->
+    <string name="anfim_status_connected">متصل</string>
+    <string name="anfim_status_connecting">در حال اتصال…</string>
+    <string name="anfim_hint_connect">برای اتصال دکمه را لمس کنید</string>
+    <string name="anfim_hint_connecting">در حال برقراری اتصال</string>
+    <string name="anfim_hint_no_server">اشتراک اضافه کنید و سرور انتخاب کنید</string>
+    <string name="anfim_check_connection">بررسی اتصال</string>
+    <string name="anfim_no_server">سروری انتخاب نشده است</string>
+    <string name="anfim_expand">باز کردن</string>
+    <string name="anfim_collapse">بستن فهرست</string>
+    <string name="anfim_update_sub">به‌روزرسانی اشتراک</string>
+    <string name="anfim_test_sub">آزمایش تأخیر</string>
+    <string name="anfim_sub_settings">تنظیمات اشتراک</string>
+    <string name="anfim_all_servers">همه سرورها (%1$d)</string>
+    <string name="anfim_usage">%1$s از %2$s</string>
+    <string name="anfim_used_unlimited">%1$s مصرف شده، بدون محدودیت</string>
+    <string name="anfim_expired">منقضی شده</string>
+    <string name="anfim_usage_percent">%1$d%% از ترافیک مصرف شده</string>
+    <string name="anfim_support">پشتیبانی</string>
+    <string name="anfim_site">وب‌سایت</string>
+    <string name="anfim_tab_home">خانه</string>
+    <string name="anfim_tab_servers">سرورها</string>
+    <string name="anfim_add_subscription">افزودن اشتراک</string>
+    <string name="anfim_updating">در حال به‌روزرسانی…</string>
+    <string name="anfim_welcome_prompt">لینک اشتراک خود را جای‌گذاری کنید</string>
+    <string name="anfim_welcome_paste">جای‌گذاری از حافظه موقت</string>
+    <string name="anfim_welcome_add">افزودن</string>
+    <string name="anfim_welcome_qr">کد QR</string>
+    <string name="anfim_welcome_file">از فایل</string>
+    <string name="anfim_welcome_skip">رد کردن</string>
+    <string name="anfim_welcome_close">بستن</string>
+    <string name="anfim_welcome_loading">در حال بارگیری اشتراک…</string>
+    <string name="anfim_welcome_done">انجام شد</string>
+    <string name="anfim_welcome_found">سرورهای یافت‌شده: %1$d</string>
+    <string name="anfim_welcome_clear">پاک کردن</string>
+    <string name="anfim_link_field">لینک اشتراک</string>
+    <string name="anfim_err_empty_clipboard">حافظه موقت خالی است</string>
+    <string name="anfim_err_empty">ابتدا یک لینک جای‌گذاری کنید</string>
+    <string name="anfim_err_http">لینک http:// رمزنگاری نشده است. از لینک https:// استفاده کنید.</string>
+    <string name="anfim_err_not_link">این شبیه لینک نیست</string>
+    <string name="anfim_err_no_answer">سروری دریافت نشد. لینک و اتصال اینترنت را بررسی کنید.</string>
+    <string name="anfim_err_nothing">در این متن سروری پیدا نشد</string>
+    <string name="anfim_err_exists">این اشتراک قبلاً اضافه شده است</string>
+    <plurals name="anfim_server_count">
+        <item quantity="one">%1$d سرور</item>
+        <item quantity="other">%1$d سرور</item>
+    </plurals>
+    <plurals name="anfim_days_left">
+        <item quantity="one">%1$d روز باقی مانده</item>
+        <item quantity="other">%1$d روز باقی مانده</item>
+    </plurals>
 </resources>

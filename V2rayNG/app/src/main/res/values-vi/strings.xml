@@ -591,4 +591,54 @@
     <string name="action_more">Thêm</string>
     <string name="action_clear">Xoá</string>
     <string name="connection_connected_tv">Đã kết nối</string>
+
+    <!-- AnfimRoute home and first launch -->
+    <string name="anfim_status_connected">Đã kết nối</string>
+    <string name="anfim_status_connecting">Đang kết nối…</string>
+    <string name="anfim_hint_connect">Chạm nút để kết nối</string>
+    <string name="anfim_hint_connecting">Đang thiết lập kết nối</string>
+    <string name="anfim_hint_no_server">Thêm gói đăng ký và chọn máy chủ</string>
+    <string name="anfim_check_connection">Kiểm tra kết nối</string>
+    <string name="anfim_no_server">Chưa chọn máy chủ</string>
+    <string name="anfim_expand">Mở rộng</string>
+    <string name="anfim_collapse">Thu gọn</string>
+    <string name="anfim_update_sub">Cập nhật gói đăng ký</string>
+    <string name="anfim_test_sub">Kiểm tra độ trễ</string>
+    <string name="anfim_sub_settings">Cài đặt gói đăng ký</string>
+    <string name="anfim_all_servers">Tất cả máy chủ (%1$d)</string>
+    <string name="anfim_usage">%1$s trên %2$s</string>
+    <string name="anfim_used_unlimited">Đã dùng %1$s, không giới hạn</string>
+    <string name="anfim_expired">Đã hết hạn</string>
+    <string name="anfim_usage_percent">Đã dùng %1$d%% lưu lượng</string>
+    <string name="anfim_support">Hỗ trợ</string>
+    <string name="anfim_site">Trang web</string>
+    <string name="anfim_tab_home">Trang chủ</string>
+    <string name="anfim_tab_servers">Máy chủ</string>
+    <string name="anfim_add_subscription">Thêm gói đăng ký</string>
+    <string name="anfim_updating">Đang cập nhật…</string>
+    <string name="anfim_welcome_prompt">Dán liên kết đăng ký của bạn</string>
+    <string name="anfim_welcome_paste">Dán từ bộ nhớ tạm</string>
+    <string name="anfim_welcome_add">Thêm</string>
+    <string name="anfim_welcome_qr">Mã QR</string>
+    <string name="anfim_welcome_file">Từ tệp</string>
+    <string name="anfim_welcome_skip">Bỏ qua</string>
+    <string name="anfim_welcome_close">Đóng</string>
+    <string name="anfim_welcome_loading">Đang tải gói đăng ký…</string>
+    <string name="anfim_welcome_done">Hoàn tất</string>
+    <string name="anfim_welcome_found">Số máy chủ tìm thấy: %1$d</string>
+    <string name="anfim_welcome_clear">Xóa</string>
+    <string name="anfim_link_field">Liên kết đăng ký</string>
+    <string name="anfim_err_empty_clipboard">Bộ nhớ tạm trống</string>
+    <string name="anfim_err_empty">Hãy dán liên kết trước</string>
+    <string name="anfim_err_http">Liên kết http:// không được mã hóa. Hãy dùng liên kết https://.</string>
+    <string name="anfim_err_not_link">Đây không giống một liên kết</string>
+    <string name="anfim_err_no_answer">Không nhận được máy chủ nào. Kiểm tra liên kết và mạng.</string>
+    <string name="anfim_err_nothing">Không tìm thấy máy chủ trong văn bản này</string>
+    <string name="anfim_err_exists">Gói đăng ký này đã được thêm</string>
+    <plurals name="anfim_server_count">
+        <item quantity="other">%1$d máy chủ</item>
+    </plurals>
+    <plurals name="anfim_days_left">
+        <item quantity="other">Còn %1$d ngày</item>
+    </plurals>
 </resources>

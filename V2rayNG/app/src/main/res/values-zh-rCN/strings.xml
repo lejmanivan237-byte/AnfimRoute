@@ -591,4 +591,54 @@
     <string name="action_more">更多</string>
     <string name="action_clear">清除</string>
     <string name="connection_connected_tv">已连接</string>
+
+    <!-- AnfimRoute home and first launch -->
+    <string name="anfim_status_connected">已连接</string>
+    <string name="anfim_status_connecting">正在连接…</string>
+    <string name="anfim_hint_connect">点按按钮即可连接</string>
+    <string name="anfim_hint_connecting">正在建立连接</string>
+    <string name="anfim_hint_no_server">请添加订阅并选择服务器</string>
+    <string name="anfim_check_connection">检测连接</string>
+    <string name="anfim_no_server">未选择服务器</string>
+    <string name="anfim_expand">展开</string>
+    <string name="anfim_collapse">收起</string>
+    <string name="anfim_update_sub">更新订阅</string>
+    <string name="anfim_test_sub">测试延迟</string>
+    <string name="anfim_sub_settings">订阅设置</string>
+    <string name="anfim_all_servers">全部服务器（%1$d）</string>
+    <string name="anfim_usage">%1$s / %2$s</string>
+    <string name="anfim_used_unlimited">已用 %1$s，不限量</string>
+    <string name="anfim_expired">已过期</string>
+    <string name="anfim_usage_percent">已使用 %1$d%% 流量</string>
+    <string name="anfim_support">支持</string>
+    <string name="anfim_site">网站</string>
+    <string name="anfim_tab_home">主页</string>
+    <string name="anfim_tab_servers">服务器</string>
+    <string name="anfim_add_subscription">添加订阅</string>
+    <string name="anfim_updating">正在更新…</string>
+    <string name="anfim_welcome_prompt">粘贴您的订阅链接</string>
+    <string name="anfim_welcome_paste">从剪贴板粘贴</string>
+    <string name="anfim_welcome_add">添加</string>
+    <string name="anfim_welcome_qr">二维码</string>
+    <string name="anfim_welcome_file">从文件</string>
+    <string name="anfim_welcome_skip">跳过</string>
+    <string name="anfim_welcome_close">关闭</string>
+    <string name="anfim_welcome_loading">正在加载订阅…</string>
+    <string name="anfim_welcome_done">完成</string>
+    <string name="anfim_welcome_found">找到的服务器：%1$d</string>
+    <string name="anfim_welcome_clear">清除</string>
+    <string name="anfim_link_field">订阅链接</string>
+    <string name="anfim_err_empty_clipboard">剪贴板为空</string>
+    <string name="anfim_err_empty">请先粘贴链接</string>
+    <string name="anfim_err_http">http:// 链接未加密，请使用 https:// 链接。</string>
+    <string name="anfim_err_not_link">这看起来不像链接</string>
+    <string name="anfim_err_no_answer">未收到任何服务器。请检查链接和网络连接。</string>
+    <string name="anfim_err_nothing">此文本中未找到服务器</string>
+    <string name="anfim_err_exists">该订阅已添加</string>
+    <plurals name="anfim_server_count">
+        <item quantity="other">%1$d 个服务器</item>
+    </plurals>
+    <plurals name="anfim_days_left">
+        <item quantity="other">剩余 %1$d 天</item>
+    </plurals>
 </resources>

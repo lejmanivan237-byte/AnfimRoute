@@ -9,6 +9,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.lifecycleScope
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.core.LauncherManager
@@ -42,10 +43,15 @@ import com.v2ray.ang.ui.mobile.server.ServerWireguardActivity
 import com.v2ray.ang.ui.mobile.SettingsActivity
 import com.v2ray.ang.ui.mobile.main.component.MainDestination
 import com.v2ray.ang.ui.mobile.main.component.MainScreen
+import com.v2ray.ang.ui.mobile.SubEditActivity
 import com.v2ray.ang.ui.mobile.SubSettingActivity
 import com.v2ray.ang.ui.mobile.UserAssetActivity
 import com.v2ray.ang.util.LogUtil
 import com.v2ray.ang.util.Utils
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 open class MainActivity : HelperBaseComponentActivity() {
 
@@ -120,6 +126,9 @@ open class MainActivity : HelperBaseComponentActivity() {
             MainAction.TestCurrentServer -> handleLayoutTestClick()
             MainAction.ImportQRcode -> importQRcode()
             MainAction.ImportConfigLocal -> importConfigLocal()
+            MainAction.WelcomeScanQRcode -> scanForWelcome()
+            MainAction.WelcomePickFile -> pickFileForWelcome()
+            is MainAction.EditSubscription -> editSubscription(action.subId)
             is MainAction.ImportManually -> importManually(action.type)
             MainAction.RestartService -> LauncherManager.restartServiceOrStart(this, ::requestServiceStart)
             MainAction.LocateSelectedServer -> mainViewModel.triggerLocateSelectedServer()
@@ -183,6 +192,7 @@ open class MainActivity : HelperBaseComponentActivity() {
             toast(R.string.title_file_chooser)
             return
         }
+        mainViewModel.onStartRequested()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN
         ) {
             checkAndRequestPermission(PermissionType.ACCESS_LOCAL_NETWORK) {}
@@ -231,6 +241,38 @@ open class MainActivity : HelperBaseComponentActivity() {
                 LogUtil.e(AppConfig.TAG, "Failed to read content from URI", e)
             }
         }
+    }
+
+    private fun scanForWelcome() {
+        launchQRCodeScanner { scanResult ->
+            if (scanResult != null) {
+                mainViewModel.onAction(MainAction.WelcomeImport(scanResult))
+            }
+        }
+    }
+
+    private fun pickFileForWelcome() {
+        launchFileChooser { uri ->
+            if (uri == null) return@launchFileChooser
+            lifecycleScope.launch {
+                try {
+                    val text = withContext(Dispatchers.IO) {
+                        contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    }
+                    mainViewModel.onAction(MainAction.WelcomeImport(text.orEmpty()))
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (e: Exception) {
+                    LogUtil.e(AppConfig.TAG, "Failed to read the chosen subscription file", e)
+                }
+            }
+        }
+    }
+
+    private fun editSubscription(subId: String) {
+        settingsActivityLauncher.launch(
+            Intent(this, SubEditActivity::class.java).putExtra("subId", subId)
+        )
     }
 
     private fun editServer(guid: String, profile: ProfileItem) {

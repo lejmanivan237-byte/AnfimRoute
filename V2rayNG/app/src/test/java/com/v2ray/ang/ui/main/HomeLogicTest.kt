@@ -1,0 +1,83 @@
+package com.v2ray.ang.ui.main
+
+import com.v2ray.ang.dto.entities.SubscriptionUsageInfo
+import com.v2ray.ang.ui.mobile.home.HomeLogic
+import com.v2ray.ang.ui.mobile.home.LinkProblem
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
+
+class HomeLogicTest {
+    @Test
+    fun linkProblem_acceptsWhatTheImporterReads() {
+        assertNull(HomeLogic.linkProblem("https://example.com/sub"))
+        assertNull(HomeLogic.linkProblem("  vless://id@example.com:443#name \n"))
+        assertNull(HomeLogic.linkProblem("vless://a@h:1\ntrojan://b@h:2"))
+        assertNull(HomeLogic.linkProblem("{\"outbounds\": []}"))
+        assertNull(HomeLogic.linkProblem("http://192.168.1.5:8080/sub"))
+        assertNull(HomeLogic.linkProblem("http://127.0.0.1/sub"))
+    }
+
+    @Test
+    fun linkProblem_explainsRejections() {
+        assertEquals(LinkProblem.EMPTY, HomeLogic.linkProblem("   "))
+        assertEquals(LinkProblem.UNENCRYPTED, HomeLogic.linkProblem("http://example.com/sub"))
+        assertEquals(LinkProblem.UNENCRYPTED, HomeLogic.linkProblem("http://10.example.com/sub"))
+        assertEquals(LinkProblem.NOT_A_LINK, HomeLogic.linkProblem("hello"))
+        assertEquals(LinkProblem.NOT_A_LINK, HomeLogic.linkProblem("https://"))
+        assertEquals(LinkProblem.NOT_A_LINK, HomeLogic.linkProblem("vless://a@h:1\nhello"))
+    }
+
+    @Test
+    fun leadingFlag_splitsFlagFromName() {
+        val flag = "🇳🇱"
+        assertEquals(flag, HomeLogic.leadingFlag("$flag Netherlands"))
+        assertEquals("Netherlands", HomeLogic.nameWithoutFlag("$flag Netherlands"))
+        assertEquals("", HomeLogic.leadingFlag("Netherlands"))
+        assertEquals("Netherlands", HomeLogic.nameWithoutFlag("Netherlands"))
+        assertEquals(flag, HomeLogic.nameWithoutFlag(flag))
+        assertEquals("", HomeLogic.leadingFlag(""))
+    }
+
+    @Test
+    fun usedFraction_needsAQuotaAndIsCapped() {
+        assertNull(HomeLogic.usedFraction(SubscriptionUsageInfo(download = 5)))
+        assertEquals(0.5f, HomeLogic.usedFraction(SubscriptionUsageInfo(upload = 2, download = 3, total = 10)))
+        assertEquals(1f, HomeLogic.usedFraction(SubscriptionUsageInfo(download = 30, total = 10)))
+    }
+
+    @Test
+    fun daysLeft_roundsUpAndStopsAtZero() {
+        assertNull(HomeLogic.daysLeft(0, 1_000))
+        assertEquals(0, HomeLogic.daysLeft(1_000, 1_000))
+        assertEquals(0, HomeLogic.daysLeft(900, 1_000))
+        assertEquals(1, HomeLogic.daysLeft(1_001, 1_000))
+        assertEquals(1, HomeLogic.daysLeft(87_400, 1_000))
+        assertEquals(2, HomeLogic.daysLeft(87_401, 1_000))
+    }
+
+    @Test
+    fun displayName_keepsUserChoice() {
+        assertEquals("Panel", HomeLogic.displayName("import sub", "Panel"))
+        assertEquals("import sub", HomeLogic.displayName("import sub", null))
+        assertEquals("Mine", HomeLogic.displayName("Mine", "Panel"))
+    }
+
+    @Test
+    fun previewGuids_alwaysContainsSelected() {
+        val all = listOf("a", "b", "c", "d", "e")
+        assertEquals(listOf("a", "b", "c"), HomeLogic.previewGuids(all, null))
+        assertEquals(listOf("a", "b", "c"), HomeLogic.previewGuids(all, "b"))
+        assertEquals(listOf("a", "b", "e"), HomeLogic.previewGuids(all, "e"))
+        assertEquals(listOf("a", "b", "c"), HomeLogic.previewGuids(all, "other"))
+        assertEquals(listOf("a"), HomeLogic.previewGuids(listOf("a"), "a"))
+    }
+
+    @Test
+    fun connectedSeconds_ignoresMissingOrStaleStart() {
+        assertNull(HomeLogic.connectedSeconds(0, 5_000))
+        assertNull(HomeLogic.connectedSeconds(9_000, 5_000))
+        assertEquals(4L, HomeLogic.connectedSeconds(1_000, 5_999))
+        assertEquals("01:01:05", HomeLogic.formatDuration(3_665))
+    }
+}

@@ -595,4 +595,56 @@
     <string name="action_more">Daha çox</string>
     <string name="action_clear">Təmizlə</string>
     <string name="connection_connected_tv">Qoşuldu</string>
+
+    <!-- AnfimRoute home and first launch -->
+    <string name="anfim_status_connected">Qoşuldu</string>
+    <string name="anfim_status_connecting">Qoşulur…</string>
+    <string name="anfim_hint_connect">Qoşulmaq üçün düyməyə toxunun</string>
+    <string name="anfim_hint_connecting">Bağlantı qurulur</string>
+    <string name="anfim_hint_no_server">Abunəlik əlavə edin və server seçin</string>
+    <string name="anfim_check_connection">Bağlantını yoxla</string>
+    <string name="anfim_no_server">Server seçilməyib</string>
+    <string name="anfim_expand">Aç</string>
+    <string name="anfim_collapse">Yığ</string>
+    <string name="anfim_update_sub">Abunəliyi yenilə</string>
+    <string name="anfim_test_sub">Gecikməni yoxla</string>
+    <string name="anfim_sub_settings">Abunəlik parametrləri</string>
+    <string name="anfim_all_servers">Bütün serverlər (%1$d)</string>
+    <string name="anfim_usage">%1$s / %2$s</string>
+    <string name="anfim_used_unlimited">%1$s istifadə edilib, limitsiz</string>
+    <string name="anfim_expired">Müddəti bitib</string>
+    <string name="anfim_usage_percent">Trafikin %1$d%%-i istifadə edilib</string>
+    <string name="anfim_support">Dəstək</string>
+    <string name="anfim_site">Sayt</string>
+    <string name="anfim_tab_home">Ana səhifə</string>
+    <string name="anfim_tab_servers">Serverlər</string>
+    <string name="anfim_add_subscription">Abunəlik əlavə et</string>
+    <string name="anfim_updating">Yenilənir…</string>
+    <string name="anfim_welcome_prompt">Abunəlik linkini yapışdırın</string>
+    <string name="anfim_welcome_paste">Buferdən yapışdır</string>
+    <string name="anfim_welcome_add">Əlavə et</string>
+    <string name="anfim_welcome_qr">QR kod</string>
+    <string name="anfim_welcome_file">Fayldan</string>
+    <string name="anfim_welcome_skip">Ötür</string>
+    <string name="anfim_welcome_close">Bağla</string>
+    <string name="anfim_welcome_loading">Abunəlik yüklənir…</string>
+    <string name="anfim_welcome_done">Hazırdır</string>
+    <string name="anfim_welcome_found">Tapılan serverlər: %1$d</string>
+    <string name="anfim_welcome_clear">Təmizlə</string>
+    <string name="anfim_link_field">Abunəlik linki</string>
+    <string name="anfim_err_empty_clipboard">Bufer boşdur</string>
+    <string name="anfim_err_empty">Əvvəlcə link yapışdırın</string>
+    <string name="anfim_err_http">http:// linki şifrələnməyib. https:// linkindən istifadə edin.</string>
+    <string name="anfim_err_not_link">Bu, linkə bənzəmir</string>
+    <string name="anfim_err_no_answer">Server alınmadı. Linki və internet bağlantısını yoxlayın.</string>
+    <string name="anfim_err_nothing">Bu mətndə server tapılmadı</string>
+    <string name="anfim_err_exists">Bu abunəlik artıq əlavə edilib</string>
+    <plurals name="anfim_server_count">
+        <item quantity="one">%1$d server</item>
+        <item quantity="other">%1$d server</item>
+    </plurals>
+    <plurals name="anfim_days_left">
+        <item quantity="one">%1$d gün qalıb</item>
+        <item quantity="other">%1$d gün qalıb</item>
+    </plurals>
 </resources>

@@ -594,4 +594,56 @@
     <string name="action_more">More</string>
     <string name="action_clear">Clear</string>
     <string name="connection_connected_tv">Connected</string>
+
+    <!-- AnfimRoute home and first launch -->
+    <string name="anfim_status_connected">Connected</string>
+    <string name="anfim_status_connecting">Connecting…</string>
+    <string name="anfim_hint_connect">Tap the button to connect</string>
+    <string name="anfim_hint_connecting">Setting up the connection</string>
+    <string name="anfim_hint_no_server">Add a subscription and choose a server</string>
+    <string name="anfim_check_connection">Check connection</string>
+    <string name="anfim_no_server">No server selected</string>
+    <string name="anfim_expand">Expand</string>
+    <string name="anfim_collapse">Collapse</string>
+    <string name="anfim_update_sub">Update subscription</string>
+    <string name="anfim_test_sub">Test latency</string>
+    <string name="anfim_sub_settings">Subscription settings</string>
+    <string name="anfim_all_servers">All servers (%1$d)</string>
+    <string name="anfim_usage">%1$s of %2$s</string>
+    <string name="anfim_used_unlimited">%1$s used, no limit</string>
+    <string name="anfim_expired">Expired</string>
+    <string name="anfim_usage_percent">%1$d%% of traffic used</string>
+    <string name="anfim_support">Support</string>
+    <string name="anfim_site">Website</string>
+    <string name="anfim_tab_home">Home</string>
+    <string name="anfim_tab_servers">Servers</string>
+    <string name="anfim_add_subscription">Add subscription</string>
+    <string name="anfim_updating">Updating…</string>
+    <string name="anfim_welcome_prompt">Paste your subscription link</string>
+    <string name="anfim_welcome_paste">Paste from clipboard</string>
+    <string name="anfim_welcome_add">Add</string>
+    <string name="anfim_welcome_qr">QR code</string>
+    <string name="anfim_welcome_file">From file</string>
+    <string name="anfim_welcome_skip">Skip</string>
+    <string name="anfim_welcome_close">Close</string>
+    <string name="anfim_welcome_loading">Loading subscription…</string>
+    <string name="anfim_welcome_done">Done</string>
+    <string name="anfim_welcome_found">Servers found: %1$d</string>
+    <string name="anfim_welcome_clear">Clear</string>
+    <string name="anfim_link_field">Subscription link</string>
+    <string name="anfim_err_empty_clipboard">The clipboard is empty</string>
+    <string name="anfim_err_empty">Paste a link first</string>
+    <string name="anfim_err_http">An http:// link is not encrypted. Use an https:// link.</string>
+    <string name="anfim_err_not_link">This does not look like a link</string>
+    <string name="anfim_err_no_answer">No servers received. Check the link and your internet connection.</string>
+    <string name="anfim_err_nothing">No servers found in this text</string>
+    <string name="anfim_err_exists">This subscription is already added</string>
+    <plurals name="anfim_server_count">
+        <item quantity="one">%1$d server</item>
+        <item quantity="other">%1$d servers</item>
+    </plurals>
+    <plurals name="anfim_days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
 </resources>

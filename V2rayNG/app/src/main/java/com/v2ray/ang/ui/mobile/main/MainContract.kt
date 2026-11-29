@@ -25,6 +25,10 @@ data class MainUiState(
     val selectedGroupId: String = "",
     val selectedGuid: String? = null,
     val isRunning: Boolean = false,
+    /** A start was requested and the daemon has not answered yet. */
+    val isConnecting: Boolean = false,
+    /** Grows whenever stored servers or subscriptions were reloaded. */
+    val dataRevision: Int = 0,
     val isTesting: Boolean = false,
     val status: MainStatus = MainStatus.Disconnected,
     val searchQuery: String = "",
@@ -56,6 +60,11 @@ sealed interface MainAction {
     data object ImportQRcode : MainAction
     data object ImportClipboard : MainAction
     data object ImportConfigLocal : MainAction
+    data object WelcomeScanQRcode : MainAction
+    data object WelcomePickFile : MainAction
+    data class WelcomeImport(val text: String) : MainAction
+    data class TestGroup(val groupId: String) : MainAction
+    data class EditSubscription(val subId: String) : MainAction
     data class ImportManually(val type: Int) : MainAction
     data object RestartService : MainAction
     data object LocateSelectedServer : MainAction

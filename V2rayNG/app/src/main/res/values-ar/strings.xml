@@ -601,4 +601,64 @@
     <string name="action_more">المزيد</string>
     <string name="action_clear">مسح</string>
     <string name="connection_connected_tv">متصل</string>
+
+    <!-- AnfimRoute home and first launch -->
+    <string name="anfim_status_connected">متصل</string>
+    <string name="anfim_status_connecting">جارٍ الاتصال…</string>
+    <string name="anfim_hint_connect">اضغط الزر للاتصال</string>
+    <string name="anfim_hint_connecting">جارٍ إعداد الاتصال</string>
+    <string name="anfim_hint_no_server">أضف اشتراكًا واختر خادمًا</string>
+    <string name="anfim_check_connection">فحص الاتصال</string>
+    <string name="anfim_no_server">لم يتم اختيار خادم</string>
+    <string name="anfim_expand">توسيع</string>
+    <string name="anfim_collapse">طي</string>
+    <string name="anfim_update_sub">تحديث الاشتراك</string>
+    <string name="anfim_test_sub">اختبار زمن الاستجابة</string>
+    <string name="anfim_sub_settings">إعدادات الاشتراك</string>
+    <string name="anfim_all_servers">كل الخوادم (%1$d)</string>
+    <string name="anfim_usage">%1$s من %2$s</string>
+    <string name="anfim_used_unlimited">المستخدم %1$s، بلا حد</string>
+    <string name="anfim_expired">انتهت الصلاحية</string>
+    <string name="anfim_usage_percent">تم استخدام %1$d%% من البيانات</string>
+    <string name="anfim_support">الدعم</string>
+    <string name="anfim_site">الموقع</string>
+    <string name="anfim_tab_home">الرئيسية</string>
+    <string name="anfim_tab_servers">الخوادم</string>
+    <string name="anfim_add_subscription">إضافة اشتراك</string>
+    <string name="anfim_updating">جارٍ التحديث…</string>
+    <string name="anfim_welcome_prompt">ألصق رابط الاشتراك</string>
+    <string name="anfim_welcome_paste">لصق من الحافظة</string>
+    <string name="anfim_welcome_add">إضافة</string>
+    <string name="anfim_welcome_qr">رمز QR</string>
+    <string name="anfim_welcome_file">من ملف</string>
+    <string name="anfim_welcome_skip">تخطٍّ</string>
+    <string name="anfim_welcome_close">إغلاق</string>
+    <string name="anfim_welcome_loading">جارٍ تحميل الاشتراك…</string>
+    <string name="anfim_welcome_done">تم</string>
+    <string name="anfim_welcome_found">الخوادم التي عُثر عليها: %1$d</string>
+    <string name="anfim_welcome_clear">مسح</string>
+    <string name="anfim_link_field">رابط الاشتراك</string>
+    <string name="anfim_err_empty_clipboard">الحافظة فارغة</string>
+    <string name="anfim_err_empty">ألصق رابطًا أولًا</string>
+    <string name="anfim_err_http">رابط http:// غير مشفّر. استخدم رابط https://.</string>
+    <string name="anfim_err_not_link">هذا لا يبدو رابطًا</string>
+    <string name="anfim_err_no_answer">لم تصل أي خوادم. تحقق من الرابط ومن اتصال الإنترنت.</string>
+    <string name="anfim_err_nothing">لا توجد خوادم في هذا النص</string>
+    <string name="anfim_err_exists">هذا الاشتراك مضاف بالفعل</string>
+    <plurals name="anfim_server_count">
+        <item quantity="zero">%1$d خادم</item>
+        <item quantity="one">خادم واحد (%1$d)</item>
+        <item quantity="two">خادمان (%1$d)</item>
+        <item quantity="few">%1$d خوادم</item>
+        <item quantity="many">%1$d خادمًا</item>
+        <item quantity="other">%1$d خادم</item>
+    </plurals>
+    <plurals name="anfim_days_left">
+        <item quantity="zero">متبقٍ %1$d يوم</item>
+        <item quantity="one">متبقٍ يوم واحد (%1$d)</item>
+        <item quantity="two">متبقٍ يومان (%1$d)</item>
+        <item quantity="few">متبقٍ %1$d أيام</item>
+        <item quantity="many">متبقٍ %1$d يومًا</item>
+        <item quantity="other">متبقٍ %1$d يوم</item>
+    </plurals>
 </resources>

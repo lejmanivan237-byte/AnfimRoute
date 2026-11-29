@@ -19,6 +19,8 @@ android {
         targetSdk = 37
         versionCode = 763
         versionName = "2.4.3"
+        // Shown on the home screen. versionName stays the upstream core version.
+        buildConfigField("String", "ANFIM_VERSION", "\"1.0\"")
 
         val abiFilterList = (properties["ABI_FILTERS"] as? String)?.split(';')
         splits {

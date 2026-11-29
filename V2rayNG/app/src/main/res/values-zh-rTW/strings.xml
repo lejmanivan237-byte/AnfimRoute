@@ -591,4 +591,54 @@
     <string name="action_more">更多</string>
     <string name="action_clear">清除</string>
     <string name="connection_connected_tv">已連線</string>
+
+    <!-- AnfimRoute home and first launch -->
+    <string name="anfim_status_connected">已連線</string>
+    <string name="anfim_status_connecting">正在連線…</string>
+    <string name="anfim_hint_connect">點按按鈕即可連線</string>
+    <string name="anfim_hint_connecting">正在建立連線</string>
+    <string name="anfim_hint_no_server">請新增訂閱並選擇伺服器</string>
+    <string name="anfim_check_connection">檢查連線</string>
+    <string name="anfim_no_server">未選擇伺服器</string>
+    <string name="anfim_expand">展開</string>
+    <string name="anfim_collapse">收合</string>
+    <string name="anfim_update_sub">更新訂閱</string>
+    <string name="anfim_test_sub">測試延遲</string>
+    <string name="anfim_sub_settings">訂閱設定</string>
+    <string name="anfim_all_servers">全部伺服器（%1$d）</string>
+    <string name="anfim_usage">%1$s / %2$s</string>
+    <string name="anfim_used_unlimited">已用 %1$s，不限量</string>
+    <string name="anfim_expired">已過期</string>
+    <string name="anfim_usage_percent">已使用 %1$d%% 流量</string>
+    <string name="anfim_support">支援</string>
+    <string name="anfim_site">網站</string>
+    <string name="anfim_tab_home">首頁</string>
+    <string name="anfim_tab_servers">伺服器</string>
+    <string name="anfim_add_subscription">新增訂閱</string>
+    <string name="anfim_updating">正在更新…</string>
+    <string name="anfim_welcome_prompt">貼上您的訂閱連結</string>
+    <string name="anfim_welcome_paste">從剪貼簿貼上</string>
+    <string name="anfim_welcome_add">新增</string>
+    <string name="anfim_welcome_qr">QR 碼</string>
+    <string name="anfim_welcome_file">從檔案</string>
+    <string name="anfim_welcome_skip">略過</string>
+    <string name="anfim_welcome_close">關閉</string>
+    <string name="anfim_welcome_loading">正在載入訂閱…</string>
+    <string name="anfim_welcome_done">完成</string>
+    <string name="anfim_welcome_found">找到的伺服器：%1$d</string>
+    <string name="anfim_welcome_clear">清除</string>
+    <string name="anfim_link_field">訂閱連結</string>
+    <string name="anfim_err_empty_clipboard">剪貼簿是空的</string>
+    <string name="anfim_err_empty">請先貼上連結</string>
+    <string name="anfim_err_http">http:// 連結未加密，請使用 https:// 連結。</string>
+    <string name="anfim_err_not_link">這看起來不像連結</string>
+    <string name="anfim_err_no_answer">未收到任何伺服器。請檢查連結與網路連線。</string>
+    <string name="anfim_err_nothing">此文字中找不到伺服器</string>
+    <string name="anfim_err_exists">該訂閱已新增</string>
+    <plurals name="anfim_server_count">
+        <item quantity="other">%1$d 個伺服器</item>
+    </plurals>
+    <plurals name="anfim_days_left">
+        <item quantity="other">剩餘 %1$d 天</item>
+    </plurals>
 </resources>
