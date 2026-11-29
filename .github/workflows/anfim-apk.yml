@@ -13,6 +13,8 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
 
     steps:
     - name: Checkout code
@@ -20,6 +22,13 @@ jobs:
       with:
         submodules: 'recursive'
         fetch-depth: '0'
+
+    - name: Read AnfimRoute version
+      id: version
+      run: |
+        version=$(sed -n 's/.*"ANFIM_VERSION", "\\"\([^\\]*\)\\"".*/\1/p' V2rayNG/app/build.gradle.kts)
+        if [ -z "$version" ]; then echo "::error::ANFIM_VERSION not found"; exit 1; fi
+        echo "version=$version" >> "$GITHUB_OUTPUT"
 
     - name: Setup Java
       uses: actions/setup-java@v6
@@ -123,3 +132,43 @@ jobs:
         name: AnfimRoute-universal
         path: V2rayNG/app/build/outputs/apk/playstore/release/*universal*.apk
         if-no-files-found: error
+
+  # A separate job, so only this step of the pipeline may write to the repository.
+  release:
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - name: Download APKs
+      uses: actions/download-artifact@v8
+      with:
+        path: apks
+
+    - name: Publish release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        VERSION: ${{ needs.apk.outputs.version }}
+        COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+      run: |
+        build="$VERSION-$GITHUB_RUN_NUMBER"
+        mkdir out
+        cp apks/AnfimRoute-arm64/*.apk "out/AnfimRoute-$build-arm64.apk"
+        cp apks/AnfimRoute-universal/*.apk "out/AnfimRoute-$build-universal.apk"
+        ls -l out
+        {
+          echo "Для обычного телефона скачай файл **arm64**."
+          echo
+          printf '%s\n' "${COMMIT_MESSAGE%%$'\n'*}"
+        } > notes.md
+        # Builds from work branches are marked as test versions.
+        test_flag=()
+        if [ "$GITHUB_REF_NAME" != "master" ]; then test_flag=(--prerelease); fi
+        if gh release view "v$build" > /dev/null 2>&1; then
+          gh release upload "v$build" out/*.apk --clobber
+        else
+          gh release create "v$build" out/*.apk --target "$GITHUB_SHA" \
+            --title "AnfimRoute $VERSION (сборка $GITHUB_RUN_NUMBER)" --notes-file notes.md "${test_flag[@]}"
+        fi
