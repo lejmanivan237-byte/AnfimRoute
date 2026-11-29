@@ -6,9 +6,7 @@ on:
       release_tag:
         required: false
         type: string
-  push:
-    branches:
-      - master
+  # Started by hand only: AnfimRoute APKs come from anfim-apk.yml.
 
 permissions:
   contents: write
