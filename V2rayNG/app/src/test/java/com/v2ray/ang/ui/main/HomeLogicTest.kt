@@ -29,6 +29,15 @@ class HomeLogicTest {
     }
 
     @Test
+    fun importedCount_countsOnlyWhatTheImportBrought() {
+        assertEquals(0, HomeLogic.importedCount(0, emptyList()))
+        assertEquals(0, HomeLogic.importedCount(0, listOf(0)))
+        assertEquals(2, HomeLogic.importedCount(2, emptyList()))
+        assertEquals(55, HomeLogic.importedCount(0, listOf(55)))
+        assertEquals(3, HomeLogic.importedCount(3, listOf(3)))
+    }
+
+    @Test
     fun leadingFlag_splitsFlagFromName() {
         val flag = "🇳🇱"
         assertEquals(flag, HomeLogic.leadingFlag("$flag Netherlands"))

@@ -100,6 +100,13 @@ object HomeLogic {
                 (octets[0] == 172 && octets[1] in 16..31)
     }
 
+    /**
+     * Servers an import brought in: links parsed directly, or the content of the subscriptions it
+     * added. A server stored in a new default group is in both, so they are not summed.
+     */
+    fun importedCount(directCount: Int, newSubscriptionSizes: List<Int>): Int =
+        maxOf(directCount, newSubscriptionSizes.sum())
+
     /** The flag emoji a server name starts with, or an empty string. */
     fun leadingFlag(name: String): String {
         val text = name.trimStart()

@@ -1169,9 +1169,13 @@ class MainViewModel(
             return if (update.configCount > 0) WelcomeState.Done(update.configCount)
             else WelcomeState.Failed(ImportFailure.NO_SERVERS_RECEIVED)
         }
-        val totalBefore = MmkvManager.decodeAllServerList().size
+        val before = MmkvManager.decodeSubscriptions().mapTo(HashSet()) { it.guid }
         val (count, countSub) = importBatchConfigFromText(link, "", true)
-        val added = maxOf(count, MmkvManager.decodeAllServerList().size - totalBefore)
+        // The importer also updates older subscriptions, so only the new ones are counted.
+        val newSubscriptionSizes = MmkvManager.decodeSubscriptions()
+            .filter { it.guid !in before }
+            .map { MmkvManager.decodeServerList(it.guid).size }
+        val added = HomeLogic.importedCount(count, newSubscriptionSizes)
         return when {
             added > 0 -> WelcomeState.Done(added)
             countSub > 0 -> WelcomeState.Failed(ImportFailure.NO_SERVERS_RECEIVED)

@@ -12,7 +12,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -56,6 +56,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -145,8 +146,8 @@ internal fun WelcomeScreen(
 
     AnfimBackground(
         connected = done != null,
-        // Swallow touches so nothing behind this screen reacts.
-        modifier = Modifier.clickable(interactionSource = null, indication = null) { focusManager.clearFocus() },
+        // A tap beside the field hides the keyboard without adding a control for screen readers.
+        modifier = Modifier.pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
     ) {
         BoxWithConstraints(
             Modifier
