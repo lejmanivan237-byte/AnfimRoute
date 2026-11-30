@@ -650,4 +650,16 @@
         <item quantity="one">%1$d روز باقی مانده</item>
         <item quantity="other">%1$d روز باقی مانده</item>
     </plurals>
+    <string name="anfim_add">افزودن</string>
+    <string name="anfim_add_manually">افزودن دستی</string>
+    <string name="anfim_add_by_link">اشتراک با پیوند</string>
+    <string name="anfim_edit_sub">ویرایش اشتراک</string>
+    <string name="anfim_copy_link">کپی پیوند</string>
+    <string name="anfim_delete_sub">حذف اشتراک</string>
+    <string name="anfim_status_switching">در حال جابه‌جایی…</string>
+    <string name="anfim_checking">در حال بررسی…</string>
+    <string name="anfim_check_ok">اتصال برقرار است</string>
+    <string name="anfim_check_failed">پاسخی نیست</string>
+    <string name="anfim_traffic_graph">نمودار ترافیک</string>
+    <string name="anfim_graph_needs_speed">برای دیدن نمودار سرعت، «%1$s» را در تنظیمات روشن کنید و دوباره وصل شوید</string>
 </resources>

@@ -652,4 +652,16 @@
         <item quantity="one">%1$d gün qalıb</item>
         <item quantity="other">%1$d gün qalıb</item>
     </plurals>
+    <string name="anfim_add">Əlavə et</string>
+    <string name="anfim_add_manually">Əl ilə əlavə et</string>
+    <string name="anfim_add_by_link">Keçidlə abunəlik</string>
+    <string name="anfim_edit_sub">Abunəliyi dəyiş</string>
+    <string name="anfim_copy_link">Keçidi kopyala</string>
+    <string name="anfim_delete_sub">Abunəliyi sil</string>
+    <string name="anfim_status_switching">Dəyişdirilir…</string>
+    <string name="anfim_checking">Yoxlanılır…</string>
+    <string name="anfim_check_ok">Bağlantı işləyir</string>
+    <string name="anfim_check_failed">Cavab yoxdur</string>
+    <string name="anfim_traffic_graph">Trafik qrafiki</string>
+    <string name="anfim_graph_needs_speed">Sürət qrafikini görmək üçün ayarlarda «%1$s» seçimini yandırın və yenidən qoşulun</string>
 </resources>

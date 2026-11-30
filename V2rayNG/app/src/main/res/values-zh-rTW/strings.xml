@@ -646,4 +646,16 @@
     <plurals name="anfim_days_left">
         <item quantity="other">剩餘 %1$d 天</item>
     </plurals>
+    <string name="anfim_add">新增</string>
+    <string name="anfim_add_manually">手動新增</string>
+    <string name="anfim_add_by_link">透過連結訂閱</string>
+    <string name="anfim_edit_sub">編輯訂閱</string>
+    <string name="anfim_copy_link">複製連結</string>
+    <string name="anfim_delete_sub">刪除訂閱</string>
+    <string name="anfim_status_switching">正在切換…</string>
+    <string name="anfim_checking">正在檢查…</string>
+    <string name="anfim_check_ok">連線正常</string>
+    <string name="anfim_check_failed">無回應</string>
+    <string name="anfim_traffic_graph">流量圖表</string>
+    <string name="anfim_graph_needs_speed">在設定中開啟「%1$s」並重新連線，即可查看速度圖表</string>
 </resources>

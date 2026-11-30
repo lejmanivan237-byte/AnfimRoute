@@ -1,13 +1,24 @@
 package com.v2ray.ang.ui.mobile.home
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,12 +40,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -58,9 +71,12 @@ internal fun ProviderCard(
     selectedGuid: String?,
     busyText: String?,
     testing: Boolean,
+    /** Set while this subscription updates and just after it did. */
+    refresh: RefreshPhase?,
     liveDelays: Map<String, Long>,
     onAction: (MainAction) -> Unit,
     onShowAll: () -> Unit,
+    onMenu: () -> Unit,
     onServerMenu: (guid: String) -> Unit,
     onOpenLink: (String) -> Unit,
 ) {
@@ -71,7 +87,6 @@ internal fun ProviderCard(
         modifier = Modifier
             .fillMaxWidth()
             .anfimCard()
-            .animateContentSize(tween(300))
     ) {
         Row(
             modifier = Modifier
@@ -117,9 +132,7 @@ internal fun ProviderCard(
                 }
             }
             if (subscription.canUpdate) {
-                CardAction(AnfimIcons.REFRESH, R.string.anfim_update_sub) {
-                    onAction(MainAction.UpdateGroupSubscription(subscription.id))
-                }
+                RefreshAction(refresh) { onAction(MainAction.UpdateGroupSubscription(subscription.id)) }
             }
             // The same button stops a running test; a long list of dead servers takes minutes.
             if (testing) {
@@ -131,9 +144,7 @@ internal fun ProviderCard(
                     onAction(MainAction.TestGroup(subscription.id))
                 }
             }
-            CardAction(AnfimIcons.MORE, R.string.anfim_sub_settings, stroke = 3f) {
-                onAction(MainAction.EditSubscription(subscription.id))
-            }
+            CardAction(AnfimIcons.MORE, R.string.anfim_sub_settings, stroke = 3f, onClick = onMenu)
         }
         AnimatedVisibility(
             visible = !collapsed,
@@ -155,13 +166,15 @@ internal fun ProviderCard(
                     } else if (!selected && !previousSelected) {
                         RowLine(inset = true)
                     }
-                    ServerRow(
-                        server = server.withLiveDelay(liveDelays),
-                        selected = selected,
-                        testing = testing && server.guid !in liveDelays,
-                        onClick = { onAction(MainAction.SelectServer(server.guid)) },
-                        onMenu = { onServerMenu(server.guid) },
-                    )
+                    RefreshEffect(refresh, index) {
+                        ServerRow(
+                            server = server.withLiveDelay(liveDelays),
+                            selected = selected,
+                            testing = testing && server.guid !in liveDelays,
+                            onClick = { onAction(MainAction.SelectServer(server.guid)) },
+                            onMenu = { onServerMenu(server.guid) },
+                        )
+                    }
                 }
                 if (subscription.serverCount > 0) {
                     RowLine(inset = false)
@@ -217,6 +230,61 @@ private fun CardAction(path: String, labelRes: Int, stroke: Float = 1.8f, onClic
         }
     }
 }
+
+/** The update button: it turns while loading and shows a check mark once new data arrived. */
+@Composable
+private fun RefreshAction(phase: RefreshPhase?, onClick: () -> Unit) {
+    val accent = MaterialTheme.colorScheme.primary
+    val well by animateColorAsState(if (phase == null) wellColor() else tintColor(), tween(250), label = "refresh-well")
+    val label = stringResource(R.string.anfim_update_sub)
+    Box(
+        modifier = Modifier
+            .size(width = 40.dp, height = 44.dp)
+            .clip(CircleShape)
+            .clickable(enabled = phase == null, onClickLabel = label, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(well),
+            contentAlignment = Alignment.Center,
+        ) {
+            AnimatedContent(
+                targetState = phase,
+                transitionSpec = {
+                    (scaleIn(spring(dampingRatio = 0.55f, stiffness = 420f), initialScale = 0.3f) + fadeIn(tween(160)))
+                        .togetherWith(scaleOut(tween(140), targetScale = 0.5f) + fadeOut(tween(140)))
+                },
+                contentAlignment = Alignment.Center,
+                label = "refresh-icon",
+            ) { current ->
+                val spin = if (current == RefreshPhase.LOADING) {
+                    val turning = rememberInfiniteTransition(label = "spin")
+                    val angle by turning.animateFloat(
+                        initialValue = 0f,
+                        targetValue = 360f,
+                        animationSpec = infiniteRepeatable(tween(900, easing = SPIN_EASING)),
+                        label = "angle",
+                    )
+                    Modifier.graphicsLayer { rotationZ = angle }
+                } else Modifier
+                Icon(
+                    AnfimIcons.get(
+                        if (current == RefreshPhase.DONE) AnfimIcons.CHECK else AnfimIcons.REFRESH,
+                        if (current == RefreshPhase.DONE) 2.6f else 1.8f,
+                    ),
+                    contentDescription = label,
+                    tint = if (current == null) subColor() else accent,
+                    modifier = spin.size(17.dp),
+                )
+            }
+        }
+    }
+}
+
+private val SPIN_EASING = CubicBezierEasing(0.45f, 0.15f, 0.55f, 0.85f)
 
 @Composable
 private fun usageSummary(info: SubscriptionUsageInfo): String =
@@ -292,18 +360,33 @@ private fun Usage(info: SubscriptionUsageInfo) {
     }
 }
 
-/** The provider's message, two lines until tapped. */
+/** The provider's message: two lines, or all of it after a tap, unfolding on a spring. */
 @Composable
 private fun Announcement(subscriptionId: String, text: String) {
     var expanded by rememberSaveable(subscriptionId, text) { mutableStateOf(false) }
+    val folded = remember(text) { HomeLogic.collapsedNote(text) }
+    // Known only after the folded text was laid out; a short message has nothing to unfold.
+    var cut by remember(text) { mutableStateOf(false) }
+    val canUnfold = cut || folded != text
     val toggleLabel = stringResource(if (expanded) R.string.anfim_collapse else R.string.anfim_expand)
+    val accent = MaterialTheme.colorScheme.primary
+    val turn by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = spring(dampingRatio = 0.65f, stiffness = 300f),
+        label = "note-arrow",
+    )
+    val fill by animateColorAsState(
+        targetValue = if (expanded) accent.copy(alpha = 0.11f) else wellColor(),
+        animationSpec = tween(450),
+        label = "note-fill",
+    )
     Row(
         modifier = Modifier
             .padding(start = 10.dp, end = 10.dp, bottom = 10.dp)
             .fillMaxWidth()
             .clip(InnerShape)
-            .background(wellColor())
-            .clickable(onClickLabel = toggleLabel) { expanded = !expanded }
+            .background(fill)
+            .clickable(enabled = canUnfold, onClickLabel = toggleLabel) { expanded = !expanded }
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Icon(
@@ -313,13 +396,37 @@ private fun Announcement(subscriptionId: String, text: String) {
             modifier = Modifier.size(18.dp),
         )
         Spacer(Modifier.width(10.dp))
-        Text(
-            text = text,
-            style = TextStyle(fontSize = 13.4.sp, lineHeight = 19.sp),
-            color = subColor(),
-            maxLines = if (expanded) Int.MAX_VALUE else 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        AnimatedContent(
+            targetState = expanded,
+            transitionSpec = {
+                (fadeIn(tween(380, delayMillis = 90)) + slideInVertically(tween(420, easing = SettleEasing)) { -it / 6 })
+                    .togetherWith(fadeOut(tween(110)))
+                    .using(SizeTransform(clip = true) { _, _ -> spring(dampingRatio = 0.78f, stiffness = 260f) })
+            },
+            modifier = Modifier.weight(1f),
+            label = "note",
+        ) { open ->
+            Text(
+                text = if (open) text else folded,
+                style = TextStyle(fontSize = 13.4.sp, lineHeight = 19.sp),
+                color = if (open) MaterialTheme.colorScheme.onSurface else subColor(),
+                maxLines = if (open) Int.MAX_VALUE else 2,
+                overflow = TextOverflow.Ellipsis,
+                onTextLayout = { result -> if (!open) cut = result.hasVisualOverflow },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (canUnfold) {
+            Spacer(Modifier.width(6.dp))
+            Icon(
+                AnfimIcons.get(AnfimIcons.CHEVRON_DOWN),
+                contentDescription = null,
+                tint = subColor(),
+                modifier = Modifier
+                    .size(16.dp)
+                    .rotate(turn),
+            )
+        }
     }
 }
 

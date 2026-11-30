@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,7 +43,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,7 +64,6 @@ import com.v2ray.ang.R
 import com.v2ray.ang.extension.delay
 import com.v2ray.ang.extension.toTrafficString
 import com.v2ray.ang.ui.mobile.main.MainAction
-import com.v2ray.ang.ui.mobile.main.component.ImportMenuContent
 
 /** Everything the home screen draws; actions go back through [MainAction]. */
 internal data class HomeScreenState(
@@ -85,6 +82,11 @@ internal data class HomeScreenState(
     val testingGroupId: String?,
     /** Results of the latest group test by server GUID; newer than what [data] was built from. */
     val liveDelays: Map<String, Long>,
+    val speedHistory: List<TrafficSpeed>,
+    /** A connected tunnel is moving to another server. */
+    val isSwitching: Boolean,
+    val refresh: SubscriptionRefresh?,
+    val check: ConnectionCheck?,
 )
 
 @Composable
@@ -94,16 +96,20 @@ internal fun HomeScreen(
     connectedSeconds: (Long) -> Long?,
     onAction: (MainAction) -> Unit,
     onShowServers: (groupId: String?) -> Unit,
+    onAdd: () -> Unit,
+    onSubscriptionMenu: (HomeSubscription) -> Unit,
     onServerMenu: (guid: String) -> Unit,
     onOpenLink: (String) -> Unit,
     bottomPadding: PaddingValues,
 ) {
     val phase = when {
+        // The service stops and starts again while switching; the screen shows it as connecting.
+        state.isSwitching -> PowerPhase.CONNECTING
         state.isRunning -> PowerPhase.CONNECTED
         state.isConnecting -> PowerPhase.CONNECTING
         else -> PowerPhase.DISCONNECTED
     }
-    AnfimBackground(connected = state.isRunning) {
+    AnfimBackground(connected = state.isRunning || state.isSwitching) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -118,22 +124,30 @@ internal fun HomeScreen(
                     .fillMaxWidth()
                     .padding(start = 16.dp, top = 14.dp, end = 16.dp),
             ) {
-                HomeHeader(onAction)
+                HomeHeader(onAdd)
                 Hero(state, phase, connectionStartedAt, connectedSeconds, onAction)
                 val data = state.data
                 if (data != null) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         val selected = data.selected?.withLiveDelay(state.liveDelays)
-                        RouteCard(selected, connected = state.isRunning, onClick = { onShowServers(null) })
+                        RouteCard(
+                            server = selected,
+                            connected = state.isRunning && !state.isSwitching,
+                            speedHistory = state.speedHistory,
+                            showsSpeed = data.showsSpeed,
+                            onClick = { onShowServers(null) },
+                        )
                         data.subscriptions.forEach { subscription ->
                             ProviderCard(
                                 subscription = subscription,
                                 selectedGuid = state.selectedGuid,
                                 busyText = state.busyText.takeIf { state.busyGroupId == subscription.id },
                                 testing = state.testingGroupId == subscription.id,
+                                refresh = state.refresh?.takeIf { it.subscriptionId == subscription.id }?.phase,
                                 liveDelays = state.liveDelays,
                                 onAction = onAction,
                                 onShowAll = { onShowServers(subscription.id) },
+                                onMenu = { onSubscriptionMenu(subscription) },
                                 onServerMenu = onServerMenu,
                                 onOpenLink = onOpenLink,
                             )
@@ -147,8 +161,7 @@ internal fun HomeScreen(
 }
 
 @Composable
-private fun HomeHeader(onAction: (MainAction) -> Unit) {
-    var showAdd by remember { mutableStateOf(false) }
+private fun HomeHeader(onAdd: () -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface
     val addLabel = stringResource(R.string.acc_add)
     Row(
@@ -174,34 +187,21 @@ private fun HomeHeader(onAction: (MainAction) -> Unit) {
                 maxLines = 1,
             )
         }
-        Box {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(ink.copy(alpha = 0.075f))
-                    .border(BorderStroke(1.dp, lineColor()), CircleShape)
-                    .clickable(onClickLabel = addLabel, role = Role.Button) { showAdd = true },
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    AnfimIcons.get(AnfimIcons.PLUS),
-                    contentDescription = addLabel,
-                    tint = ink,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-            DropdownMenu(
-                expanded = showAdd,
-                onDismissRequest = { showAdd = false },
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.7f).dp),
-            ) {
-                ImportMenuContent { action ->
-                    showAdd = false
-                    onAction(action)
-                }
-            }
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(ink.copy(alpha = 0.075f))
+                .border(BorderStroke(1.dp, lineColor()), CircleShape)
+                .clickable(onClickLabel = addLabel, role = Role.Button, onClick = onAdd),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                AnfimIcons.get(AnfimIcons.PLUS),
+                contentDescription = addLabel,
+                tint = ink,
+                modifier = Modifier.size(22.dp),
+            )
         }
     }
 }
@@ -232,29 +232,22 @@ private fun Hero(
             onClick = { onAction(MainAction.ToggleService) },
         )
         Spacer(Modifier.height(10.dp))
-        StatusLine(phase)
+        StatusLine(phase, switching = state.isSwitching)
+        val live = state.isRunning || state.isSwitching
         AnimatedVisibility(
-            visible = state.isRunning,
+            visible = live,
             enter = expandVertically(tween(500)) + fadeIn(tween(450, delayMillis = 120)),
             exit = shrinkVertically(tween(400)) + fadeOut(tween(200)),
         ) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 ConnectionTimer(state.isRunning, connectionStartedAt, connectedSeconds)
-                ConnectionStats(state.speed) { onAction(MainAction.TestCurrentServer) }
-                if (state.testText != null) {
-                    Text(
-                        text = state.testText,
-                        style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp),
-                        color = subColor(),
-                        textAlign = TextAlign.Center,
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
+                ConnectionStats(state.speed, state.check) {
+                    if (state.isRunning) onAction(MainAction.TestCurrentServer)
                 }
+                TestResult(state.testText)
             }
         }
-        AnimatedVisibility(visible = !state.isRunning) {
+        AnimatedVisibility(visible = !live) {
             Text(
                 text = stringResource(
                     when {
@@ -272,8 +265,37 @@ private fun Hero(
     }
 }
 
+/** The full result of the last check: it names the exit country and address when known. */
 @Composable
-private fun StatusLine(phase: PowerPhase) {
+private fun TestResult(text: String?) {
+    AnimatedContent(
+        targetState = text,
+        transitionSpec = {
+            (fadeIn(tween(380, delayMillis = 80)) + slideInVertically(tween(420, easing = SettleEasing)) { it / 2 })
+                .togetherWith(fadeOut(tween(120)))
+        },
+        label = "test-result",
+    ) { current ->
+        if (current != null) {
+            Text(
+                text = current,
+                style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp),
+                color = subColor(),
+                textAlign = TextAlign.Center,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+            )
+        } else {
+            Spacer(Modifier.fillMaxWidth())
+        }
+    }
+}
+
+@Composable
+private fun StatusLine(phase: PowerPhase, switching: Boolean) {
     val dot = when (phase) {
         PowerPhase.CONNECTED -> MaterialTheme.colorScheme.tertiary
         PowerPhase.CONNECTING -> delayColor(HomeLogic.SLOW_DELAY_MILLIS)
@@ -296,15 +318,16 @@ private fun StatusLine(phase: PowerPhase) {
         }
         Spacer(Modifier.width(4.dp))
         AnimatedContent(
-            targetState = phase,
+            targetState = phase to switching,
             transitionSpec = { (fadeIn(tween(380)) + slideInVertically(tween(380)) { it / 3 }) togetherWith fadeOut(tween(120)) },
             label = "status",
-        ) { current ->
+        ) { (current, moving) ->
             Text(
                 text = stringResource(
                     when (current) {
                         PowerPhase.CONNECTED -> R.string.anfim_status_connected
-                        PowerPhase.CONNECTING -> R.string.anfim_status_connecting
+                        PowerPhase.CONNECTING ->
+                            if (moving) R.string.anfim_status_switching else R.string.anfim_status_connecting
                         PowerPhase.DISCONNECTED -> R.string.connection_not_connected
                     }
                 ),
@@ -343,7 +366,7 @@ private fun ConnectionTimer(
 
 /** Download and upload speed, when the service measures them, and the connection check. */
 @Composable
-private fun ConnectionStats(speed: TrafficSpeed?, onTest: () -> Unit) {
+private fun ConnectionStats(speed: TrafficSpeed?, check: ConnectionCheck?, onTest: () -> Unit) {
     Row(
         modifier = Modifier
             .padding(top = 16.dp)
@@ -359,31 +382,7 @@ private fun ConnectionStats(speed: TrafficSpeed?, onTest: () -> Unit) {
             SpeedCell(speed.upload, "↑")
             CellDivider()
         }
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .heightIn(min = 54.dp)
-                .clickable(role = Role.Button, onClick = onTest)
-                .padding(horizontal = 6.dp, vertical = 9.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Icon(
-                AnfimIcons.get(AnfimIcons.PULSE),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .padding(bottom = 3.dp)
-                    .size(19.dp),
-            )
-            Text(
-                text = stringResource(R.string.anfim_check_connection),
-                style = TextStyle(fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
-            )
-        }
+        CheckCell(check, onTest)
     }
 }
 

@@ -165,6 +165,8 @@ open class MainActivity : HelperBaseComponentActivity() {
     }
 
     private fun handleFabAction() {
+        // A switch to another server is a restart already under way.
+        if (mainViewModel.isSwitching.value) return
         if (mainViewModel.uiState.value.isRunning) {
             LauncherManager.stopService(this)
         } else {
@@ -304,6 +306,7 @@ open class MainActivity : HelperBaseComponentActivity() {
         val selected = mainViewModel.uiState.value.selectedGuid
         if (guid != selected) {
             mainViewModel.updateSelectedGuid(guid)
+            mainViewModel.onServerSwitchRequested()
             LauncherManager.restartService(this)
         }
     }

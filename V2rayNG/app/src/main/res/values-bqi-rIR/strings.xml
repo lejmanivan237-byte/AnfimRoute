@@ -650,4 +650,16 @@
         <item quantity="one">%1$d رۊز مهنده</item>
         <item quantity="other">%1$d رۊز مهنده</item>
     </plurals>
+    <string name="anfim_add">اووردن</string>
+    <string name="anfim_add_manually">دستی اووردن</string>
+    <string name="anfim_add_by_link">اشتراک وا لینک</string>
+    <string name="anfim_edit_sub">ویرایش اشتراک</string>
+    <string name="anfim_copy_link">کپی کردن لینک</string>
+    <string name="anfim_delete_sub">پاک کردن اشتراک</string>
+    <string name="anfim_status_switching">د حال آلشت…</string>
+    <string name="anfim_checking">د حال واجوری…</string>
+    <string name="anfim_check_ok">اتصال کار اکنه</string>
+    <string name="anfim_check_failed">جوابی نی</string>
+    <string name="anfim_traffic_graph">نمودار ترافیک</string>
+    <string name="anfim_graph_needs_speed">سی دیئن نمودار سرعت، «%1$s» ن د تنظیمات روشن کنین و دواره وصل بۊین</string>
 </resources>

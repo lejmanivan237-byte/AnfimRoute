@@ -31,13 +31,28 @@ data class HomeSubscription(
     val usage: SubscriptionUsageInfo?,
     val canUpdate: Boolean,
     val preview: List<HomeServer>,
+    /** The subscription has an address that can be copied or shown. */
+    val hasLink: Boolean = canUpdate,
 )
 
 data class HomeData(
     val totalServers: Int,
     val selected: HomeServer?,
     val subscriptions: List<HomeSubscription>,
+    /** Whether the service is set to measure the speed, which the traffic graph needs. */
+    val showsSpeed: Boolean = false,
 )
+
+/** What the card of a subscription is doing after its update button was pressed. */
+enum class RefreshPhase { LOADING, DONE }
+
+data class SubscriptionRefresh(val subscriptionId: String, val phase: RefreshPhase)
+
+/** The check of the live connection: running, or finished with a delay below zero on failure. */
+sealed interface ConnectionCheck {
+    data object Running : ConnectionCheck
+    data class Done(val delayMillis: Long) : ConnectionCheck
+}
 
 /** Bytes per second through the tunnel, as the service reports them. */
 data class TrafficSpeed(val upload: Long, val download: Long)
@@ -239,6 +254,25 @@ object HomeLogic {
     /** The profile title replaces only the importer's placeholder, never a name the user chose. */
     fun displayName(remarks: String, profileTitle: String?): String =
         if (remarks == PLACEHOLDER_SUBSCRIPTION_NAME && !profileTitle.isNullOrBlank()) profileTitle else remarks
+
+    /** Samples the traffic graph keeps; the service reports one about every three seconds. */
+    const val SPEED_HISTORY_SIZE = 30
+
+    fun appendSample(history: List<TrafficSpeed>, sample: TrafficSpeed): List<TrafficSpeed> =
+        (history + sample).takeLast(SPEED_HISTORY_SIZE)
+
+    /**
+     * Heights of the graph points as parts of the plot, oldest first. The scale follows the largest
+     * value of both directions but never drops below [floor], so idle noise stays flat.
+     */
+    fun graphLevels(values: List<Long>, peak: Long, floor: Long = 32L * 1024L): List<Float> {
+        val top = maxOf(peak, floor).toFloat()
+        return values.map { (it.coerceAtLeast(0L) / top).coerceAtMost(1f) }
+    }
+
+    /** A provider message without blank lines, so the folded form shows as much text as it can. */
+    fun collapsedNote(text: String): String =
+        text.lines().map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
 
     /** The first few servers, with the selected one always among them. */
     fun previewGuids(guids: List<String>, selected: String?): List<String> {

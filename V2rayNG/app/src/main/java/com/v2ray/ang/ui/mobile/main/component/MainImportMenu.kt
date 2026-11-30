@@ -2,13 +2,10 @@ package com.v2ray.ang.ui.mobile.main.component
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import com.v2ray.ang.R
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.enums.EConfigType
-import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.ui.mobile.compose.AppDropdownMenuItems
-import com.v2ray.ang.ui.mobile.compose.SelectListDialog
 import com.v2ray.ang.ui.mobile.main.MainAction
 
 internal enum class ImportMenuAction(@StringRes val labelRes: Int, val action: MainAction) {
@@ -73,30 +70,6 @@ fun MoreMenuContent(onSelected: (MainMoreMenuAction) -> Unit) = AppDropdownMenuI
     labelRes = { it.labelRes },
     onSelected = onSelected
 )
-
-@Composable
-fun ShareMethodDialog(
-    guid: String,
-    profile: ProfileItem,
-    more: Boolean,
-    onDismiss: () -> Unit,
-    onAction: (MainAction) -> Unit,
-    onRemove: (String, String) -> Unit,
-) {
-    val menuActions = serverMenuActions(
-        isComplexProfile = profile.configType.isComplexType(),
-        includeManagementActions = more,
-    )
-    SelectListDialog(
-        options = menuActions,
-        optionText = { stringResource(it.labelRes) },
-        onSelected = { action ->
-            onDismiss()
-            action.dispatch(guid, profile, onAction, onRemove)
-        },
-        onDismiss = onDismiss
-    )
-}
 
 internal fun ServerMenuAction.dispatch(guid: String, profile: ProfileItem, onAction: (MainAction) -> Unit, onRemove: (String, String) -> Unit) {
     when (this) {

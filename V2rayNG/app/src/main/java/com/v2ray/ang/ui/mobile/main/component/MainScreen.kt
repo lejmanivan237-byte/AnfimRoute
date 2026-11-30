@@ -57,6 +57,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.R
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.vm.MainViewModel
+import com.v2ray.ang.ui.mobile.compose.DeleteConfirmDialog
+import com.v2ray.ang.ui.mobile.home.ConnectionCheck
+import com.v2ray.ang.ui.mobile.home.HomeSubscription
+import com.v2ray.ang.ui.mobile.home.RefreshPhase
 import com.v2ray.ang.ui.mobile.compose.QRCodeDialog
 import com.v2ray.ang.ui.mobile.compose.SubscriptionUpdateDialog
 import com.v2ray.ang.ui.mobile.home.HomeScreen
@@ -89,6 +93,9 @@ fun MainScreen(
     val welcomeState by mainViewModel.welcomeState.collectAsStateWithLifecycle()
     val speed by mainViewModel.speed.collectAsStateWithLifecycle()
     val liveDelays by mainViewModel.liveDelays.collectAsStateWithLifecycle()
+    val speedHistory by mainViewModel.speedHistory.collectAsStateWithLifecycle()
+    val isSwitching by mainViewModel.isSwitching.collectAsStateWithLifecycle()
+    val subscriptionRefresh by mainViewModel.subscriptionRefresh.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val tabStateHolder = rememberSaveableStateHolder()
@@ -98,8 +105,7 @@ fun MainScreen(
     var welcomeDismissed by rememberSaveable { mutableStateOf(false) }
     val hasNoServers = homeData?.totalServers == 0
     val showWelcome = welcomeRequested || welcomeState != WelcomeState.Idle || (hasNoServers && !welcomeDismissed)
-    // Subscriptions whose update or test was started from their card on the home tab.
-    var updatingGroupId by remember { mutableStateOf<String?>(null) }
+    // Subscription whose test was started from its card on the home tab.
     var testedGroupId by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     var showSearch by rememberSaveable { mutableStateOf(false) }
@@ -113,6 +119,9 @@ fun MainScreen(
     var showUpdateSubDialog by remember { mutableStateOf(false) }
 
     var shareTarget by remember { mutableStateOf<Triple<String, ProfileItem, Boolean>?>(null) }
+    var showAddSheet by rememberSaveable { mutableStateOf(false) }
+    var menuSubscription by remember { mutableStateOf<HomeSubscription?>(null) }
+    var deleteSubscription by remember { mutableStateOf<HomeSubscription?>(null) }
     val removeServer: (String, String) -> Unit = { guid, profileName ->
         if (confirmRemove) {
             showRemoveConfirm = ServerDeleteTarget(guid, profileName)
@@ -154,9 +163,6 @@ fun MainScreen(
         mainViewModel.refreshHome()
         onPauseOrDispose {}
     }
-    LaunchedEffect(isLoading) {
-        if (!isLoading) updatingGroupId = null
-    }
     LaunchedEffect(uiState.isTesting) {
         if (!uiState.isTesting) testedGroupId = null
     }
@@ -176,15 +182,37 @@ fun MainScreen(
         onConfirmRemove = { guid -> showRemoveConfirm = null; onAction(MainAction.RemoveServer(guid)) }
     )
 
-    if (shareTarget != null) {
-        val (guid, profile, more) = shareTarget!!
-        ShareMethodDialog(
+    shareTarget?.let { (guid, profile, more) ->
+        ServerSheet(
             guid = guid,
             profile = profile,
-            more = more,
-            onDismiss = { shareTarget = null },
+            includeManagementActions = more,
             onAction = onAction,
             onRemove = removeServer,
+            onDismiss = { shareTarget = null },
+        )
+    }
+    menuSubscription?.let { subscription ->
+        SubscriptionSheet(
+            name = subscription.name,
+            // Only subscriptions with an address can be updated, copied or shown as a code.
+            hasLink = subscription.hasLink,
+            onEdit = { onAction(MainAction.EditSubscription(subscription.id)) },
+            onCopyLink = { mainViewModel.copySubscriptionLink(subscription.id) },
+            onShowQRCode = { mainViewModel.showSubscriptionQRCode(subscription.id) },
+            onDelete = { deleteSubscription = subscription },
+            onDismiss = { menuSubscription = null },
+        )
+    }
+    deleteSubscription?.let { subscription ->
+        DeleteConfirmDialog(
+            message = stringResource(R.string.confirm_delete_subscription_group),
+            itemName = subscription.name,
+            onConfirm = {
+                deleteSubscription = null
+                mainViewModel.deleteSubscription(subscription.id)
+            },
+            onDismiss = { deleteSubscription = null },
         )
     }
     if (shareQRCodeBitmap != null) {
@@ -338,17 +366,13 @@ fun MainScreen(
     }
 
     val homeAction: (MainAction) -> Unit = { action ->
-        when (action) {
-            is MainAction.UpdateGroupSubscription -> updatingGroupId = action.groupId
-            is MainAction.TestGroup -> testedGroupId = action.groupId
-            else -> Unit
-        }
+        if (action is MainAction.TestGroup) testedGroupId = action.groupId
         onAction(action)
     }
 
     val isBulkTesting = uiState.isTesting &&
             (uiState.status == MainStatus.Testing || uiState.status is MainStatus.TestProgress)
-    val busyUpdate = updatingGroupId.takeIf { isLoading }
+    val busyUpdate = subscriptionRefresh?.takeIf { it.phase == RefreshPhase.LOADING }?.subscriptionId
     val busyTest = testedGroupId.takeIf { isBulkTesting }
     val homeState = HomeScreenState(
         data = homeData,
@@ -356,10 +380,8 @@ fun MainScreen(
         isConnecting = uiState.isConnecting,
         selectedGuid = selectedGuid,
         speed = speed.takeIf { isRunning },
-        // A bulk test shows its progress on the subscription card instead.
-        testText = displayText.takeIf {
-            uiState.status is MainStatus.ConnectionTest || (uiState.status == MainStatus.Testing && busyTest == null)
-        },
+        // The check cell and the subscription card show a running test; only a finished one has text.
+        testText = displayText.takeIf { uiState.status is MainStatus.ConnectionTest },
         busyGroupId = busyUpdate ?: busyTest,
         busyText = when {
             busyUpdate != null -> stringResource(R.string.anfim_updating)
@@ -374,6 +396,14 @@ fun MainScreen(
         },
         testingGroupId = busyTest,
         liveDelays = liveDelays,
+        speedHistory = speedHistory,
+        isSwitching = isSwitching,
+        refresh = subscriptionRefresh,
+        check = when (val status = uiState.status) {
+            is MainStatus.ConnectionTest -> ConnectionCheck.Done(status.result.delayMillis)
+            MainStatus.Testing -> ConnectionCheck.Running.takeIf { uiState.isTesting && busyTest == null }
+            else -> null
+        },
     )
 
     AnimatedContent(
@@ -426,6 +456,8 @@ fun MainScreen(
                                         else onAction(MainAction.SelectGroup(groupId))
                                         selectTab(MainTab.Servers)
                                     },
+                                    onAdd = { showAddSheet = true },
+                                    onSubscriptionMenu = { menuSubscription = it },
                                     onServerMenu = { guid ->
                                         scope.launch {
                                             val profile = mainViewModel.serverProfile(guid) ?: return@launch
@@ -459,6 +491,13 @@ fun MainScreen(
                     onSelect = { selectTab(it) },
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
+                if (showAddSheet) {
+                    AddSheet(
+                        onAction = onAction,
+                        onAddByLink = { welcomeRequested = true },
+                        onDismiss = { showAddSheet = false },
+                    )
+                }
             }
         }
     }

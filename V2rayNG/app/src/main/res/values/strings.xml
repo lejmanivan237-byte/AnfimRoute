@@ -651,4 +651,16 @@
         <item quantity="one">%1$d day left</item>
         <item quantity="other">%1$d days left</item>
     </plurals>
+    <string name="anfim_add">Add</string>
+    <string name="anfim_add_manually">Add manually</string>
+    <string name="anfim_add_by_link">Subscription by link</string>
+    <string name="anfim_edit_sub">Edit subscription</string>
+    <string name="anfim_copy_link">Copy link</string>
+    <string name="anfim_delete_sub">Delete subscription</string>
+    <string name="anfim_status_switching">Switching…</string>
+    <string name="anfim_checking">Checking…</string>
+    <string name="anfim_check_ok">Connection works</string>
+    <string name="anfim_check_failed">No response</string>
+    <string name="anfim_traffic_graph">Traffic graph</string>
+    <string name="anfim_graph_needs_speed">Turn on “%1$s” in settings and reconnect to see the speed graph</string>
 </resources>

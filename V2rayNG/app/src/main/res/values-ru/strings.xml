@@ -658,4 +658,16 @@
         <item quantity="many">осталось %1$d дней</item>
         <item quantity="other">осталось %1$d дня</item>
     </plurals>
+    <string name="anfim_add">Добавить</string>
+    <string name="anfim_add_manually">Добавить вручную</string>
+    <string name="anfim_add_by_link">Подписка по ссылке</string>
+    <string name="anfim_edit_sub">Изменить подписку</string>
+    <string name="anfim_copy_link">Копировать ссылку</string>
+    <string name="anfim_delete_sub">Удалить подписку</string>
+    <string name="anfim_status_switching">Переключаюсь…</string>
+    <string name="anfim_checking">Проверяю…</string>
+    <string name="anfim_check_ok">Связь есть</string>
+    <string name="anfim_check_failed">Нет ответа</string>
+    <string name="anfim_traffic_graph">График трафика</string>
+    <string name="anfim_graph_needs_speed">Чтобы видеть график скорости, включи «%1$s» в настройках и переподключись</string>
 </resources>

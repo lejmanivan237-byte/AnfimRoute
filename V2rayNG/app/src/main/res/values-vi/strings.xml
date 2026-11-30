@@ -646,4 +646,16 @@
     <plurals name="anfim_days_left">
         <item quantity="other">Còn %1$d ngày</item>
     </plurals>
+    <string name="anfim_add">Thêm</string>
+    <string name="anfim_add_manually">Thêm thủ công</string>
+    <string name="anfim_add_by_link">Đăng ký bằng liên kết</string>
+    <string name="anfim_edit_sub">Sửa gói đăng ký</string>
+    <string name="anfim_copy_link">Sao chép liên kết</string>
+    <string name="anfim_delete_sub">Xóa gói đăng ký</string>
+    <string name="anfim_status_switching">Đang chuyển…</string>
+    <string name="anfim_checking">Đang kiểm tra…</string>
+    <string name="anfim_check_ok">Kết nối hoạt động</string>
+    <string name="anfim_check_failed">Không phản hồi</string>
+    <string name="anfim_traffic_graph">Biểu đồ lưu lượng</string>
+    <string name="anfim_graph_needs_speed">Bật “%1$s” trong cài đặt rồi kết nối lại để xem biểu đồ tốc độ</string>
 </resources>

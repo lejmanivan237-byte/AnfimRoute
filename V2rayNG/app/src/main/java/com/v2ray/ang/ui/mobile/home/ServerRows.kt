@@ -1,5 +1,9 @@
 package com.v2ray.ang.ui.mobile.home
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.StartOffset
@@ -7,7 +11,15 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -32,16 +44,23 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -57,64 +76,151 @@ import com.v2ray.ang.R
 internal val META_STYLE = TextStyle(fontSize = 13.sp, lineHeight = 17.sp)
 private val NODE_SHAPE = RoundedCornerShape(13.dp)
 
-/** The selected server as a route from this phone; tapping it opens the server list. */
+/**
+ * The selected server as a route from this phone; tapping it opens the server list. Picking another
+ * server moves the card over to it, and while connected the traffic graph unfolds underneath.
+ */
 @Composable
-internal fun RouteCard(server: HomeServer?, connected: Boolean, onClick: () -> Unit) {
-    Row(
+internal fun RouteCard(
+    server: HomeServer?,
+    connected: Boolean,
+    speedHistory: List<TrafficSpeed>,
+    showsSpeed: Boolean,
+    onClick: () -> Unit,
+) {
+    // Survives scrolling and tab changes, so only a real change of server is animated.
+    var shownGuid by rememberSaveable { mutableStateOf(server?.guid) }
+    val pop = remember { Animatable(1f) }
+    val dart = remember { Animatable(1f) }
+    LaunchedEffect(server?.guid) {
+        val guid = server?.guid ?: return@LaunchedEffect
+        if (guid == shownGuid) return@LaunchedEffect
+        shownGuid = guid
+        pop.snapTo(1f)
+        dart.snapTo(0f)
+        // A light travels down the wire and the new server pops up when it arrives.
+        dart.animateTo(1f, tween(380, easing = FastOutSlowInEasing))
+        pop.snapTo(0.4f)
+        pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 340f))
+    }
+    val ring = MaterialTheme.colorScheme.primary
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .anfimCard()
             .clickable(onClick = onClick)
-            .heightIn(min = 58.dp)
-            .padding(start = 9.dp, top = 9.dp, end = 12.dp, bottom = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Node { NodeIcon(AnfimIcons.PHONE) }
-        Spacer(Modifier.width(10.dp))
-        Wire(connected)
-        Spacer(Modifier.width(10.dp))
-        Node {
-            if (server == null || server.flag.isEmpty()) NodeIcon(AnfimIcons.SERVER)
-            else Text(server.flag, fontSize = 21.sp)
-        }
-        Column(
-            Modifier
-                .weight(1f)
-                .padding(horizontal = 10.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 58.dp)
+                .padding(start = 9.dp, top = 9.dp, end = 12.dp, bottom = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = server?.name ?: stringResource(R.string.anfim_no_server),
-                style = TextStyle(fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            Node { NodeIcon(AnfimIcons.PHONE) }
+            Spacer(Modifier.width(10.dp))
+            Wire(connected) { dart.value }
+            Spacer(Modifier.width(10.dp))
+            Box(
+                Modifier.drawBehind {
+                    val spread = pop.value
+                    if (spread < 0.99f) {
+                        drawCircle(ring.copy(alpha = (1f - spread).coerceIn(0f, 1f)), size.minDimension * (0.4f + spread * 0.6f))
+                    }
+                }
+            ) {
+                Node(
+                    Modifier.graphicsLayer {
+                        scaleX = pop.value
+                        scaleY = pop.value
+                    }
+                ) {
+                    AnimatedContent(
+                        targetState = server?.flag.orEmpty(),
+                        transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },
+                        contentAlignment = Alignment.Center,
+                        label = "route-flag",
+                    ) { flag ->
+                        if (flag.isEmpty()) NodeIcon(AnfimIcons.SERVER) else Text(flag, fontSize = 21.sp)
+                    }
+                }
+            }
+            AnimatedContent(
+                targetState = server,
+                transitionSpec = {
+                    (slideInHorizontally(tween(460, delayMillis = 140, easing = SettleEasing)) { it / 3 } +
+                            fadeIn(tween(380, delayMillis = 140)))
+                        .togetherWith(slideOutHorizontally(tween(240)) { -it / 4 } + fadeOut(tween(180)))
+                },
+                // A new ping of the same server only updates the text.
+                contentKey = { it?.guid },
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 10.dp),
+                label = "route-name",
+            ) { current ->
+                RouteTitle(current)
+            }
+            Icon(
+                AnfimIcons.get(AnfimIcons.CHEVRON_RIGHT),
+                contentDescription = null,
+                tint = faintColor(),
+                modifier = Modifier.size(16.dp),
             )
-            if (server != null) {
-                val delay = if (server.delayMillis > 0L) {
-                    ", " + stringResource(R.string.server_test_delay_value, server.delayMillis)
-                } else ""
-                Text(
-                    text = server.protocol + delay,
-                    style = META_STYLE,
-                    color = subColor(),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
+        }
+        AnimatedVisibility(
+            visible = connected,
+            enter = expandVertically(tween(520, easing = SettleEasing)) + fadeIn(tween(420, delayMillis = 120)),
+            exit = shrinkVertically(tween(360)) + fadeOut(tween(200)),
+        ) {
+            Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {
+                if (showsSpeed) {
+                    TrafficGraph(speedHistory)
+                } else {
+                    Text(
+                        text = stringResource(
+                            R.string.anfim_graph_needs_speed,
+                            stringResource(R.string.title_pref_speed_enabled),
+                        ),
+                        style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp),
+                        color = subColor(),
+                    )
+                }
             }
         }
-        Icon(
-            AnfimIcons.get(AnfimIcons.CHEVRON_RIGHT),
-            contentDescription = null,
-            tint = faintColor(),
-            modifier = Modifier.size(16.dp),
+    }
+}
+
+@Composable
+private fun RouteTitle(server: HomeServer?) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            text = server?.name ?: stringResource(R.string.anfim_no_server),
+            style = TextStyle(fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
+        if (server != null) {
+            val delay = if (server.delayMillis > 0L) {
+                ", " + stringResource(R.string.server_test_delay_value, server.delayMillis)
+            } else ""
+            Text(
+                text = server.protocol + delay,
+                style = META_STYLE,
+                color = subColor(),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
     }
 }
 
 /** Dashes from the phone to the server; while connected they flow towards the server. */
 @Composable
-private fun Wire(connected: Boolean) {
+private fun Wire(connected: Boolean, dart: () -> Float) {
+    val light = MaterialTheme.colorScheme.primary
     val color = if (connected) MaterialTheme.colorScheme.primary else faintColor()
     // Only a connected route runs an animation, so an idle screen draws nothing.
     val phase = if (connected) {
@@ -134,6 +240,12 @@ private fun Wire(connected: Boolean) {
             // 18 dp, two periods, each 0.7 seconds.
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, period - dash), -phase * period * 2f),
         )
+        val position = dart()
+        if (position > 0f && position < 1f) {
+            val head = Offset(size.width * position, size.height / 2f)
+            drawCircle(light.copy(alpha = 0.3f), 6.dp.toPx(), head)
+            drawCircle(light, 3.dp.toPx(), head)
+        }
     }
 }
 
@@ -180,6 +292,11 @@ internal fun ServerRow(
     onMenu: () -> Unit,
 ) {
     val selection by animateFloatAsState(if (selected) 1f else 0f, tween(300), label = "selection")
+    // Pops in on a newly picked server; a row that starts out selected shows its mark at once.
+    val mark = remember { Animatable(if (selected) 1f else 0f) }
+    LaunchedEffect(selected) {
+        if (selected) mark.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 420f)) else mark.snapTo(0f)
+    }
     val tint = tintColor()
     val edge = edgeColor()
     Row(
@@ -212,6 +329,10 @@ internal fun ServerRow(
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .offset(x = 4.dp, y = 4.dp)
+                            .graphicsLayer {
+                                scaleX = mark.value
+                                scaleY = mark.value
+                            }
                             .size(19.dp)
                             .clip(CircleShape)
                             .background(cardColor().copy(alpha = 1f))

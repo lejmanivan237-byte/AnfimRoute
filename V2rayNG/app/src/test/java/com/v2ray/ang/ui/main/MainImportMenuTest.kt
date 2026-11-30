@@ -1,7 +1,10 @@
 package com.v2ray.ang.ui.main
 
+import com.v2ray.ang.ui.mobile.main.MainAction
+import com.v2ray.ang.ui.mobile.main.component.ImportMenuAction
 import com.v2ray.ang.ui.mobile.main.component.MainMoreMenuAction
 import com.v2ray.ang.ui.mobile.main.component.ServerMenuAction
+import com.v2ray.ang.ui.mobile.main.component.manualImportActions
 import com.v2ray.ang.ui.mobile.main.component.serverMenuActions
 import com.v2ray.ang.ui.tv.main.tvMoreMenuActions
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -49,5 +52,13 @@ class MainImportMenuTest {
             ServerMenuAction.Delete,
         )
         assertEquals(expected, serverMenuActions(isComplexProfile = true, includeManagementActions = true))
+    }
+
+    @Test
+    fun manualPageListsEveryProfileTypeWithCombinedOnesLast() {
+        val manual = manualImportActions()
+        assertEquals(ImportMenuAction.entries.filter { it.action is MainAction.ImportManually }.toSet(), manual.toSet())
+        assertEquals(listOf(ImportMenuAction.PolicyGroup, ImportMenuAction.ProxyChain), manual.takeLast(2))
+        assertEquals(ImportMenuAction.Vmess, manual.first())
     }
 }

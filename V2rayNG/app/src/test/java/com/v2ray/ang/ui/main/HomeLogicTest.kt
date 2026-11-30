@@ -3,6 +3,7 @@ package com.v2ray.ang.ui.main
 import com.v2ray.ang.dto.entities.SubscriptionUsageInfo
 import com.v2ray.ang.ui.mobile.home.HomeLogic
 import com.v2ray.ang.ui.mobile.home.LinkProblem
+import com.v2ray.ang.ui.mobile.home.TrafficSpeed
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -135,5 +136,27 @@ class HomeLogicTest {
         assertNull(HomeLogic.connectedSeconds(9_000, 5_000))
         assertEquals(4L, HomeLogic.connectedSeconds(1_000, 5_999))
         assertEquals("01:01:05", HomeLogic.formatDuration(3_665))
+    }
+
+    @Test
+    fun speedHistory_keepsOnlyTheLatestSamples() {
+        var history = emptyList<TrafficSpeed>()
+        repeat(HomeLogic.SPEED_HISTORY_SIZE + 5) { history = HomeLogic.appendSample(history, TrafficSpeed(0, it.toLong())) }
+        assertEquals(HomeLogic.SPEED_HISTORY_SIZE, history.size)
+        assertEquals(5L, history.first().download)
+        assertEquals(34L, history.last().download)
+    }
+
+    @Test
+    fun graphLevels_scaleToThePeakButKeepIdleNoiseFlat() {
+        assertEquals(listOf(0f, 0.5f, 1f), HomeLogic.graphLevels(listOf(0, 50, 100), peak = 100, floor = 10))
+        assertEquals(listOf(0.1f), HomeLogic.graphLevels(listOf(10), peak = 10, floor = 100))
+        // A scale still easing up to a new peak must not draw above the plot.
+        assertEquals(listOf(1f, 0f), HomeLogic.graphLevels(listOf(200, -1), peak = 100, floor = 10))
+    }
+
+    @Test
+    fun collapsedNote_dropsBlankLines() {
+        assertEquals("first\nsecond", HomeLogic.collapsedNote("first\n\n  \n second \n"))
     }
 }

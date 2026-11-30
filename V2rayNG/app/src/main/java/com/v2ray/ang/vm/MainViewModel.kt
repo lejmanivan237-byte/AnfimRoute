@@ -41,6 +41,8 @@ import com.v2ray.ang.ui.mobile.home.HomeLogic
 import com.v2ray.ang.ui.mobile.home.HomeServer
 import com.v2ray.ang.ui.mobile.home.HomeSubscription
 import com.v2ray.ang.ui.mobile.home.ImportFailure
+import com.v2ray.ang.ui.mobile.home.RefreshPhase
+import com.v2ray.ang.ui.mobile.home.SubscriptionRefresh
 import com.v2ray.ang.ui.mobile.home.TrafficSpeed
 import com.v2ray.ang.ui.mobile.home.WelcomeState
 import com.v2ray.ang.ui.mobile.main.MainAction
@@ -52,6 +54,7 @@ import com.v2ray.ang.ui.mobile.main.component.ServerGroupUiState
 import com.v2ray.ang.ui.mobile.main.component.ServerRowUiModel
 import com.v2ray.ang.ui.mobile.main.component.buildServerRowUiModel
 import com.v2ray.ang.util.LogUtil
+import com.v2ray.ang.util.QRCodeDecoder
 import com.v2ray.ang.util.Utils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -75,6 +78,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
 import java.util.regex.PatternSyntaxException
 
@@ -222,6 +226,20 @@ class MainViewModel(
     private val _liveDelays = MutableStateFlow<Map<String, Long>>(emptyMap())
     internal val liveDelays: StateFlow<Map<String, Long>> = _liveDelays.asStateFlow()
 
+    /** Recent speed samples, oldest first, for the traffic graph. */
+    private val _speedHistory = MutableStateFlow<List<TrafficSpeed>>(emptyList())
+    internal val speedHistory: StateFlow<List<TrafficSpeed>> = _speedHistory.asStateFlow()
+
+    /** True while a connected tunnel is being restarted on a newly picked server. */
+    private val _isSwitching = MutableStateFlow(false)
+    internal val isSwitching: StateFlow<Boolean> = _isSwitching.asStateFlow()
+    private var switchTimeoutJob: Job? = null
+
+    /** The subscription update started from the home card, until its animation has played. */
+    private val _subscriptionRefresh = MutableStateFlow<SubscriptionRefresh?>(null)
+    internal val subscriptionRefresh: StateFlow<SubscriptionRefresh?> = _subscriptionRefresh.asStateFlow()
+    private var subscriptionRefreshJob: Job? = null
+
     // ---------- Keyword filtering ----------
     private var filterJob: Job? = null
 
@@ -267,11 +285,13 @@ class MainViewModel(
             MainServiceEvent.StateRunning -> updateRunningState(true, clearTestingText = false)
             MainServiceEvent.StateNotRunning -> updateRunningState(false, clearTestingText = false)
             MainServiceEvent.StateStartSuccess -> {
+                endServerSwitch()
                 toastSuccess(R.string.toast_services_success)
                 updateRunningState(true)
             }
 
             is MainServiceEvent.StateStartFailure -> {
+                endServerSwitch()
                 if (!event.message.isNullOrBlank()) {
                     toastError(event.message)
                 } else {
@@ -282,7 +302,11 @@ class MainViewModel(
 
             MainServiceEvent.StateStopSuccess -> updateRunningState(false)
             is MainServiceEvent.Speed -> {
-                if (uiState.value.isRunning) _speed.value = TrafficSpeed(event.upload, event.download)
+                if (uiState.value.isRunning) {
+                    val sample = TrafficSpeed(event.upload, event.download)
+                    _speed.value = sample
+                    _speedHistory.update { HomeLogic.appendSample(it, sample) }
+                }
             }
 
             is MainServiceEvent.MeasureDelayResult -> {
@@ -426,7 +450,7 @@ class MainViewModel(
             MainAction.RemoveInvalidServers -> removeInvalidServerAsync()
             MainAction.SortByTestResults -> sortByTestResultsAsync()
             MainAction.UpdateSubscriptions -> updateSubscriptions()
-            is MainAction.UpdateGroupSubscription -> updateSubscriptions(action.groupId)
+            is MainAction.UpdateGroupSubscription -> refreshSubscription(action.groupId)
             MainAction.ExportAll -> exportAllAsync()
             is MainAction.SelectGroup -> subscriptionIdChanged(action.groupId)
             is MainAction.SelectServer -> updateSelectedGuid(action.guid)
@@ -1077,6 +1101,85 @@ class MainViewModel(
         }
     }
 
+    // ---------- Home subscription card ----------
+    private fun refreshSubscription(subscriptionId: String) {
+        if (_subscriptionRefresh.value?.phase == RefreshPhase.LOADING) return
+        subscriptionRefreshJob?.cancel()
+        subscriptionRefreshJob = viewModelScope.launch {
+            val before = lastUpdated(subscriptionId)
+            val started = SystemClock.elapsedRealtime()
+            _subscriptionRefresh.value = SubscriptionRefresh(subscriptionId, RefreshPhase.LOADING)
+            val finished = CompletableDeferred<Unit>()
+            SubscriptionUpdateViewModel(app).updateSubscriptions(
+                subId = subscriptionId,
+                onLoadingStateChanged = { loading ->
+                    setLoading(loading)
+                    if (!loading) finished.complete(Unit)
+                },
+                onUpdated = { setupGroupTab(forceRefresh = true) },
+            )
+            if (MmkvManager.decodeSettingsBool(AppConfig.PREF_AUTO_TEST_AFTER_UPDATE_SUBSCRIPTION, false)) {
+                // The update runs in a service then, which only shows in the stored time.
+                withTimeoutOrNull(SERVICE_UPDATE_TIMEOUT_MS) {
+                    while (lastUpdated(subscriptionId) <= before) delay(500)
+                }
+            } else {
+                finished.await()
+            }
+            // A cached answer arrives at once; the animation still has to be seen.
+            delay((MIN_REFRESH_MS - (SystemClock.elapsedRealtime() - started)).coerceAtLeast(0L))
+            if (lastUpdated(subscriptionId) > before) {
+                setupGroupTab(forceRefresh = true).join()
+                refreshHome()
+                homeJob?.join()
+                _subscriptionRefresh.value = SubscriptionRefresh(subscriptionId, RefreshPhase.DONE)
+                delay(REFRESH_DONE_MS)
+            }
+            _subscriptionRefresh.value = null
+        }
+    }
+
+    private suspend fun lastUpdated(subscriptionId: String): Long = withContext(ioDispatcher) {
+        MmkvManager.decodeSubscription(subscriptionId)?.lastUpdated ?: 0L
+    }
+
+    internal fun copySubscriptionLink(subscriptionId: String) {
+        viewModelScope.launch {
+            val url = subscriptionUrl(subscriptionId) ?: return@launch
+            Utils.setClipboard(app, url)
+            toastSuccess(R.string.toast_success)
+        }
+    }
+
+    internal fun showSubscriptionQRCode(subscriptionId: String) {
+        viewModelScope.launch {
+            val url = subscriptionUrl(subscriptionId) ?: return@launch
+            val bitmap = withContext(defaultDispatcher) { QRCodeDecoder.createQRCode(url) }
+            if (bitmap == null) toastError(R.string.toast_failure)
+            else _uiState.update { it.copy(shareQRCodeBitmap = bitmap) }
+        }
+    }
+
+    private suspend fun subscriptionUrl(subscriptionId: String): String? = withContext(ioDispatcher) {
+        MmkvManager.decodeSubscription(subscriptionId)?.url?.takeIf { it.isNotBlank() }
+    }
+
+    /** Removes the subscription together with its servers. */
+    internal fun deleteSubscription(subscriptionId: String) {
+        viewModelScope.launch {
+            try {
+                withContext(ioDispatcher) { SettingsManager.removeSubscriptionWithDefault(subscriptionId) }
+                setupGroupTab(forceRefresh = true).join()
+                refreshHome()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                LogUtil.e(AppConfig.TAG, "Failed to delete subscription $subscriptionId", error)
+                toastError(R.string.toast_failure)
+            }
+        }
+    }
+
     // ---------- Home screen data ----------
     internal fun refreshHome() {
         homeJob?.cancel()
@@ -1104,11 +1207,13 @@ class MainViewModel(
                 serverCount = guids.size,
                 usage = item.usageInfo,
                 canUpdate = item.url.isNotBlank() && item.enabled,
+                hasLink = item.url.isNotBlank(),
                 preview = HomeLogic.previewGuids(guids, selected).mapNotNull(::homeServer),
             )
         }
         return HomeData(
             totalServers = MmkvManager.decodeAllServerList().size,
+            showsSpeed = MmkvManager.decodeSettingsBool(AppConfig.PREF_SPEED_ENABLED, false),
             selected = selected?.let(::homeServer),
             subscriptions = subscriptions.sortedByDescending { sub -> sub.preview.any { it.guid == selected } },
         )
@@ -1241,6 +1346,22 @@ class MainViewModel(
     }
 
     // ---------- Running state ----------
+    /** Call before restarting a running service on another server, so the screen shows a switch. */
+    internal fun onServerSwitchRequested() {
+        if (!uiState.value.isRunning && !_isSwitching.value) return
+        switchTimeoutJob?.cancel()
+        _isSwitching.value = true
+        switchTimeoutJob = viewModelScope.launch {
+            delay(CONNECT_TIMEOUT_MS)
+            _isSwitching.value = false
+        }
+    }
+
+    private fun endServerSwitch() {
+        switchTimeoutJob?.cancel()
+        _isSwitching.value = false
+    }
+
     internal fun onStartRequested() {
         connectTimeoutJob?.cancel()
         _uiState.update { it.copy(isConnecting = true) }
@@ -1254,7 +1375,10 @@ class MainViewModel(
     private fun updateRunningState(running: Boolean, clearTestingText: Boolean = true) {
         if (!running || clearTestingText) testRequests.invalidateCurrent()
         connectTimeoutJob?.cancel()
-        if (!running) _speed.value = null
+        if (!running) {
+            _speed.value = null
+            _speedHistory.value = emptyList()
+        }
         _uiState.update { state ->
             state.copy(
                 isRunning = running,
@@ -1414,5 +1538,10 @@ class MainViewModel(
         const val SEARCH_QUERY_KEY = "main_search_query"
         const val TEST_RESULT_FLUSH_INTERVAL_MS = 500L
         const val CONNECT_TIMEOUT_MS = 20_000L
+        /** Shortest and longest times the update animation of a subscription card runs. */
+        const val MIN_REFRESH_MS = 900L
+        const val SERVICE_UPDATE_TIMEOUT_MS = 60_000L
+        /** How long the check mark and the arriving rows stay. */
+        const val REFRESH_DONE_MS = 1_800L
     }
 }
