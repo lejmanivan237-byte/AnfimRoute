@@ -613,6 +613,8 @@
     <string name="anfim_of_total">از %1$s</string>
     <string name="anfim_no_limit">بدون محدودیت</string>
     <string name="anfim_not_tested">آزمایش نشده</string>
+    <string name="anfim_tested_count">%1$d از %2$d آزمایش شد</string>
+    <string name="anfim_stop_test">توقف آزمایش</string>
     <string name="anfim_expired">منقضی شده</string>
     <string name="anfim_usage_percent">%1$d%% از ترافیک مصرف شده</string>
     <string name="anfim_support">پشتیبانی</string>

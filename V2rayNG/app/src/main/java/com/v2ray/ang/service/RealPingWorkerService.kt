@@ -8,6 +8,7 @@ import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.extension.isNotNullEmpty
 import com.v2ray.ang.handler.MmkvManager
+import com.v2ray.ang.handler.OutboundEndpointParser
 import com.v2ray.ang.handler.SettingsManager
 import com.v2ray.ang.handler.SpeedtestManager
 import kotlinx.coroutines.CancellationException
@@ -123,6 +124,13 @@ class RealPingWorkerService(
             }
         }
 
+        // Custom profiles run one at a time and a dead one waits out the native timeouts, so
+        // rule out the unreachable ones first, in parallel.
+        if (config.configType == EConfigType.CUSTOM) {
+            val connectTime = customConnectTime(guid)
+            if (connectTime != null && connectTime <= -1L) return retFailure
+        }
+
         val configResult = CoreConfigManager.getV2rayConfig4Speedtest(context, guid)
         if (!configResult.status) {
             return retFailure
@@ -132,10 +140,20 @@ class RealPingWorkerService(
         }
     }
 
+    /** TCP connect time to a custom profile's server, or null when TCP cannot check it. */
+    private fun customConnectTime(guid: String): Long? {
+        val raw = MmkvManager.decodeServerRaw(guid) ?: return null
+        val endpoint = OutboundEndpointParser.tcpEndpoint(raw) ?: return null
+        return SpeedtestManager.socketConnectTime(endpoint.host, endpoint.port, 1000)
+    }
+
     private fun startTcping(guid: String): Long {
         val retFailure = -1L
 
         val config = MmkvManager.decodeServerConfig(guid) ?: return retFailure
+        if (config.configType == EConfigType.CUSTOM) {
+            return customConnectTime(guid) ?: retFailure
+        }
         if (!config.configType.isComplexType()
             && config.configType != EConfigType.HYSTERIA2
             && config.configType != EConfigType.WIREGUARD

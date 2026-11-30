@@ -88,6 +88,7 @@ fun MainScreen(
     val homeData by mainViewModel.homeData.collectAsStateWithLifecycle()
     val welcomeState by mainViewModel.welcomeState.collectAsStateWithLifecycle()
     val speed by mainViewModel.speed.collectAsStateWithLifecycle()
+    val liveDelays by mainViewModel.liveDelays.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val tabStateHolder = rememberSaveableStateHolder()
@@ -362,10 +363,17 @@ fun MainScreen(
         busyGroupId = busyUpdate ?: busyTest,
         busyText = when {
             busyUpdate != null -> stringResource(R.string.anfim_updating)
-            busyTest != null -> displayText
+            busyTest != null -> homeData?.subscriptions?.firstOrNull { it.id == busyTest }?.let { sub ->
+                stringResource(
+                    R.string.anfim_tested_count,
+                    liveDelays.size.coerceAtMost(sub.serverCount),
+                    sub.serverCount,
+                )
+            }
             else -> null
         },
         testingGroupId = busyTest,
+        liveDelays = liveDelays,
     )
 
     AnimatedContent(

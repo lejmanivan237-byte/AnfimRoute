@@ -617,6 +617,8 @@
     <string name="anfim_of_total">из %1$s</string>
     <string name="anfim_no_limit">без лимита</string>
     <string name="anfim_not_tested">не проверен</string>
+    <string name="anfim_tested_count">Проверено %1$d из %2$d</string>
+    <string name="anfim_stop_test">Остановить проверку</string>
     <string name="anfim_expired">Срок истёк</string>
     <string name="anfim_usage_percent">Использовано %1$d%% трафика</string>
     <string name="anfim_support">Поддержка</string>

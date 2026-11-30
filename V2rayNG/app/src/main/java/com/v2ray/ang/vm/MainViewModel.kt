@@ -218,6 +218,10 @@ class MainViewModel(
     private val _speed = MutableStateFlow<TrafficSpeed?>(null)
     internal val speed: StateFlow<TrafficSpeed?> = _speed.asStateFlow()
 
+    /** Delays of the latest group test, so rows fill in while it is still running. */
+    private val _liveDelays = MutableStateFlow<Map<String, Long>>(emptyMap())
+    internal val liveDelays: StateFlow<Map<String, Long>> = _liveDelays.asStateFlow()
+
     // ---------- Keyword filtering ----------
     private var filterJob: Job? = null
 
@@ -347,6 +351,7 @@ class MainViewModel(
         }
         if (updates.isEmpty()) return
         if (testRequests.bulk?.id != request.id) return
+        _liveDelays.update { it + updates }
         mutableServerGroupState(request.groupId).update { current ->
             current.copy(
                 servers = applyTestDelayResults(current.servers, updates),
@@ -999,6 +1004,7 @@ class MainViewModel(
             )
         }
         val request = testRequests.beginBulk(groupId)
+        _liveDelays.value = emptyMap()
         val message = TestServiceMessage(
             key = AppConfig.MSG_MEASURE_CONFIG_START,
             subscriptionId = groupId,

@@ -20,6 +20,10 @@ data class HomeServer(
     val delayMillis: Long,
 )
 
+/** The server with the delay a running or just finished test reported for it. */
+internal fun HomeServer.withLiveDelay(delays: Map<String, Long>): HomeServer =
+    delays[guid]?.let { copy(delayMillis = it) } ?: this
+
 data class HomeSubscription(
     val id: String,
     val name: String,

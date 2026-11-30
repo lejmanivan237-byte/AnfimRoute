@@ -611,6 +611,8 @@
     <string name="anfim_of_total">trên %1$s</string>
     <string name="anfim_no_limit">không giới hạn</string>
     <string name="anfim_not_tested">chưa kiểm tra</string>
+    <string name="anfim_tested_count">Đã kiểm tra %1$d/%2$d</string>
+    <string name="anfim_stop_test">Dừng kiểm tra</string>
     <string name="anfim_expired">Đã hết hạn</string>
     <string name="anfim_usage_percent">Đã dùng %1$d%% lưu lượng</string>
     <string name="anfim_support">Hỗ trợ</string>

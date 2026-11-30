@@ -613,6 +613,8 @@
     <string name="anfim_of_total">ز %1$s</string>
     <string name="anfim_no_limit">بؽ محدودیت</string>
     <string name="anfim_not_tested">آزمایش نبیڌه</string>
+    <string name="anfim_tested_count">%1$d ز %2$d آزمایش وابی</string>
+    <string name="anfim_stop_test">واڌاشتن آزمایش</string>
     <string name="anfim_expired">تموم وابیه</string>
     <string name="anfim_usage_percent">%1$d%% ز ترافیک استفاده وابیه</string>
     <string name="anfim_support">پشتیبۊوی</string>

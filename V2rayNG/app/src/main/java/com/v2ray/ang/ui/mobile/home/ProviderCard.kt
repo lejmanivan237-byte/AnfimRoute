@@ -58,6 +58,7 @@ internal fun ProviderCard(
     selectedGuid: String?,
     busyText: String?,
     testing: Boolean,
+    liveDelays: Map<String, Long>,
     onAction: (MainAction) -> Unit,
     onShowAll: () -> Unit,
     onServerMenu: (guid: String) -> Unit,
@@ -120,8 +121,15 @@ internal fun ProviderCard(
                     onAction(MainAction.UpdateGroupSubscription(subscription.id))
                 }
             }
-            CardAction(AnfimIcons.GAUGE, R.string.anfim_test_sub) {
-                onAction(MainAction.TestGroup(subscription.id))
+            // The same button stops a running test; a long list of dead servers takes minutes.
+            if (testing) {
+                CardAction(AnfimIcons.CLOSE, R.string.anfim_stop_test) {
+                    onAction(MainAction.CancelTesting)
+                }
+            } else {
+                CardAction(AnfimIcons.GAUGE, R.string.anfim_test_sub) {
+                    onAction(MainAction.TestGroup(subscription.id))
+                }
             }
             CardAction(AnfimIcons.MORE, R.string.anfim_sub_settings, stroke = 3f) {
                 onAction(MainAction.EditSubscription(subscription.id))
@@ -148,9 +156,9 @@ internal fun ProviderCard(
                         RowLine(inset = true)
                     }
                     ServerRow(
-                        server = server,
+                        server = server.withLiveDelay(liveDelays),
                         selected = selected,
-                        testing = testing,
+                        testing = testing && server.guid !in liveDelays,
                         onClick = { onAction(MainAction.SelectServer(server.guid)) },
                         onMenu = { onServerMenu(server.guid) },
                     )

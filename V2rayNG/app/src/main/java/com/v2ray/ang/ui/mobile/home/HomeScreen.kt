@@ -83,6 +83,8 @@ internal data class HomeScreenState(
     val busyText: String?,
     /** Subscription whose servers are being tested right now. */
     val testingGroupId: String?,
+    /** Results of the latest group test by server GUID; newer than what [data] was built from. */
+    val liveDelays: Map<String, Long>,
 )
 
 @Composable
@@ -121,13 +123,15 @@ internal fun HomeScreen(
                 val data = state.data
                 if (data != null) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        RouteCard(data.selected, connected = state.isRunning, onClick = { onShowServers(null) })
+                        val selected = data.selected?.withLiveDelay(state.liveDelays)
+                        RouteCard(selected, connected = state.isRunning, onClick = { onShowServers(null) })
                         data.subscriptions.forEach { subscription ->
                             ProviderCard(
                                 subscription = subscription,
                                 selectedGuid = state.selectedGuid,
                                 busyText = state.busyText.takeIf { state.busyGroupId == subscription.id },
                                 testing = state.testingGroupId == subscription.id,
+                                liveDelays = state.liveDelays,
                                 onAction = onAction,
                                 onShowAll = { onShowServers(subscription.id) },
                                 onServerMenu = onServerMenu,

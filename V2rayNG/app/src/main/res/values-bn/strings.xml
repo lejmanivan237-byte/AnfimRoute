@@ -613,6 +613,8 @@
     <string name="anfim_of_total">%1$s-এর মধ্যে</string>
     <string name="anfim_no_limit">সীমাহীন</string>
     <string name="anfim_not_tested">পরীক্ষা হয়নি</string>
+    <string name="anfim_tested_count">%2$d-এর মধ্যে %1$dটি পরীক্ষা হয়েছে</string>
+    <string name="anfim_stop_test">পরীক্ষা থামান</string>
     <string name="anfim_expired">মেয়াদ শেষ</string>
     <string name="anfim_usage_percent">%1$d%% ট্রাফিক ব্যবহৃত</string>
     <string name="anfim_support">সহায়তা</string>

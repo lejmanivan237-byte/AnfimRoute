@@ -615,6 +615,8 @@
     <string name="anfim_of_total">/ %1$s</string>
     <string name="anfim_no_limit">limitsiz</string>
     <string name="anfim_not_tested">yoxlanmayıb</string>
+    <string name="anfim_tested_count">%1$d / %2$d yoxlanıldı</string>
+    <string name="anfim_stop_test">Yoxlamanı dayandır</string>
     <string name="anfim_expired">Müddəti bitib</string>
     <string name="anfim_usage_percent">Trafikin %1$d%%-i istifadə edilib</string>
     <string name="anfim_support">Dəstək</string>

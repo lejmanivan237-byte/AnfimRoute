@@ -614,6 +614,8 @@
     <string name="anfim_of_total">of %1$s</string>
     <string name="anfim_no_limit">no limit</string>
     <string name="anfim_not_tested">not tested</string>
+    <string name="anfim_tested_count">Checked %1$d of %2$d</string>
+    <string name="anfim_stop_test">Stop testing</string>
     <string name="anfim_expired">Expired</string>
     <string name="anfim_usage_percent">%1$d%% of traffic used</string>
     <string name="anfim_support">Support</string>

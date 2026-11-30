@@ -611,6 +611,8 @@
     <string name="anfim_of_total">共 %1$s</string>
     <string name="anfim_no_limit">無限制</string>
     <string name="anfim_not_tested">未測試</string>
+    <string name="anfim_tested_count">已測試 %1$d/%2$d</string>
+    <string name="anfim_stop_test">停止測試</string>
     <string name="anfim_expired">已過期</string>
     <string name="anfim_usage_percent">已使用 %1$d%% 流量</string>
     <string name="anfim_support">支援</string>

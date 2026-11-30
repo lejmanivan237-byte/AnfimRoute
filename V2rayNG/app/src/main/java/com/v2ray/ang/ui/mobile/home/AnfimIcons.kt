@@ -37,6 +37,7 @@ internal object AnfimIcons {
     const val GLOBE = "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM3 12h18M12 3c3 3 3 15 0 18-3-3-3-15 0-18"
     const val PHONE = "M10 3h4a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM11 17.5h2"
     const val WARNING = "M12 4l9 16H3zM12 10v4M12 17h.01"
+    const val CLOSE = "M6 6l12 12M18 6L6 18"
     const val PULSE = "M3 12h4l2.5-6 5 12 2.5-6h4"
 
     private val cache = HashMap<Pair<String, Float>, ImageVector>()
