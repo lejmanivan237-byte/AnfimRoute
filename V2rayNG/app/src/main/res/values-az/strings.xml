@@ -612,6 +612,9 @@
     <string name="anfim_all_servers">Bütün serverlər (%1$d)</string>
     <string name="anfim_usage">%1$s / %2$s</string>
     <string name="anfim_used_unlimited">%1$s istifadə edilib, limitsiz</string>
+    <string name="anfim_of_total">/ %1$s</string>
+    <string name="anfim_no_limit">limitsiz</string>
+    <string name="anfim_not_tested">yoxlanmayıb</string>
     <string name="anfim_expired">Müddəti bitib</string>
     <string name="anfim_usage_percent">Trafikin %1$d%%-i istifadə edilib</string>
     <string name="anfim_support">Dəstək</string>

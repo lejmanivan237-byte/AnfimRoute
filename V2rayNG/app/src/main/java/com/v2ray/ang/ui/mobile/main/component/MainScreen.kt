@@ -87,6 +87,7 @@ fun MainScreen(
 
     val homeData by mainViewModel.homeData.collectAsStateWithLifecycle()
     val welcomeState by mainViewModel.welcomeState.collectAsStateWithLifecycle()
+    val speed by mainViewModel.speed.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val tabStateHolder = rememberSaveableStateHolder()
@@ -353,8 +354,10 @@ fun MainScreen(
         isRunning = isRunning,
         isConnecting = uiState.isConnecting,
         selectedGuid = selectedGuid,
+        speed = speed.takeIf { isRunning },
+        // A bulk test shows its progress on the subscription card instead.
         testText = displayText.takeIf {
-            uiState.status is MainStatus.ConnectionTest || uiState.status == MainStatus.Testing
+            uiState.status is MainStatus.ConnectionTest || (uiState.status == MainStatus.Testing && busyTest == null)
         },
         busyGroupId = busyUpdate ?: busyTest,
         busyText = when {
@@ -362,6 +365,7 @@ fun MainScreen(
             busyTest != null -> displayText
             else -> null
         },
+        testingGroupId = busyTest,
     )
 
     AnimatedContent(
@@ -413,6 +417,12 @@ fun MainScreen(
                                         if (groupId == null) onAction(MainAction.LocateSelectedServer)
                                         else onAction(MainAction.SelectGroup(groupId))
                                         selectTab(MainTab.Servers)
+                                    },
+                                    onServerMenu = { guid ->
+                                        scope.launch {
+                                            val profile = mainViewModel.serverProfile(guid) ?: return@launch
+                                            shareTarget = Triple(guid, profile, true)
+                                        }
                                     },
                                     onOpenLink = { link -> Utils.openUri(context, link) },
                                     bottomPadding = PaddingValues(bottom = bottomSpace),

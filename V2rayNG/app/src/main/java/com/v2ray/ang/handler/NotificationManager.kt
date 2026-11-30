@@ -16,12 +16,15 @@ import com.v2ray.ang.core.CoreServiceManager
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.extension.delay
 import com.v2ray.ang.extension.toSpeedString
+import com.v2ray.ang.helper.MessageHelper
 import com.v2ray.ang.helper.NotificationHelper
 import com.v2ray.ang.ui.mobile.main.MainActivity
 import com.v2ray.ang.util.LogUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.min
@@ -36,6 +39,7 @@ object NotificationManager {
 
     private var lastQueryTime = 0L
     private var mBuilder: NotificationCompat.Builder? = null
+    private var speedNotificationScope: CoroutineScope? = null
     private var speedNotificationJob: Job? = null
     private var mNotificationManager: NotificationManager? = null
 
@@ -49,7 +53,9 @@ object NotificationManager {
 
         var lastZeroSpeed = false
 
-        speedNotificationJob = CoroutineScope(Dispatchers.IO).launch {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        speedNotificationScope = scope
+        speedNotificationJob = scope.launch {
             while (isActive) {
                 lastZeroSpeed = updateSpeedNotificationOnce(lastZeroSpeed)
                 delay(QUERY_INTERVAL_MS)
@@ -134,8 +140,7 @@ object NotificationManager {
         service.stopForeground(Service.STOP_FOREGROUND_REMOVE)
 
         mBuilder = null
-        speedNotificationJob?.cancel()
-        speedNotificationJob = null
+        cancelSpeedLoop()
         mNotificationManager = null
     }
 
@@ -143,11 +148,16 @@ object NotificationManager {
      * Stops the speed notification.
      */
     fun stopSpeedNotification() {
-        speedNotificationJob?.let {
-            it.cancel()
-            speedNotificationJob = null
+        if (speedNotificationJob != null) {
+            cancelSpeedLoop()
             updateNotification("", 0, 0)
         }
+    }
+
+    private fun cancelSpeedLoop() {
+        speedNotificationScope?.cancel()
+        speedNotificationScope = null
+        speedNotificationJob = null
     }
 
     /**
@@ -261,6 +271,18 @@ object NotificationManager {
                     }
                 }
             }
+        }
+
+        // The counters above reset on every query, so the app's screen gets its speed from here.
+        getService()?.let { service ->
+            MessageHelper.sendMsg2UI(
+                service,
+                AppConfig.MSG_SPEED_RESULT,
+                longArrayOf(
+                    (proxyUplink / sinceLastQueryInSeconds).toLong(),
+                    (proxyDownlink / sinceLastQueryInSeconds).toLong(),
+                ),
+            )
         }
 
         val proxyTotal = proxyUplink + proxyDownlink

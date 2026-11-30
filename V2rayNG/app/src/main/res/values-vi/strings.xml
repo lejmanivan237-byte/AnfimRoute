@@ -608,6 +608,9 @@
     <string name="anfim_all_servers">Tất cả máy chủ (%1$d)</string>
     <string name="anfim_usage">%1$s trên %2$s</string>
     <string name="anfim_used_unlimited">Đã dùng %1$s, không giới hạn</string>
+    <string name="anfim_of_total">trên %1$s</string>
+    <string name="anfim_no_limit">không giới hạn</string>
+    <string name="anfim_not_tested">chưa kiểm tra</string>
     <string name="anfim_expired">Đã hết hạn</string>
     <string name="anfim_usage_percent">Đã dùng %1$d%% lưu lượng</string>
     <string name="anfim_support">Hỗ trợ</string>

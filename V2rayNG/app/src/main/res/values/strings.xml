@@ -611,6 +611,9 @@
     <string name="anfim_all_servers">All servers (%1$d)</string>
     <string name="anfim_usage">%1$s of %2$s</string>
     <string name="anfim_used_unlimited">%1$s used, no limit</string>
+    <string name="anfim_of_total">of %1$s</string>
+    <string name="anfim_no_limit">no limit</string>
+    <string name="anfim_not_tested">not tested</string>
     <string name="anfim_expired">Expired</string>
     <string name="anfim_usage_percent">%1$d%% of traffic used</string>
     <string name="anfim_support">Support</string>

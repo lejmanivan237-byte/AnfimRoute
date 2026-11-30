@@ -26,6 +26,7 @@ import com.v2ray.ang.dto.entities.ServerAffiliationInfo
 import com.v2ray.ang.dto.entities.ServersCache
 import com.v2ray.ang.dto.entities.SubscriptionCache
 import com.v2ray.ang.dto.entities.SubscriptionItem
+import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.extension.delay
 import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.extension.matchesPattern
@@ -40,6 +41,7 @@ import com.v2ray.ang.ui.mobile.home.HomeLogic
 import com.v2ray.ang.ui.mobile.home.HomeServer
 import com.v2ray.ang.ui.mobile.home.HomeSubscription
 import com.v2ray.ang.ui.mobile.home.ImportFailure
+import com.v2ray.ang.ui.mobile.home.TrafficSpeed
 import com.v2ray.ang.ui.mobile.home.WelcomeState
 import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.ui.mobile.main.MainServiceEvent
@@ -151,6 +153,10 @@ class MainViewModel(
 
                 AppConfig.MSG_MEASURE_CONFIG_CANCEL -> MainServiceEvent.MeasureConfigCancelled(requestId)
 
+                AppConfig.MSG_SPEED_RESULT -> safeIntent.getLongArrayExtra("content")
+                    ?.takeIf { it.size == 2 }
+                    ?.let { MainServiceEvent.Speed(upload = it[0], download = it[1]) }
+
                 else -> null
             }
             event?.let { mainServiceEventChannel.trySend(it) }
@@ -207,6 +213,10 @@ class MainViewModel(
     private var welcomeJob: Job? = null
     private val welcomeMutex = Mutex()
     private var connectTimeoutJob: Job? = null
+
+    /** Null until the service reports a speed, which it only does with the speed setting on. */
+    private val _speed = MutableStateFlow<TrafficSpeed?>(null)
+    internal val speed: StateFlow<TrafficSpeed?> = _speed.asStateFlow()
 
     // ---------- Keyword filtering ----------
     private var filterJob: Job? = null
@@ -267,6 +277,10 @@ class MainViewModel(
             }
 
             MainServiceEvent.StateStopSuccess -> updateRunningState(false)
+            is MainServiceEvent.Speed -> {
+                if (uiState.value.isRunning) _speed.value = TrafficSpeed(event.upload, event.download)
+            }
+
             is MainServiceEvent.MeasureDelayResult -> {
                 if (!uiState.value.isRunning) return
                 _uiState.update { it.copy(isTesting = false, status = MainStatus.ConnectionTest(event.result)) }
@@ -588,7 +602,7 @@ class MainViewModel(
                 val groups = getSubscriptions().map {
                     GroupMapItem(
                         id = it.guid,
-                        remarks = it.subscription.remarks,
+                        remarks = HomeLogic.displayName(it.subscription.remarks, it.subscription.usageInfo?.title),
                     )
                 }
                 val selectedGroup = resolveSelectedGroup(groups)
@@ -1097,14 +1111,29 @@ class MainViewModel(
     private fun homeServer(guid: String): HomeServer? {
         val profile = decodeServerConfig(guid) ?: return null
         val delayMillis = decodeAffiliationInfo(guid)?.testDelayMillis ?: 0L
-        val row = buildServerRowUiModel(ServersCache(guid, profile, delayMillis), "")
         return HomeServer(
             guid = guid,
             name = HomeLogic.nameWithoutFlag(profile.remarks),
             flag = HomeLogic.leadingFlag(profile.remarks),
-            protocol = row.typeDescription,
+            protocol = protocolLabel(guid, profile, delayMillis),
             delayMillis = delayMillis,
         )
+    }
+
+    /** "VLESS, Reality" where it can be told, otherwise the type the server list shows. */
+    private fun protocolLabel(guid: String, profile: ProfileItem, delayMillis: Long): String {
+        val outbounds = if (profile.configType == EConfigType.CUSTOM) {
+            MmkvManager.decodeServerRaw(guid)?.let(HomeLogic::outboundsOfConfig).orEmpty()
+        } else {
+            listOf(HomeLogic.Outbound(profile.configType.name, profile.network, profile.security))
+        }
+        return HomeLogic.describeOutbounds(outbounds)
+            ?: buildServerRowUiModel(ServersCache(guid, profile, delayMillis), "").typeDescription
+    }
+
+    /** The stored profile behind a home screen row, for its share and edit menu. */
+    internal suspend fun serverProfile(guid: String): ProfileItem? = withContext(ioDispatcher) {
+        decodeServerConfig(guid)
     }
 
     /** Seconds the connection has been up, from the start time the service recorded. */
@@ -1219,6 +1248,7 @@ class MainViewModel(
     private fun updateRunningState(running: Boolean, clearTestingText: Boolean = true) {
         if (!running || clearTestingText) testRequests.invalidateCurrent()
         connectTimeoutJob?.cancel()
+        if (!running) _speed.value = null
         _uiState.update { state ->
             state.copy(
                 isRunning = running,

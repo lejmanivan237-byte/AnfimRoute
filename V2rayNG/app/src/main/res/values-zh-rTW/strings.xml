@@ -608,6 +608,9 @@
     <string name="anfim_all_servers">全部伺服器（%1$d）</string>
     <string name="anfim_usage">%1$s / %2$s</string>
     <string name="anfim_used_unlimited">已用 %1$s，不限量</string>
+    <string name="anfim_of_total">共 %1$s</string>
+    <string name="anfim_no_limit">無限制</string>
+    <string name="anfim_not_tested">未測試</string>
     <string name="anfim_expired">已過期</string>
     <string name="anfim_usage_percent">已使用 %1$d%% 流量</string>
     <string name="anfim_support">支援</string>

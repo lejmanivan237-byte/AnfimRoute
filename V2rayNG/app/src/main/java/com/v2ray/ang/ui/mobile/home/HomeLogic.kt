@@ -1,5 +1,10 @@
 package com.v2ray.ang.ui.mobile.home
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.google.gson.JsonParseException
+import com.google.gson.JsonParser
+import com.google.gson.JsonPrimitive
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.dto.entities.SubscriptionUsageInfo
 import java.util.Locale
@@ -10,6 +15,7 @@ data class HomeServer(
     val guid: String,
     val name: String,
     val flag: String,
+    /** Protocol and transport, for example "VLESS, Reality". */
     val protocol: String,
     val delayMillis: Long,
 )
@@ -29,6 +35,9 @@ data class HomeData(
     val subscriptions: List<HomeSubscription>,
 )
 
+/** Bytes per second through the tunnel, as the service reports them. */
+data class TrafficSpeed(val upload: Long, val download: Long)
+
 /** Progress of the link entered on the first-launch screen. */
 sealed interface WelcomeState {
     data object Idle : WelcomeState
@@ -45,6 +54,87 @@ enum class LinkProblem { EMPTY, UNENCRYPTED, NOT_A_LINK }
 object HomeLogic {
     /** Name the importer gives a subscription added by a bare link. */
     const val PLACEHOLDER_SUBSCRIPTION_NAME = "import sub"
+
+    /** A request through a server slower than these reads as fair or slow. */
+    const val FAIR_DELAY_MILLIS = 250L
+    const val SLOW_DELAY_MILLIS = 450L
+    private const val GOOD_DELAY_MILLIS = 130L
+
+    private val PROTOCOL_NAMES = mapOf(
+        "vless" to "VLESS",
+        "vmess" to "VMess",
+        "trojan" to "Trojan",
+        "shadowsocks" to "Shadowsocks",
+        "hysteria" to "Hysteria2",
+        "hysteria2" to "Hysteria2",
+        "wireguard" to "WireGuard",
+        "socks" to "SOCKS",
+        "http" to "HTTP",
+        "masque" to "MASQUE",
+    )
+    private val SECURITY_NAMES = mapOf("reality" to "Reality", "tls" to "TLS")
+    private val TRANSPORT_NAMES = mapOf(
+        "ws" to "WebSocket",
+        "grpc" to "gRPC",
+        "xhttp" to "XHTTP",
+        "splithttp" to "XHTTP",
+        "httpupgrade" to "HTTPUpgrade",
+        "kcp" to "mKCP",
+        "quic" to "QUIC",
+        "h2" to "HTTP/2",
+    )
+
+    /** One outbound of a configuration, as far as the server list describes it. */
+    data class Outbound(val protocol: String?, val network: String?, val security: String?)
+
+    /**
+     * "VLESS, Reality": the protocols that carry traffic, then what tells them apart. Helper
+     * outbounds (direct, block, DNS) are ignored.
+     *
+     * @return null when nothing in [outbounds] is a known proxy protocol.
+     */
+    fun describeOutbounds(outbounds: List<Outbound>): String? {
+        val proxies = outbounds.filter { it.protocol?.lowercase(Locale.ROOT) in PROTOCOL_NAMES }
+        if (proxies.isEmpty()) return null
+        val names = proxies.map { PROTOCOL_NAMES.getValue(it.protocol!!.lowercase(Locale.ROOT)) }.distinct()
+        val details = proxies.map { outbound ->
+            TRANSPORT_NAMES[outbound.network?.lowercase(Locale.ROOT)]
+                ?: SECURITY_NAMES[outbound.security?.lowercase(Locale.ROOT)]
+        }.distinct()
+        val head = names.take(2).joinToString(" + ")
+        val detail = details.singleOrNull()
+        // Hysteria2 always runs over its own transport, so naming one adds nothing.
+        return if (detail == null || names == listOf("Hysteria2")) head else "$head, $detail"
+    }
+
+    /**
+     * The outbounds of a stored Xray configuration. Only protocol, transport and security are
+     * read; addresses and credentials are left alone.
+     */
+    fun outboundsOfConfig(raw: String): List<Outbound> = try {
+        val root = JsonParser.parseString(raw)
+        val outbounds = (root as? JsonObject)?.get("outbounds") as? JsonArray
+        outbounds?.mapNotNull { element ->
+            val outbound = element as? JsonObject ?: return@mapNotNull null
+            val stream = outbound.get("streamSettings") as? JsonObject
+            Outbound(outbound.text("protocol"), stream?.text("network"), stream?.text("security"))
+        }.orEmpty()
+    } catch (_: JsonParseException) {
+        // Not JSON; the caller falls back to the profile type.
+        emptyList()
+    }
+
+    private fun JsonObject.text(name: String): String? =
+        (get(name) as? JsonPrimitive)?.takeIf { it.isString }?.asString
+
+    /** Lit signal bars out of four; 0 when the test failed or did not run. */
+    fun signalBars(delayMillis: Long): Int = when {
+        delayMillis <= 0L -> 0
+        delayMillis > SLOW_DELAY_MILLIS -> 1
+        delayMillis > FAIR_DELAY_MILLIS -> 2
+        delayMillis > GOOD_DELAY_MILLIS -> 3
+        else -> 4
+    }
 
     private const val SECONDS_PER_DAY = 86_400.0
     private const val PREVIEW_SIZE = 3

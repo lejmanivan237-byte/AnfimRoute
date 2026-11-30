@@ -610,6 +610,9 @@
     <string name="anfim_all_servers">همه سرورها (%1$d)</string>
     <string name="anfim_usage">%1$s از %2$s</string>
     <string name="anfim_used_unlimited">%1$s مصرف شده، بدون محدودیت</string>
+    <string name="anfim_of_total">از %1$s</string>
+    <string name="anfim_no_limit">بدون محدودیت</string>
+    <string name="anfim_not_tested">آزمایش نشده</string>
     <string name="anfim_expired">منقضی شده</string>
     <string name="anfim_usage_percent">%1$d%% از ترافیک مصرف شده</string>
     <string name="anfim_support">پشتیبانی</string>

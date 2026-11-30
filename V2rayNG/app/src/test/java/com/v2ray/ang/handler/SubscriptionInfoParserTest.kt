@@ -16,12 +16,22 @@ class SubscriptionInfoParserTest {
         title: String? = null,
         support: String? = null,
         web: String? = null,
-    ) = SubscriptionInfoParser.parse(userInfo, title, support, web, decode)
+        announce: String? = null,
+    ) = SubscriptionInfoParser.parse(userInfo, title, support, web, announce, decode)
 
     @Test
     fun noHeadersGivesNull() {
         assertNull(parse())
         assertNull(parse(userInfo = "  ", title = "", support = "ftp://x", web = "javascript:alert(1)"))
+    }
+
+    @Test
+    fun announceAloneIsKeptAndDecoded() {
+        assertEquals("Works on mobile data", parse(announce = " Works on mobile data ")!!.announce)
+        val b64 = Base64.getEncoder().encodeToString("Обновите подписку".toByteArray())
+        assertEquals("Обновите подписку", parse(announce = "base64:$b64")!!.announce)
+        assertEquals(500, parse(announce = "a".repeat(600))!!.announce!!.length)
+        assertNull(parse(announce = "   "))
     }
 
     @Test

@@ -33,17 +33,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.v2ray.ang.R
 
 internal enum class PowerPhase { DISCONNECTED, CONNECTING, CONNECTED }
 
@@ -100,6 +99,20 @@ internal fun PowerButton(
         Canvas(Modifier.size(diameter)) {
             val radius = size.minDimension / 2f
             val inner = radius + 13.dp.toPx()
+            if (fill > 0f) {
+                // Light spilling past the button once it is on.
+                val reach = radius + 54.dp.toPx()
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        0f to accent.copy(alpha = 0.45f * fill),
+                        radius / reach to accent.copy(alpha = 0.34f * fill),
+                        1f to accent.copy(alpha = 0f),
+                        center = center,
+                        radius = reach,
+                    ),
+                    radius = reach,
+                )
+            }
             drawCircle(if (connected) accent.copy(alpha = 0.15f) else ink.copy(alpha = 0.065f), inner)
             drawCircle(
                 if (connected) accent.copy(alpha = 0.42f) else ink.copy(alpha = 0.09f),
@@ -110,7 +123,7 @@ internal fun PowerButton(
                 drawCircle(ink.copy(alpha = 0.06f), radius + 27.dp.toPx(), style = Stroke(1.dp.toPx()))
             }
             if (closedRing > 0f) {
-                drawRingArc(accent.copy(alpha = 0.95f), inner, -90f, closedRing)
+                drawRingArc(accent.copy(alpha = 0.95f), inner, -90f, closedRing, 2.4.dp)
             }
             drawBurst(accent, radius, burst.value)
             drawEbb(accent, radius, ebb.value)
@@ -130,6 +143,19 @@ internal fun PowerButton(
                 .clip(CircleShape)
                 .drawBehind {
                     drawCircle(ink.copy(alpha = 0.075f))
+                    // Glass: a highlight from the top and a faint reflection along the bottom edge.
+                    drawCircle(
+                        Brush.verticalGradient(
+                            0f to Color.White.copy(alpha = 0.14f),
+                            0.46f to Color.White.copy(alpha = 0f),
+                        )
+                    )
+                    drawCircle(
+                        Brush.verticalGradient(
+                            0.78f to ink.copy(alpha = 0f),
+                            1f to ink.copy(alpha = 0.1f),
+                        )
+                    )
                     if (fill > 0f) drawCircle(accent, size.minDimension / 2f * fill * 1.02f)
                 }
                 .border(1.dp, ink.copy(alpha = 0.12f * (1f - fill)), CircleShape)
@@ -142,11 +168,11 @@ internal fun PowerButton(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_power_24dp),
+                imageVector = AnfimIcons.get(AnfimIcons.POWER, 1.7f),
                 contentDescription = contentDescription,
                 tint = lerp(ink, MaterialTheme.colorScheme.onPrimary, fill),
                 modifier = Modifier
-                    .size(diameter * 0.34f)
+                    .size(diameter * 0.32f)
                     .graphicsLayer {
                         val scale = 0.84f + 0.16f * pulse
                         scaleX = scale
@@ -212,7 +238,7 @@ private fun ConnectingRings(diameter: Dp, accent: Color) {
     }
 }
 
-private fun DrawScope.drawRingArc(color: Color, radius: Float, start: Float, sweep: Float) {
+private fun DrawScope.drawRingArc(color: Color, radius: Float, start: Float, sweep: Float, width: Dp = 2.4.dp) {
     drawArc(
         color = color,
         startAngle = start,
@@ -220,7 +246,7 @@ private fun DrawScope.drawRingArc(color: Color, radius: Float, start: Float, swe
         useCenter = false,
         topLeft = Offset(center.x - radius, center.y - radius),
         size = Size(radius * 2f, radius * 2f),
-        style = Stroke(2.dp.toPx(), cap = StrokeCap.Round),
+        style = Stroke(width.toPx(), cap = StrokeCap.Round),
     )
 }
 

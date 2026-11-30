@@ -3,6 +3,7 @@ package com.v2ray.ang.ui.mobile.main.component
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -41,21 +42,29 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 import com.v2ray.ang.ui.mobile.home.AnfimBackground
+import com.v2ray.ang.ui.mobile.home.AnfimIcons
 import com.v2ray.ang.ui.mobile.home.anfimCard
+import com.v2ray.ang.ui.mobile.home.lineColor
+import com.v2ray.ang.ui.mobile.home.subColor
+import com.v2ray.ang.ui.mobile.home.tintColor
 import com.v2ray.ang.ui.mobile.home.wellColor
 
-internal enum class MainTab(@DrawableRes val iconRes: Int, @StringRes val labelRes: Int) {
-    Home(R.drawable.ic_nav_home_24dp, R.string.anfim_tab_home),
-    Servers(R.drawable.ic_nav_servers_24dp, R.string.anfim_tab_servers),
-    Settings(R.drawable.ic_settings_24dp, R.string.title_settings),
+internal enum class MainTab(val iconPath: String, @StringRes val labelRes: Int) {
+    Home(AnfimIcons.HOME, R.string.anfim_tab_home),
+    Servers(AnfimIcons.SERVER, R.string.anfim_tab_servers),
+    Settings(AnfimIcons.GEAR, R.string.title_settings),
 }
 
 private val NAV_HEIGHT = 66.dp
@@ -67,7 +76,7 @@ internal val NavBarSpace = NAV_HEIGHT + NAV_MARGIN * 2
 /** Floating pill with the three sections; the highlight slides to the selected one. */
 @Composable
 internal fun FloatingNavBar(selected: MainTab, onSelect: (MainTab) -> Unit, modifier: Modifier = Modifier) {
-    val ink = MaterialTheme.colorScheme.onSurface
+    val accent = MaterialTheme.colorScheme.primary
     Box(
         modifier = modifier
             .windowInsetsPadding(WindowInsets.navigationBars)
@@ -75,9 +84,11 @@ internal fun FloatingNavBar(selected: MainTab, onSelect: (MainTab) -> Unit, modi
             .widthIn(max = 480.dp)
             .fillMaxWidth()
             .height(NAV_HEIGHT)
+            .shadow(14.dp, CircleShape)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.97f))
-            .border(BorderStroke(1.dp, ink.copy(alpha = 0.09f)), CircleShape)
+            // Without a backdrop blur the bar stays nearly opaque so rows behind it do not read through.
+            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.94f))
+            .border(BorderStroke(1.dp, lineColor()), CircleShape)
             .padding(5.dp)
     ) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -93,12 +104,15 @@ internal fun FloatingNavBar(selected: MainTab, onSelect: (MainTab) -> Unit, modi
                     .width(itemWidth)
                     .fillMaxHeight()
                     .clip(CircleShape)
-                    .background(ink.copy(alpha = 0.1f))
+                    .background(tintColor())
+                    .border(BorderStroke(1.dp, lineColor()), CircleShape)
             )
             Row(Modifier.fillMaxSize()) {
                 MainTab.entries.forEach { tab ->
                     val active = tab == selected
-                    val tint = if (active) ink else MaterialTheme.colorScheme.onSurfaceVariant
+                    val tint = if (active) accent else subColor()
+                    val lift by animateDpAsState(if (active) (-1).dp else 0.dp, label = "lift")
+                    val scale by animateFloatAsState(if (active) 1.04f else 1f, label = "scale")
                     Column(
                         modifier = Modifier
                             .weight(1f)
@@ -109,14 +123,20 @@ internal fun FloatingNavBar(selected: MainTab, onSelect: (MainTab) -> Unit, modi
                         verticalArrangement = Arrangement.Center,
                     ) {
                         Icon(
-                            painterResource(tab.iconRes),
+                            AnfimIcons.get(tab.iconPath, if (active) 2.3f else 1.8f),
                             contentDescription = null,
                             tint = tint,
-                            modifier = Modifier.size(23.dp),
+                            modifier = Modifier
+                                .offset(y = lift)
+                                .graphicsLayer {
+                                    scaleX = scale
+                                    scaleY = scale
+                                }
+                                .size(23.dp),
                         )
                         Text(
                             text = stringResource(tab.labelRes),
-                            style = MaterialTheme.typography.labelSmall,
+                            style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
                             color = tint,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

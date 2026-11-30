@@ -9,15 +9,20 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,7 +38,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,17 +51,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.BuildConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.extension.delay
+import com.v2ray.ang.extension.toTrafficString
 import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.ui.mobile.main.component.ImportMenuContent
 
@@ -67,11 +74,15 @@ internal data class HomeScreenState(
     val isRunning: Boolean,
     val isConnecting: Boolean,
     val selectedGuid: String?,
+    /** Measured while connected; null when the speed setting is off or nothing was reported yet. */
+    val speed: TrafficSpeed?,
     /** Text of the running or finished connection test, if any. */
     val testText: String?,
     /** Subscription being tested or updated, with the line to show under its name. */
     val busyGroupId: String?,
     val busyText: String?,
+    /** Subscription whose servers are being tested right now. */
+    val testingGroupId: String?,
 )
 
 @Composable
@@ -81,6 +92,7 @@ internal fun HomeScreen(
     connectedSeconds: (Long) -> Long?,
     onAction: (MainAction) -> Unit,
     onShowServers: (groupId: String?) -> Unit,
+    onServerMenu: (guid: String) -> Unit,
     onOpenLink: (String) -> Unit,
     bottomPadding: PaddingValues,
 ) {
@@ -102,26 +114,29 @@ internal fun HomeScreen(
                 modifier = Modifier
                     .widthIn(max = 480.dp)
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(start = 16.dp, top = 14.dp, end = 16.dp),
             ) {
                 HomeHeader(onAction)
                 Hero(state, phase, connectionStartedAt, connectedSeconds, onAction)
                 val data = state.data
                 if (data != null) {
-                    RouteCard(data.selected, onClick = { onShowServers(null) })
-                    data.subscriptions.forEach { subscription ->
-                        ProviderCard(
-                            subscription = subscription,
-                            selectedGuid = state.selectedGuid,
-                            busyText = state.busyText.takeIf { state.busyGroupId == subscription.id },
-                            onAction = onAction,
-                            onShowAll = { onShowServers(subscription.id) },
-                            onOpenLink = onOpenLink,
-                        )
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        RouteCard(data.selected, connected = state.isRunning, onClick = { onShowServers(null) })
+                        data.subscriptions.forEach { subscription ->
+                            ProviderCard(
+                                subscription = subscription,
+                                selectedGuid = state.selectedGuid,
+                                busyText = state.busyText.takeIf { state.busyGroupId == subscription.id },
+                                testing = state.testingGroupId == subscription.id,
+                                onAction = onAction,
+                                onShowAll = { onShowServers(subscription.id) },
+                                onServerMenu = onServerMenu,
+                                onOpenLink = onOpenLink,
+                            )
+                        }
                     }
                 }
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(8.dp))
             }
         }
     }
@@ -130,16 +145,18 @@ internal fun HomeScreen(
 @Composable
 private fun HomeHeader(onAction: (MainAction) -> Unit) {
     var showAdd by remember { mutableStateOf(false) }
+    val ink = MaterialTheme.colorScheme.onSurface
+    val addLabel = stringResource(R.string.acc_add)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 10.dp),
+            .heightIn(min = 52.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                style = TextStyle(fontSize = 25.6.sp, fontWeight = FontWeight(750), letterSpacing = (-0.03).em),
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.alignByBaseline(),
                 maxLines = 1,
@@ -147,23 +164,27 @@ private fun HomeHeader(onAction: (MainAction) -> Unit) {
             Spacer(Modifier.width(7.dp))
             Text(
                 text = "v${BuildConfig.ANFIM_VERSION}",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = TextStyle(fontSize = 12.8.sp, fontWeight = FontWeight.Medium),
+                color = subColor(),
                 modifier = Modifier.alignByBaseline(),
                 maxLines = 1,
             )
         }
         Box {
-            IconButton(
-                onClick = { showAdd = true },
+            Box(
                 modifier = Modifier
+                    .size(44.dp)
                     .clip(CircleShape)
-                    .background(wellColor()),
+                    .background(ink.copy(alpha = 0.075f))
+                    .border(BorderStroke(1.dp, lineColor()), CircleShape)
+                    .clickable(onClickLabel = addLabel, role = Role.Button) { showAdd = true },
+                contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    painterResource(R.drawable.ic_add_24dp),
-                    contentDescription = stringResource(R.string.acc_add),
-                    tint = MaterialTheme.colorScheme.onBackground,
+                    AnfimIcons.get(AnfimIcons.PLUS),
+                    contentDescription = addLabel,
+                    tint = ink,
+                    modifier = Modifier.size(22.dp),
                 )
             }
             DropdownMenu(
@@ -190,10 +211,16 @@ private fun Hero(
     onAction: (MainAction) -> Unit,
 ) {
     val configuration = LocalConfiguration.current
-    val diameter = min(184.dp, min((configuration.screenWidthDp * 0.55f).dp, (configuration.screenHeightDp * 0.3f).dp))
-        .coerceAtLeast(132.dp)
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(8.dp))
+    val diameter = min(184.dp, min((configuration.screenWidthDp * 0.6f).dp, (configuration.screenHeightDp * 0.34f).dp))
+        .coerceAtLeast(136.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        // The button's own box already holds its rings, so these gaps are smaller than they look.
+        Spacer(Modifier.height(18.dp))
         PowerButton(
             phase = phase,
             diameter = diameter,
@@ -209,22 +236,16 @@ private fun Hero(
         ) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 ConnectionTimer(state.isRunning, connectionStartedAt, connectedSeconds)
-                Column(
-                    modifier = Modifier
-                        .padding(top = 12.dp)
-                        .fillMaxWidth()
-                        .anfimCard()
-                        .clickable { onAction(MainAction.TestCurrentServer) }
-                        .padding(horizontal = 14.dp, vertical = 14.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
+                ConnectionStats(state.speed) { onAction(MainAction.TestCurrentServer) }
+                if (state.testText != null) {
                     Text(
-                        text = state.testText ?: stringResource(R.string.anfim_check_connection),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        text = state.testText,
+                        style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp),
+                        color = subColor(),
                         textAlign = TextAlign.Center,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 8.dp),
                     )
                 }
             }
@@ -238,10 +259,10 @@ private fun Hero(
                         else -> R.string.anfim_hint_connect
                     }
                 ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = TextStyle(fontSize = 14.4.sp, lineHeight = 19.sp),
+                color = subColor(),
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
     }
@@ -251,17 +272,25 @@ private fun Hero(
 private fun StatusLine(phase: PowerPhase) {
     val dot = when (phase) {
         PowerPhase.CONNECTED -> MaterialTheme.colorScheme.tertiary
-        PowerPhase.CONNECTING -> delayColor(300L)
-        PowerPhase.DISCONNECTED -> MaterialTheme.colorScheme.outline
+        PowerPhase.CONNECTING -> delayColor(HomeLogic.SLOW_DELAY_MILLIS)
+        PowerPhase.DISCONNECTED -> faintColor()
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier
-                .size(8.dp)
+            modifier = Modifier
+                .size(16.dp)
                 .clip(CircleShape)
-                .background(dot)
-        )
-        Spacer(Modifier.width(8.dp))
+                .background(if (phase == PowerPhase.CONNECTED) dot.copy(alpha = 0.22f) else dot.copy(alpha = 0f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                Modifier
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .background(dot)
+            )
+        }
+        Spacer(Modifier.width(4.dp))
         AnimatedContent(
             targetState = phase,
             transitionSpec = { (fadeIn(tween(380)) + slideInVertically(tween(380)) { it / 3 }) togetherWith fadeOut(tween(120)) },
@@ -275,7 +304,7 @@ private fun StatusLine(phase: PowerPhase) {
                         PowerPhase.DISCONNECTED -> R.string.connection_not_connected
                     }
                 ),
-                style = MaterialTheme.typography.titleMedium,
+                style = TextStyle(fontSize = 16.3.sp, fontWeight = FontWeight(650)),
                 color = MaterialTheme.colorScheme.onBackground,
             )
         }
@@ -301,10 +330,92 @@ private fun ConnectionTimer(
     if (seconds >= 0L) {
         Text(
             text = HomeLogic.formatDuration(seconds),
-            fontSize = 34.sp,
-            fontWeight = FontWeight.Light,
+            style = TextStyle(fontSize = 35.sp, fontWeight = FontWeight.Light, fontFeatureSettings = "tnum"),
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(top = 4.dp),
         )
     }
+}
+
+/** Download and upload speed, when the service measures them, and the connection check. */
+@Composable
+private fun ConnectionStats(speed: TrafficSpeed?, onTest: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .padding(top = 16.dp)
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .clip(InnerShape)
+            .background(cardColor())
+            .border(BorderStroke(1.dp, lineColor()), InnerShape),
+    ) {
+        if (speed != null) {
+            SpeedCell(speed.download, "↓")
+            CellDivider()
+            SpeedCell(speed.upload, "↑")
+            CellDivider()
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .heightIn(min = 54.dp)
+                .clickable(role = Role.Button, onClick = onTest)
+                .padding(horizontal = 6.dp, vertical = 9.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(
+                AnfimIcons.get(AnfimIcons.PULSE),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .padding(bottom = 3.dp)
+                    .size(19.dp),
+            )
+            Text(
+                text = stringResource(R.string.anfim_check_connection),
+                style = TextStyle(fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RowScope.SpeedCell(bytesPerSecond: Long, arrow: String) {
+    // "1.5 MB" becomes the large number and, under it, the arrow with the unit.
+    val traffic = bytesPerSecond.toTrafficString()
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .padding(horizontal = 6.dp, vertical = 9.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = traffic.substringBeforeLast(' '),
+            style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight(650), fontFeatureSettings = "tnum"),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+        )
+        Text(
+            text = "$arrow ${traffic.substringAfterLast(' ')}/s",
+            style = TextStyle(fontSize = 11.5.sp),
+            color = subColor(),
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun CellDivider() {
+    Box(
+        Modifier
+            .width(1.dp)
+            .fillMaxHeight()
+            .background(lineColor())
+    )
 }

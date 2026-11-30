@@ -614,6 +614,9 @@
     <string name="anfim_all_servers">Все серверы (%1$d)</string>
     <string name="anfim_usage">%1$s из %2$s</string>
     <string name="anfim_used_unlimited">Использовано %1$s, без лимита</string>
+    <string name="anfim_of_total">из %1$s</string>
+    <string name="anfim_no_limit">без лимита</string>
+    <string name="anfim_not_tested">не проверен</string>
     <string name="anfim_expired">Срок истёк</string>
     <string name="anfim_usage_percent">Использовано %1$d%% трафика</string>
     <string name="anfim_support">Поддержка</string>
@@ -648,9 +651,9 @@
         <item quantity="other">%1$d сервера</item>
     </plurals>
     <plurals name="anfim_days_left">
-        <item quantity="one">Остался %1$d день</item>
-        <item quantity="few">Осталось %1$d дня</item>
-        <item quantity="many">Осталось %1$d дней</item>
-        <item quantity="other">Осталось %1$d дня</item>
+        <item quantity="one">остался %1$d день</item>
+        <item quantity="few">осталось %1$d дня</item>
+        <item quantity="many">осталось %1$d дней</item>
+        <item quantity="other">осталось %1$d дня</item>
     </plurals>
 </resources>

@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,109 +35,32 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 import com.v2ray.ang.dto.entities.SubscriptionUsageInfo
 import com.v2ray.ang.extension.toTrafficString
 import com.v2ray.ang.ui.mobile.main.MainAction
 import kotlin.math.roundToInt
 
-/** The selected server as a route from this phone; tapping it opens the server list. */
-@Composable
-internal fun RouteCard(server: HomeServer?, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .anfimCard()
-            .clickable(onClick = onClick)
-            .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RouteNode { SmallIcon(R.drawable.ic_phone_24dp) }
-        Box(
-            Modifier
-                .width(18.dp)
-                .height(1.dp)
-                .background(MaterialTheme.colorScheme.outline)
-        )
-        RouteNode {
-            if (server == null || server.flag.isEmpty()) SmallIcon(R.drawable.ic_nav_servers_24dp)
-            else Text(server.flag, style = MaterialTheme.typography.titleMedium)
-        }
-        Column(
-            Modifier
-                .weight(1f)
-                .padding(horizontal = 12.dp)
-        ) {
-            Text(
-                text = server?.name ?: stringResource(R.string.anfim_no_server),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (server != null) {
-                Text(
-                    text = server.protocol,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        if (server != null) DelayText(server.delayMillis)
-    }
-}
-
-@Composable
-private fun RouteNode(content: @Composable () -> Unit) {
-    Box(
-        modifier = Modifier
-            .size(36.dp)
-            .clip(CircleShape)
-            .background(wellColor()),
-        contentAlignment = Alignment.Center,
-    ) { content() }
-}
-
-@Composable
-private fun SmallIcon(iconRes: Int) {
-    Icon(
-        painterResource(iconRes),
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.size(18.dp),
-    )
-}
-
-@Composable
-private fun DelayText(delayMillis: Long) {
-    if (delayMillis == 0L) return
-    Text(
-        text = if (delayMillis < 0L) "—" else stringResource(R.string.server_test_delay_value, delayMillis),
-        style = MaterialTheme.typography.labelLarge,
-        color = delayColor(delayMillis),
-        maxLines = 1,
-    )
-}
-
-/** One subscription: traffic and expiry, the provider's links and a few of its servers. */
+/** One subscription: traffic and expiry, the provider's message and links and a few servers. */
 @Composable
 internal fun ProviderCard(
     subscription: HomeSubscription,
     selectedGuid: String?,
     busyText: String?,
+    testing: Boolean,
     onAction: (MainAction) -> Unit,
     onShowAll: () -> Unit,
+    onServerMenu: (guid: String) -> Unit,
     onOpenLink: (String) -> Unit,
 ) {
     var collapsed by rememberSaveable(subscription.id) { mutableStateOf(false) }
@@ -151,7 +73,9 @@ internal fun ProviderCard(
             .animateContentSize(tween(300))
     ) {
         Row(
-            modifier = Modifier.padding(start = 6.dp, end = 4.dp, top = 6.dp, bottom = 4.dp),
+            modifier = Modifier
+                .heightIn(min = 60.dp)
+                .padding(start = 4.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
@@ -159,47 +83,47 @@ internal fun ProviderCard(
                     .weight(1f)
                     .clip(InnerShape)
                     .clickable(onClickLabel = toggleLabel) { collapsed = !collapsed }
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                    .padding(start = 8.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    painterResource(R.drawable.ic_expand_more_24dp),
+                    AnfimIcons.get(AnfimIcons.CHEVRON_DOWN),
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = subColor(),
                     modifier = Modifier
-                        .size(20.dp)
+                        .size(18.dp)
                         .rotate(arrow),
                 )
                 Spacer(Modifier.width(6.dp))
                 Column {
                     Text(
                         text = subscription.name,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                        style = TextStyle(fontSize = 16.6.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    val summary = if (collapsed) subscription.usage?.let { usageText(it) } else null
+                    val summary = if (collapsed) subscription.usage?.let { usageSummary(it) } else null
                     Text(
                         text = busyText ?: summary ?: pluralStringResource(
                             R.plurals.anfim_server_count, subscription.serverCount, subscription.serverCount
                         ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = META_STYLE,
+                        color = subColor(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
             if (subscription.canUpdate) {
-                CardAction(R.drawable.ic_refresh_24dp, R.string.anfim_update_sub) {
+                CardAction(AnfimIcons.REFRESH, R.string.anfim_update_sub) {
                     onAction(MainAction.UpdateGroupSubscription(subscription.id))
                 }
             }
-            CardAction(R.drawable.ic_stopwatch_24dp, R.string.anfim_test_sub) {
+            CardAction(AnfimIcons.GAUGE, R.string.anfim_test_sub) {
                 onAction(MainAction.TestGroup(subscription.id))
             }
-            CardAction(R.drawable.ic_more_vert_24dp, R.string.anfim_sub_settings) {
+            CardAction(AnfimIcons.MORE, R.string.anfim_sub_settings, stroke = 3f) {
                 onAction(MainAction.EditSubscription(subscription.id))
             }
         }
@@ -208,26 +132,50 @@ internal fun ProviderCard(
             enter = expandVertically(tween(300)) + fadeIn(tween(300)),
             exit = shrinkVertically(tween(300)) + fadeOut(tween(150)),
         ) {
-            Column(Modifier.padding(bottom = 8.dp)) {
-                subscription.usage?.let { Usage(it) }
-                ProviderLinks(subscription.usage, onOpenLink)
-                subscription.preview.forEach { server ->
-                    PreviewRow(server, selected = server.guid == selectedGuid) {
-                        onAction(MainAction.SelectServer(server.guid))
+            Column {
+                subscription.usage?.let { usage ->
+                    Usage(usage)
+                    usage.announce?.let { Announcement(subscription.id, it) }
+                    ProviderLinks(usage, onOpenLink)
+                }
+                subscription.preview.forEachIndexed { index, server ->
+                    val selected = server.guid == selectedGuid
+                    val previousSelected = subscription.preview.getOrNull(index - 1)?.guid == selectedGuid
+                    // The outline of the selected row replaces the lines on both of its sides.
+                    if (index == 0) {
+                        if (!selected) RowLine(inset = false)
+                    } else if (!selected && !previousSelected) {
+                        RowLine(inset = true)
                     }
+                    ServerRow(
+                        server = server,
+                        selected = selected,
+                        testing = testing,
+                        onClick = { onAction(MainAction.SelectServer(server.guid)) },
+                        onMenu = { onServerMenu(server.guid) },
+                    )
                 }
                 if (subscription.serverCount > 0) {
-                    Box(
+                    RowLine(inset = false)
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 44.dp)
-                            .clickable(onClick = onShowAll),
-                        contentAlignment = Alignment.Center,
+                            .heightIn(min = 48.dp)
+                            .clickable(role = Role.Button, onClick = onShowAll),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
                             text = stringResource(R.string.anfim_all_servers, subscription.serverCount),
-                            style = MaterialTheme.typography.labelLarge,
+                            style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Icon(
+                            AnfimIcons.get(AnfimIcons.CHEVRON_RIGHT),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(15.dp),
                         )
                     }
                 }
@@ -237,19 +185,33 @@ internal fun ProviderCard(
 }
 
 @Composable
-private fun CardAction(iconRes: Int, labelRes: Int, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.size(42.dp)) {
-        Icon(
-            painterResource(iconRes),
-            contentDescription = stringResource(labelRes),
-            tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(20.dp),
-        )
+private fun CardAction(path: String, labelRes: Int, stroke: Float = 1.8f, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(width = 40.dp, height = 44.dp)
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(wellColor()),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                AnfimIcons.get(path, stroke),
+                contentDescription = stringResource(labelRes),
+                tint = subColor(),
+                modifier = Modifier.size(17.dp),
+            )
+        }
     }
 }
 
 @Composable
-private fun usageText(info: SubscriptionUsageInfo): String =
+private fun usageSummary(info: SubscriptionUsageInfo): String =
     if (info.total > 0L) {
         stringResource(R.string.anfim_usage, info.used.toTrafficString(), info.total.toTrafficString())
     } else {
@@ -262,22 +224,36 @@ private fun Usage(info: SubscriptionUsageInfo) {
     val days = HomeLogic.daysLeft(info.expire, System.currentTimeMillis() / 1000)
     // Panels that send only a title or links report no traffic and no date.
     if (info.used == 0L && info.total == 0L && days == null) return
-    Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(
-                text = usageText(info),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f, fill = false),
-            )
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+        Row(Modifier.fillMaxWidth()) {
+            Row(Modifier.weight(1f)) {
+                Text(
+                    text = info.used.toTrafficString(),
+                    style = TextStyle(fontSize = 17.sp, fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.alignByBaseline(),
+                    maxLines = 1,
+                )
+                Spacer(Modifier.width(5.dp))
+                Text(
+                    text = if (info.total > 0L) stringResource(R.string.anfim_of_total, info.total.toTrafficString())
+                    else stringResource(R.string.anfim_no_limit),
+                    style = META_STYLE,
+                    color = subColor(),
+                    modifier = Modifier.alignByBaseline(),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (days != null) {
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = if (days == 0) stringResource(R.string.anfim_expired)
                     else pluralStringResource(R.plurals.anfim_days_left, days, days),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (days == 0) MaterialTheme.colorScheme.error
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = META_STYLE,
+                    color = if (days == 0) MaterialTheme.colorScheme.error else subColor(),
+                    modifier = Modifier.align(Alignment.Bottom),
+                    maxLines = 1,
                 )
             }
         }
@@ -288,9 +264,9 @@ private fun Usage(info: SubscriptionUsageInfo) {
                 Modifier
                     .padding(top = 8.dp)
                     .fillMaxWidth()
-                    .height(5.dp)
+                    .height(6.dp)
                     .clip(CircleShape)
-                    .background(wellColor())
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
                     .semantics { contentDescription = label }
             ) {
                 Box(
@@ -308,87 +284,80 @@ private fun Usage(info: SubscriptionUsageInfo) {
     }
 }
 
+/** The provider's message, two lines until tapped. */
 @Composable
-private fun ProviderLinks(usage: SubscriptionUsageInfo?, onOpenLink: (String) -> Unit) {
-    val support = usage?.supportUrl
-    val site = usage?.webPageUrl
-    if (support == null && site == null) return
+private fun Announcement(subscriptionId: String, text: String) {
+    var expanded by rememberSaveable(subscriptionId, text) { mutableStateOf(false) }
+    val toggleLabel = stringResource(if (expanded) R.string.anfim_collapse else R.string.anfim_expand)
     Row(
-        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (support != null) {
-            LinkButton(R.drawable.ic_feedback_24dp, R.string.anfim_support, Modifier.weight(1f)) { onOpenLink(support) }
-        }
-        if (site != null) {
-            LinkButton(R.drawable.ic_promotion_24dp, R.string.anfim_site, Modifier.weight(1f)) { onOpenLink(site) }
-        }
-    }
-}
-
-@Composable
-private fun LinkButton(iconRes: Int, labelRes: Int, modifier: Modifier, onClick: () -> Unit) {
-    Row(
-        modifier = modifier
-            .heightIn(min = 44.dp)
+        modifier = Modifier
+            .padding(start = 10.dp, end = 10.dp, bottom = 10.dp)
+            .fillMaxWidth()
             .clip(InnerShape)
             .background(wellColor())
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+            .clickable(onClickLabel = toggleLabel) { expanded = !expanded }
+            .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
-        SmallIcon(iconRes)
-        Spacer(Modifier.width(8.dp))
+        Icon(
+            AnfimIcons.get(AnfimIcons.WARNING),
+            contentDescription = null,
+            tint = delayColor(HomeLogic.SLOW_DELAY_MILLIS),
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(10.dp))
         Text(
-            text = stringResource(labelRes),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
+            text = text,
+            style = TextStyle(fontSize = 13.4.sp, lineHeight = 19.sp),
+            color = subColor(),
+            maxLines = if (expanded) Int.MAX_VALUE else 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
 @Composable
-private fun PreviewRow(server: HomeServer, selected: Boolean, onClick: () -> Unit) {
+private fun ProviderLinks(usage: SubscriptionUsageInfo, onOpenLink: (String) -> Unit) {
+    val support = usage.supportUrl
+    val site = usage.webPageUrl
+    if (support == null && site == null) return
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 54.dp)
-            .background(
-                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.13f)
-                else MaterialTheme.colorScheme.primary.copy(alpha = 0f)
-            )
-            .clickable(onClick = onClick)
-            .semantics { this.selected = selected }
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+        modifier = Modifier.padding(start = 10.dp, end = 10.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (support != null) {
+            LinkButton(AnfimIcons.HELP, R.string.anfim_support, Modifier.weight(1f)) { onOpenLink(support) }
+        }
+        if (site != null) {
+            LinkButton(AnfimIcons.GLOBE, R.string.anfim_site, Modifier.weight(1f)) { onOpenLink(site) }
+        }
+    }
+}
+
+@Composable
+private fun LinkButton(path: String, labelRes: Int, modifier: Modifier, onClick: () -> Unit) {
+    Row(
+        modifier = modifier
+            .heightIn(min = 44.dp)
+            .clip(InnerShape)
+            .background(wellColor())
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 10.dp),
+        horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RouteNode {
-            if (server.flag.isEmpty()) SmallIcon(R.drawable.ic_nav_servers_24dp)
-            else Text(server.flag, style = MaterialTheme.typography.titleMedium)
-        }
-        Column(
-            Modifier
-                .weight(1f)
-                .padding(horizontal = 12.dp)
-        ) {
-            Text(
-                text = server.name,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = server.protocol,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        DelayText(server.delayMillis)
+        Icon(
+            AnfimIcons.get(path),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(17.dp),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = stringResource(labelRes),
+            style = TextStyle(fontSize = 14.4.sp, fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

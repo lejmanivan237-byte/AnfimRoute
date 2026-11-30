@@ -83,6 +83,53 @@ class HomeLogicTest {
     }
 
     @Test
+    fun describeOutbounds_namesProxyProtocolAndWhatSetsItApart() {
+        fun one(protocol: String, network: String? = null, security: String? = null) =
+            HomeLogic.describeOutbounds(listOf(HomeLogic.Outbound(protocol, network, security)))
+        assertEquals("VLESS, Reality", one("vless", "tcp", "reality"))
+        assertEquals("VLESS, XHTTP", one("VLESS", "xhttp", "reality"))
+        assertEquals("Trojan, TLS", one("trojan", "tcp", "tls"))
+        assertEquals("Hysteria2", one("hysteria", "hysteria", "tls"))
+        assertEquals("Shadowsocks", one("shadowsocks"))
+        assertNull(one("freedom"))
+    }
+
+    @Test
+    fun describeOutbounds_skipsHelpersAndDropsDifferingDetails() {
+        val outbounds = listOf(
+            HomeLogic.Outbound("vless", "tcp", "reality"),
+            HomeLogic.Outbound("vless", "ws", "tls"),
+            HomeLogic.Outbound("freedom", null, null),
+            HomeLogic.Outbound("blackhole", null, null),
+        )
+        assertEquals("VLESS", HomeLogic.describeOutbounds(outbounds))
+        val mixed = listOf(HomeLogic.Outbound("vless", null, null), HomeLogic.Outbound("hysteria2", null, null))
+        assertEquals("VLESS + Hysteria2", HomeLogic.describeOutbounds(mixed))
+    }
+
+    @Test
+    fun outboundsOfConfig_readsProtocolAndStreamOnly() {
+        val raw = """{"outbounds":[{"protocol":"vless","streamSettings":{"network":"tcp","security":"reality"}},
+            |{"protocol":"freedom"},5]}""".trimMargin()
+        assertEquals(
+            listOf(HomeLogic.Outbound("vless", "tcp", "reality"), HomeLogic.Outbound("freedom", null, null)),
+            HomeLogic.outboundsOfConfig(raw),
+        )
+        assertEquals(emptyList<HomeLogic.Outbound>(), HomeLogic.outboundsOfConfig("[1]"))
+        assertEquals(emptyList<HomeLogic.Outbound>(), HomeLogic.outboundsOfConfig("{broken"))
+    }
+
+    @Test
+    fun signalBars_followLatency() {
+        assertEquals(0, HomeLogic.signalBars(0))
+        assertEquals(0, HomeLogic.signalBars(-1))
+        assertEquals(4, HomeLogic.signalBars(130))
+        assertEquals(3, HomeLogic.signalBars(131))
+        assertEquals(2, HomeLogic.signalBars(251))
+        assertEquals(1, HomeLogic.signalBars(451))
+    }
+
+    @Test
     fun connectedSeconds_ignoresMissingOrStaleStart() {
         assertNull(HomeLogic.connectedSeconds(0, 5_000))
         assertNull(HomeLogic.connectedSeconds(9_000, 5_000))

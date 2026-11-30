@@ -618,6 +618,9 @@
     <string name="anfim_all_servers">كل الخوادم (%1$d)</string>
     <string name="anfim_usage">%1$s من %2$s</string>
     <string name="anfim_used_unlimited">المستخدم %1$s، بلا حد</string>
+    <string name="anfim_of_total">من %1$s</string>
+    <string name="anfim_no_limit">بلا حدود</string>
+    <string name="anfim_not_tested">لم يُختبر</string>
     <string name="anfim_expired">انتهت الصلاحية</string>
     <string name="anfim_usage_percent">تم استخدام %1$d%% من البيانات</string>
     <string name="anfim_support">الدعم</string>
