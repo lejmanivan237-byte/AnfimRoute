@@ -5,6 +5,7 @@ import com.v2ray.ang.core.CoreConfigManager
 import com.v2ray.ang.core.CoreNativeManager
 import com.v2ray.ang.dto.RealPingEvent
 import com.v2ray.ang.enums.EConfigType
+import com.v2ray.ang.enums.PingType
 import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.extension.isNotNullEmpty
 import com.v2ray.ang.handler.MmkvManager
@@ -20,7 +21,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -46,12 +49,17 @@ internal object RealPingExecutionLimiter {
 class RealPingWorkerService(
     private val context: Context,
     private val guids: List<String>,
-    private val onlyTcp: Boolean = false,
+    private val pingType: PingType = PingType.REAL,
     private val onEvent: (RealPingEvent) -> Unit = {}
 ) {
     private val job = SupervisorJob()
     private val concurrency = SettingsManager.getRealPingConcurrency()
-    private val dispatcher = Executors.newFixedThreadPool(if (onlyTcp) concurrency * 2 else concurrency).asCoroutineDispatcher()
+    // Socket and ICMP checks mostly wait, so more of them can run at once than real tests.
+    private val dispatcher = Executors.newFixedThreadPool(
+        if (pingType == PingType.REAL) concurrency else concurrency * 2
+    ).asCoroutineDispatcher()
+    // Real tests that a TCP batch falls back to keep the limit of a real batch.
+    private val fallbackPermits = Semaphore(concurrency)
     private val scope = CoroutineScope(job + dispatcher + CoroutineName("RealPingBatchWorker"))
 
     private val runningCount = AtomicInteger(0)
@@ -63,7 +71,11 @@ class RealPingWorkerService(
             scope.launch {
                 runningCount.incrementAndGet()
                 try {
-                    val result = if (onlyTcp) startTcping(guid) else startRealPing(guid)
+                    val result = when (pingType) {
+                        PingType.TCP -> startTcping(guid)
+                        PingType.REAL -> startRealPing(guid)
+                        PingType.ICMP -> startIcmp(guid)
+                    }
                     if (scope.isActive) {
                         onEvent(RealPingEvent.Result(guid, result))
                     }
@@ -144,30 +156,45 @@ class RealPingWorkerService(
     private fun customConnectTime(guid: String): Long? {
         val raw = MmkvManager.decodeServerRaw(guid) ?: return null
         val endpoint = OutboundEndpointParser.tcpEndpoint(raw) ?: return null
-        return SpeedtestManager.socketConnectTime(endpoint.host, endpoint.port, 1000)
+        return SpeedtestManager.socketConnectTime(endpoint.host, endpoint.port, TCP_TIMEOUT_MS)
     }
 
-    private fun startTcping(guid: String): Long {
-        val retFailure = -1L
-
-        val config = MmkvManager.decodeServerConfig(guid) ?: return retFailure
+    /**
+     * Servers that plain TCP cannot reach (UDP protocols, chains, groups) get the real test
+     * instead, so that a working server is never reported as dead.
+     */
+    private suspend fun startTcping(guid: String): Long {
+        val config = MmkvManager.decodeServerConfig(guid) ?: return -1L
         if (config.configType == EConfigType.CUSTOM) {
-            return customConnectTime(guid) ?: retFailure
+            return customConnectTime(guid) ?: fallbackRealPing(guid)
         }
+        val port = config.serverPort?.toIntOrNull()
         if (!config.configType.isComplexType()
             && config.configType != EConfigType.HYSTERIA2
             && config.configType != EConfigType.WIREGUARD
             && config.alpn?.split(',')?.all { it.trim().startsWith("h3") } != true
             && config.server.isNotNullEmpty()
-            && config.serverPort?.toIntOrNull() != null
+            && port != null
         ) {
-            val url = config.server.orEmpty()
-            val port = config.serverPort.orEmpty().toInt()
-            val tcpTime = SpeedtestManager.socketConnectTime(url, port, 1000)
-
-            return tcpTime
+            return SpeedtestManager.socketConnectTime(config.server.orEmpty(), port, TCP_TIMEOUT_MS)
         }
+        return fallbackRealPing(guid)
+    }
 
-        return retFailure
+    private suspend fun fallbackRealPing(guid: String): Long =
+        fallbackPermits.withPermit { startRealPing(guid) }
+
+    private fun startIcmp(guid: String): Long {
+        val config = MmkvManager.decodeServerConfig(guid) ?: return -1L
+        val host = if (config.configType == EConfigType.CUSTOM) {
+            MmkvManager.decodeServerRaw(guid)?.let(OutboundEndpointParser::endpoint)?.host
+        } else {
+            config.server?.takeUnless { config.configType.isComplexType() }
+        }
+        return if (host.isNullOrBlank()) -1L else SpeedtestManager.icmpTime(host)
+    }
+
+    private companion object {
+        const val TCP_TIMEOUT_MS = 1500
     }
 }

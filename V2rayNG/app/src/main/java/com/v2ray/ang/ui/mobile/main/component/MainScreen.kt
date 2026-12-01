@@ -93,7 +93,6 @@ fun MainScreen(
     val welcomeState by mainViewModel.welcomeState.collectAsStateWithLifecycle()
     val speed by mainViewModel.speed.collectAsStateWithLifecycle()
     val liveDelays by mainViewModel.liveDelays.collectAsStateWithLifecycle()
-    val speedHistory by mainViewModel.speedHistory.collectAsStateWithLifecycle()
     val isSwitching by mainViewModel.isSwitching.collectAsStateWithLifecycle()
     val subscriptionRefresh by mainViewModel.subscriptionRefresh.collectAsStateWithLifecycle()
 
@@ -396,7 +395,6 @@ fun MainScreen(
         },
         testingGroupId = busyTest,
         liveDelays = liveDelays,
-        speedHistory = speedHistory,
         isSwitching = isSwitching,
         refresh = subscriptionRefresh,
         check = when (val status = uiState.status) {

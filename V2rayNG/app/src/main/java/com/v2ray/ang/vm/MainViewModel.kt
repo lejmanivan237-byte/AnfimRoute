@@ -27,6 +27,7 @@ import com.v2ray.ang.dto.entities.ServersCache
 import com.v2ray.ang.dto.entities.SubscriptionCache
 import com.v2ray.ang.dto.entities.SubscriptionItem
 import com.v2ray.ang.enums.EConfigType
+import com.v2ray.ang.enums.PingType
 import com.v2ray.ang.extension.delay
 import com.v2ray.ang.extension.isComplexType
 import com.v2ray.ang.extension.matchesPattern
@@ -226,10 +227,6 @@ class MainViewModel(
     private val _liveDelays = MutableStateFlow<Map<String, Long>>(emptyMap())
     internal val liveDelays: StateFlow<Map<String, Long>> = _liveDelays.asStateFlow()
 
-    /** Recent speed samples, oldest first, for the traffic graph. */
-    private val _speedHistory = MutableStateFlow<List<TrafficSpeed>>(emptyList())
-    internal val speedHistory: StateFlow<List<TrafficSpeed>> = _speedHistory.asStateFlow()
-
     /** True while a connected tunnel is being restarted on a newly picked server. */
     private val _isSwitching = MutableStateFlow(false)
     internal val isSwitching: StateFlow<Boolean> = _isSwitching.asStateFlow()
@@ -302,11 +299,7 @@ class MainViewModel(
 
             MainServiceEvent.StateStopSuccess -> updateRunningState(false)
             is MainServiceEvent.Speed -> {
-                if (uiState.value.isRunning) {
-                    val sample = TrafficSpeed(event.upload, event.download)
-                    _speed.value = sample
-                    _speedHistory.update { HomeLogic.appendSample(it, sample) }
-                }
+                if (uiState.value.isRunning) _speed.value = TrafficSpeed(event.upload, event.download)
             }
 
             is MainServiceEvent.MeasureDelayResult -> {
@@ -442,8 +435,8 @@ class MainViewModel(
         when (action) {
             MainAction.Initialize -> initialize()
             MainAction.RefreshGroups -> setupGroupTab(forceRefresh = true)
-            MainAction.TestAllServers -> testAllRealPing(true)
-            MainAction.TestRealAllServers -> testAllRealPing()
+            MainAction.TestAllServers -> testAllRealPing(PingType.TCP)
+            MainAction.TestRealAllServers -> testAllRealPing(PingType.REAL)
             MainAction.CancelTesting -> cancelAllPing()
             MainAction.RemoveAllServers -> removeAllServerAsync()
             MainAction.RemoveDuplicateServers -> removeDuplicateServerAsync()
@@ -1007,7 +1000,7 @@ class MainViewModel(
         }
     }
 
-    fun testAllRealPing(onlyTcp: Boolean = false) {
+    fun testAllRealPing(pingType: PingType = SettingsManager.getPingType()) {
         cancelAllPing()
         val groupId = uiState.value.selectedGroupId
         val servers = currentServers()
@@ -1033,7 +1026,7 @@ class MainViewModel(
             key = AppConfig.MSG_MEASURE_CONFIG_START,
             subscriptionId = groupId,
             serverGuids = if (uiState.value.searchQuery.isNotEmpty()) serverGuids else emptyList(),
-            onlyTcp = onlyTcp
+            pingType = pingType
         )
         _uiState.update {
             it.copy(
@@ -1213,7 +1206,6 @@ class MainViewModel(
         }
         return HomeData(
             totalServers = MmkvManager.decodeAllServerList().size,
-            showsSpeed = MmkvManager.decodeSettingsBool(AppConfig.PREF_SPEED_ENABLED, false),
             selected = selected?.let(::homeServer),
             subscriptions = subscriptions.sortedByDescending { sub -> sub.preview.any { it.guid == selected } },
         )
@@ -1375,10 +1367,7 @@ class MainViewModel(
     private fun updateRunningState(running: Boolean, clearTestingText: Boolean = true) {
         if (!running || clearTestingText) testRequests.invalidateCurrent()
         connectTimeoutJob?.cancel()
-        if (!running) {
-            _speed.value = null
-            _speedHistory.value = emptyList()
-        }
+        if (!running) _speed.value = null
         _uiState.update { state ->
             state.copy(
                 isRunning = running,

@@ -1,7 +1,6 @@
 package com.v2ray.ang.ui.mobile.home
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -13,10 +12,8 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -78,14 +75,12 @@ private val NODE_SHAPE = RoundedCornerShape(13.dp)
 
 /**
  * The selected server as a route from this phone; tapping it opens the server list. Picking another
- * server moves the card over to it, and while connected the traffic graph unfolds underneath.
+ * server moves the card over to it.
  */
 @Composable
 internal fun RouteCard(
     server: HomeServer?,
     connected: Boolean,
-    speedHistory: List<TrafficSpeed>,
-    showsSpeed: Boolean,
     onClick: () -> Unit,
 ) {
     // Survives scrolling and tab changes, so only a real change of server is animated.
@@ -167,26 +162,6 @@ internal fun RouteCard(
                 tint = faintColor(),
                 modifier = Modifier.size(16.dp),
             )
-        }
-        AnimatedVisibility(
-            visible = connected,
-            enter = expandVertically(tween(520, easing = SettleEasing)) + fadeIn(tween(420, delayMillis = 120)),
-            exit = shrinkVertically(tween(360)) + fadeOut(tween(200)),
-        ) {
-            Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {
-                if (showsSpeed) {
-                    TrafficGraph(speedHistory)
-                } else {
-                    Text(
-                        text = stringResource(
-                            R.string.anfim_graph_needs_speed,
-                            stringResource(R.string.title_pref_speed_enabled),
-                        ),
-                        style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp),
-                        color = subColor(),
-                    )
-                }
-            }
         }
     }
 }

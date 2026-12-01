@@ -668,6 +668,4 @@
     <string name="anfim_checking">Проверяю…</string>
     <string name="anfim_check_ok">Связь есть</string>
     <string name="anfim_check_failed">Нет ответа</string>
-    <string name="anfim_traffic_graph">График трафика</string>
-    <string name="anfim_graph_needs_speed">Чтобы видеть график скорости, включи «%1$s» в настройках и переподключись</string>
 </resources>

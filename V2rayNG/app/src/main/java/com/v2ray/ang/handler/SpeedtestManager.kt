@@ -53,6 +53,40 @@ object SpeedtestManager {
         return -1
     }
 
+    /**
+     * Round trip of one ICMP echo, sent with the system `ping` tool because apps cannot open raw
+     * sockets.
+     *
+     * @return The time in milliseconds, or -1 if there was no answer.
+     */
+    fun icmpTime(host: String, timeoutSeconds: Int = 2): Long {
+        // The host is a separate argument and no shell is involved; a leading dash would be an option.
+        if (host.startsWith("-")) return -1
+        var process: Process? = null
+        return try {
+            process = ProcessBuilder("/system/bin/ping", "-c", "1", "-W", timeoutSeconds.toString(), host)
+                .redirectErrorStream(true)
+                .start()
+            val output = process.inputStream.bufferedReader().use { it.readText() }
+            process.waitFor()
+            parsePingTime(output) ?: -1
+        } catch (e: IOException) {
+            LogUtil.e(AppConfig.TAG, "ping failed: ${e.javaClass.simpleName}")
+            -1
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            -1
+        } finally {
+            process?.destroy()
+        }
+    }
+
+    /** Reads the round trip from the output of `ping`; at least one millisecond when answered. */
+    internal fun parsePingTime(output: String): Long? =
+        PING_TIME.find(output)?.groupValues?.get(1)?.toDoubleOrNull()?.let { it.toLong().coerceAtLeast(1L) }
+
+    private val PING_TIME = Regex("""time[=<]\s*([0-9]+(?:\.[0-9]+)?)\s*ms""")
+
     fun getRemoteIPInfo(): RemoteEndpointInfo? {
         val url = MmkvManager.decodeSettingsString(AppConfig.PREF_IP_API_URL)
             .takeIf { !it.isNullOrBlank() } ?: AppConfig.IP_API_URL

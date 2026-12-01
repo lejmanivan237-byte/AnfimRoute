@@ -13,6 +13,7 @@ import com.v2ray.ang.dto.RealPingEvent
 import com.v2ray.ang.dto.RealPingResult
 import com.v2ray.ang.dto.TestServiceMessage
 import com.v2ray.ang.enums.NotificationChannelType
+import com.v2ray.ang.enums.PingType
 import com.v2ray.ang.extension.serializable
 import com.v2ray.ang.handler.AngConfigManager
 import com.v2ray.ang.handler.AppLocaleManager
@@ -122,7 +123,7 @@ class CoreTestService : Service() {
             worker = RealPingWorkerService(
                 context = this,
                 guids = guidsList,
-                onlyTcp = message.onlyTcp,
+                pingType = message.pingType,
                 onEvent = { event ->
                     if (activeWorkers.containsKey(worker)) {
                         handleWorkerEvent(event, message, requestId) { activeWorkers.remove(worker) }
@@ -162,7 +163,10 @@ class CoreTestService : Service() {
 
             is RealPingEvent.Finish -> {
                 if (message.subscriptionId.isNotEmpty()) {
-                    if (MmkvManager.decodeSettingsBool(AppConfig.PREF_AUTO_REMOVE_INVALID_AFTER_TEST, false)) {
+                    // Working servers often ignore ICMP, so its failures must never delete one.
+                    if (message.pingType != PingType.ICMP &&
+                        MmkvManager.decodeSettingsBool(AppConfig.PREF_AUTO_REMOVE_INVALID_AFTER_TEST, false)
+                    ) {
                         AngConfigManager.removeInvalidServer(message.subscriptionId)
                     }
 

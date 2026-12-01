@@ -660,6 +660,4 @@
     <string name="anfim_checking">পরীক্ষা চলছে…</string>
     <string name="anfim_check_ok">সংযোগ কাজ করছে</string>
     <string name="anfim_check_failed">কোনো সাড়া নেই</string>
-    <string name="anfim_traffic_graph">ট্রাফিক গ্রাফ</string>
-    <string name="anfim_graph_needs_speed">গতির গ্রাফ দেখতে সেটিংসে “%1$s” চালু করে আবার সংযোগ করুন</string>
 </resources>

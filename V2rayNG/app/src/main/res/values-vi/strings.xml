@@ -656,6 +656,4 @@
     <string name="anfim_checking">Đang kiểm tra…</string>
     <string name="anfim_check_ok">Kết nối hoạt động</string>
     <string name="anfim_check_failed">Không phản hồi</string>
-    <string name="anfim_traffic_graph">Biểu đồ lưu lượng</string>
-    <string name="anfim_graph_needs_speed">Bật “%1$s” trong cài đặt rồi kết nối lại để xem biểu đồ tốc độ</string>
 </resources>

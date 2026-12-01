@@ -82,7 +82,6 @@ internal data class HomeScreenState(
     val testingGroupId: String?,
     /** Results of the latest group test by server GUID; newer than what [data] was built from. */
     val liveDelays: Map<String, Long>,
-    val speedHistory: List<TrafficSpeed>,
     /** A connected tunnel is moving to another server. */
     val isSwitching: Boolean,
     val refresh: SubscriptionRefresh?,
@@ -133,8 +132,6 @@ internal fun HomeScreen(
                         RouteCard(
                             server = selected,
                             connected = state.isRunning && !state.isSwitching,
-                            speedHistory = state.speedHistory,
-                            showsSpeed = data.showsSpeed,
                             onClick = { onShowServers(null) },
                         )
                         data.subscriptions.forEach { subscription ->

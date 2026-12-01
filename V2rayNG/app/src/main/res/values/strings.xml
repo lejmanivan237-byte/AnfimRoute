@@ -661,6 +661,4 @@
     <string name="anfim_checking">Checking…</string>
     <string name="anfim_check_ok">Connection works</string>
     <string name="anfim_check_failed">No response</string>
-    <string name="anfim_traffic_graph">Traffic graph</string>
-    <string name="anfim_graph_needs_speed">Turn on “%1$s” in settings and reconnect to see the speed graph</string>
 </resources>

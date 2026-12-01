@@ -676,6 +676,4 @@
     <string name="anfim_checking">جارٍ الفحص…</string>
     <string name="anfim_check_ok">الاتصال يعمل</string>
     <string name="anfim_check_failed">لا توجد استجابة</string>
-    <string name="anfim_traffic_graph">الرسم البياني لحركة البيانات</string>
-    <string name="anfim_graph_needs_speed">فعّل «%1$s» في الإعدادات ثم أعد الاتصال لرؤية رسم السرعة</string>
 </resources>

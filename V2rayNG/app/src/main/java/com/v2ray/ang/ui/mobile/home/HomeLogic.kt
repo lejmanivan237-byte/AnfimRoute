@@ -39,8 +39,6 @@ data class HomeData(
     val totalServers: Int,
     val selected: HomeServer?,
     val subscriptions: List<HomeSubscription>,
-    /** Whether the service is set to measure the speed, which the traffic graph needs. */
-    val showsSpeed: Boolean = false,
 )
 
 /** What the card of a subscription is doing after its update button was pressed. */
@@ -254,21 +252,6 @@ object HomeLogic {
     /** The profile title replaces only the importer's placeholder, never a name the user chose. */
     fun displayName(remarks: String, profileTitle: String?): String =
         if (remarks == PLACEHOLDER_SUBSCRIPTION_NAME && !profileTitle.isNullOrBlank()) profileTitle else remarks
-
-    /** Samples the traffic graph keeps; the service reports one about every three seconds. */
-    const val SPEED_HISTORY_SIZE = 30
-
-    fun appendSample(history: List<TrafficSpeed>, sample: TrafficSpeed): List<TrafficSpeed> =
-        (history + sample).takeLast(SPEED_HISTORY_SIZE)
-
-    /**
-     * Heights of the graph points as parts of the plot, oldest first. The scale follows the largest
-     * value of both directions but never drops below [floor], so idle noise stays flat.
-     */
-    fun graphLevels(values: List<Long>, peak: Long, floor: Long = 32L * 1024L): List<Float> {
-        val top = maxOf(peak, floor).toFloat()
-        return values.map { (it.coerceAtLeast(0L) / top).coerceAtMost(1f) }
-    }
 
     /** A provider message without blank lines, so the folded form shows as much text as it can. */
     fun collapsedNote(text: String): String =

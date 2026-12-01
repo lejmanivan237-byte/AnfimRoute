@@ -660,6 +660,4 @@
     <string name="anfim_checking">د حال واجوری…</string>
     <string name="anfim_check_ok">اتصال کار اکنه</string>
     <string name="anfim_check_failed">جوابی نی</string>
-    <string name="anfim_traffic_graph">نمودار ترافیک</string>
-    <string name="anfim_graph_needs_speed">سی دیئن نمودار سرعت، «%1$s» ن د تنظیمات روشن کنین و دواره وصل بۊین</string>
 </resources>

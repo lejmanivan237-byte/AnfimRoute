@@ -660,6 +660,4 @@
     <string name="anfim_checking">در حال بررسی…</string>
     <string name="anfim_check_ok">اتصال برقرار است</string>
     <string name="anfim_check_failed">پاسخی نیست</string>
-    <string name="anfim_traffic_graph">نمودار ترافیک</string>
-    <string name="anfim_graph_needs_speed">برای دیدن نمودار سرعت، «%1$s» را در تنظیمات روشن کنید و دوباره وصل شوید</string>
 </resources>

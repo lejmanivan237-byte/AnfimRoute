@@ -656,6 +656,4 @@
     <string name="anfim_checking">正在检查…</string>
     <string name="anfim_check_ok">连接正常</string>
     <string name="anfim_check_failed">无响应</string>
-    <string name="anfim_traffic_graph">流量图表</string>
-    <string name="anfim_graph_needs_speed">在设置中开启“%1$s”并重新连接，即可查看速度图表</string>
 </resources>

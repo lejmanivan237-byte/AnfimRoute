@@ -662,6 +662,4 @@
     <string name="anfim_checking">Yoxlanılır…</string>
     <string name="anfim_check_ok">Bağlantı işləyir</string>
     <string name="anfim_check_failed">Cavab yoxdur</string>
-    <string name="anfim_traffic_graph">Trafik qrafiki</string>
-    <string name="anfim_graph_needs_speed">Sürət qrafikini görmək üçün ayarlarda «%1$s» seçimini yandırın və yenidən qoşulun</string>
 </resources>

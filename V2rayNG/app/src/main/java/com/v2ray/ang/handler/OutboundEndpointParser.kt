@@ -23,23 +23,31 @@ object OutboundEndpointParser {
      * @return null when the first outbound has no address a plain TCP connection can check: it
      * runs over UDP, goes through another outbound or the configuration is not understood.
      */
-    fun tcpEndpoint(raw: String): Endpoint? = try {
+    fun tcpEndpoint(raw: String): Endpoint? = firstOutbound(raw)?.takeUnless(::usesUdp)?.let(::endpointOf)
+
+    /** The address the first outbound dials directly, over whatever transport. */
+    fun endpoint(raw: String): Endpoint? = firstOutbound(raw)?.let(::endpointOf)
+
+    private fun firstOutbound(raw: String): JsonObject? = try {
         val root = JsonParser.parseString(raw) as? JsonObject
-        val outbound = (root?.get("outbounds") as? JsonArray)?.firstObject()
-        outbound?.let(::endpointOf)
+        (root?.get("outbounds") as? JsonArray)?.firstObject()
     } catch (_: JsonParseException) {
         // Not JSON; there is nothing to check ahead of the real test.
         null
     }
 
-    private fun endpointOf(outbound: JsonObject): Endpoint? {
-        val protocol = outbound.text("protocol")?.lowercase(Locale.ROOT) ?: return null
-        if (protocol in UDP_PROTOCOLS) return null
+    private fun usesUdp(outbound: JsonObject): Boolean {
+        if (outbound.text("protocol")?.lowercase(Locale.ROOT) in UDP_PROTOCOLS) return true
         val stream = outbound.get("streamSettings") as? JsonObject
-        if (stream?.text("network")?.lowercase(Locale.ROOT) in UDP_NETWORKS) return null
+        if (stream?.text("network")?.lowercase(Locale.ROOT) in UDP_NETWORKS) return true
         // XHTTP over HTTP/3 is QUIC.
         val alpn = (stream?.get("tlsSettings") as? JsonObject)?.get("alpn") as? JsonArray
-        if (alpn != null && alpn.size() == 1 && (alpn[0] as? JsonPrimitive)?.asString == "h3") return null
+        return alpn != null && alpn.size() == 1 && (alpn[0] as? JsonPrimitive)?.asString == "h3"
+    }
+
+    private fun endpointOf(outbound: JsonObject): Endpoint? {
+        if (outbound.text("protocol") == null) return null
+        val stream = outbound.get("streamSettings") as? JsonObject
         val dialer = (stream?.get("sockopt") as? JsonObject)?.text("dialerProxy")
         if (!dialer.isNullOrEmpty() || outbound.get("proxySettings") is JsonObject) return null
 
