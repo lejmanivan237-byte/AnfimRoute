@@ -6,6 +6,7 @@ import com.v2ray.ang.dto.GroupMapItem
 import com.v2ray.ang.dto.LocateTarget
 import com.v2ray.ang.dto.RealPingResult
 import com.v2ray.ang.dto.entities.ProfileItem
+import com.v2ray.ang.ui.mobile.servers.ServerSort
 import java.util.UUID
 
 /** Locale-neutral state formatted only when it reaches the main UI. */
@@ -35,6 +36,8 @@ data class MainUiState(
     val locateTarget: LocateTarget? = null,
     val confirmRemove: Boolean = false,
     val doubleColumnDisplay: Boolean = false,
+    /** Order of the servers screen; favorites lead in every order. */
+    val serverSort: ServerSort = ServerSort.SUBSCRIPTION,
     val shareQRCodeBitmap: Bitmap? = null
 )
 

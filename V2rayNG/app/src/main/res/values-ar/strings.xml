@@ -676,4 +676,28 @@
     <string name="anfim_checking">جارٍ الفحص…</string>
     <string name="anfim_check_ok">الاتصال يعمل</string>
     <string name="anfim_check_failed">لا توجد استجابة</string>
+    <string name="anfim_favorite">مفضل</string>
+    <string name="anfim_favorites">المفضلة</string>
+    <string name="anfim_favorite_add">إضافة إلى المفضلة</string>
+    <string name="anfim_favorite_remove">إزالة من المفضلة</string>
+    <string name="anfim_search_hint">الاسم أو البلد أو البروتوكول</string>
+    <string name="anfim_all_groups">كل المجموعات</string>
+    <string name="anfim_filter_all">الكل</string>
+    <string name="anfim_joined">%1$s، %2$s</string>
+    <string name="anfim_updated">تم التحديث</string>
+    <string name="anfim_show_more">عرض %1$d أخرى من %2$d</string>
+    <string name="anfim_no_favorites">لا توجد مفضلة بعد. افتح قائمة «⋯» للخادم لإضافته.</string>
+    <string name="anfim_nothing_found">لم يتم العثور على خوادم. غيّر البحث أو عوامل التصفية.</string>
+    <string name="anfim_no_servers">لا توجد خوادم هنا بعد</string>
+    <string name="anfim_show_all">عرض كل الخوادم</string>
+    <string name="anfim_fold_all">طي كل المجموعات</string>
+    <string name="anfim_unfold_all">توسيع كل المجموعات</string>
+    <plurals name="anfim_group_count">
+        <item quantity="zero">%1$d مجموعة</item>
+        <item quantity="one">مجموعة واحدة (%1$d)</item>
+        <item quantity="two">مجموعتان (%1$d)</item>
+        <item quantity="few">%1$d مجموعات</item>
+        <item quantity="many">%1$d مجموعة</item>
+        <item quantity="other">%1$d مجموعة</item>
+    </plurals>
 </resources>

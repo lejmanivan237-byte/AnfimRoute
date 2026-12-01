@@ -668,4 +668,26 @@
     <string name="anfim_checking">Проверяю…</string>
     <string name="anfim_check_ok">Связь есть</string>
     <string name="anfim_check_failed">Нет ответа</string>
+    <string name="anfim_favorite">Избранный</string>
+    <string name="anfim_favorites">Избранное</string>
+    <string name="anfim_favorite_add">Добавить в избранное</string>
+    <string name="anfim_favorite_remove">Убрать из избранного</string>
+    <string name="anfim_search_hint">Название, страна или протокол</string>
+    <string name="anfim_all_groups">Все группы</string>
+    <string name="anfim_filter_all">Все</string>
+    <string name="anfim_joined">%1$s, %2$s</string>
+    <string name="anfim_updated">Обновлено</string>
+    <string name="anfim_show_more">Показать ещё %1$d из %2$d</string>
+    <string name="anfim_no_favorites">В избранном пусто. Открой меню «⋯» у сервера и добавь его.</string>
+    <string name="anfim_nothing_found">Серверы не найдены. Измени поиск или фильтры.</string>
+    <string name="anfim_no_servers">Здесь пока нет серверов</string>
+    <string name="anfim_show_all">Показать все серверы</string>
+    <string name="anfim_fold_all">Свернуть все группы</string>
+    <string name="anfim_unfold_all">Развернуть все группы</string>
+    <plurals name="anfim_group_count">
+        <item quantity="one">%1$d группа</item>
+        <item quantity="few">%1$d группы</item>
+        <item quantity="many">%1$d групп</item>
+        <item quantity="other">%1$d группы</item>
+    </plurals>
 </resources>

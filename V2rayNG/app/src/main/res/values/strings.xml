@@ -661,4 +661,24 @@
     <string name="anfim_checking">Checking…</string>
     <string name="anfim_check_ok">Connection works</string>
     <string name="anfim_check_failed">No response</string>
+    <string name="anfim_favorite">Favorite</string>
+    <string name="anfim_favorites">Favorites</string>
+    <string name="anfim_favorite_add">Add to favorites</string>
+    <string name="anfim_favorite_remove">Remove from favorites</string>
+    <string name="anfim_search_hint">Name, country or protocol</string>
+    <string name="anfim_all_groups">All groups</string>
+    <string name="anfim_filter_all">All</string>
+    <string name="anfim_joined">%1$s, %2$s</string>
+    <string name="anfim_updated">Updated</string>
+    <string name="anfim_show_more">Show %1$d more of %2$d</string>
+    <string name="anfim_no_favorites">No favorites yet. Open the “⋯” menu of a server to add one.</string>
+    <string name="anfim_nothing_found">No servers found. Change the search or the filters.</string>
+    <string name="anfim_no_servers">No servers here yet</string>
+    <string name="anfim_show_all">Show all servers</string>
+    <string name="anfim_fold_all">Collapse all groups</string>
+    <string name="anfim_unfold_all">Expand all groups</string>
+    <plurals name="anfim_group_count">
+        <item quantity="one">%1$d group</item>
+        <item quantity="other">%1$d groups</item>
+    </plurals>
 </resources>

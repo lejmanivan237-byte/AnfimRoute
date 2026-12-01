@@ -660,4 +660,24 @@
     <string name="anfim_checking">در حال بررسی…</string>
     <string name="anfim_check_ok">اتصال برقرار است</string>
     <string name="anfim_check_failed">پاسخی نیست</string>
+    <string name="anfim_favorite">مورد علاقه</string>
+    <string name="anfim_favorites">موردعلاقه‌ها</string>
+    <string name="anfim_favorite_add">افزودن به موردعلاقه‌ها</string>
+    <string name="anfim_favorite_remove">حذف از موردعلاقه‌ها</string>
+    <string name="anfim_search_hint">نام، کشور یا پروتکل</string>
+    <string name="anfim_all_groups">همه گروه‌ها</string>
+    <string name="anfim_filter_all">همه</string>
+    <string name="anfim_joined">%1$s، %2$s</string>
+    <string name="anfim_updated">به‌روز شد</string>
+    <string name="anfim_show_more">نمایش %1$d مورد دیگر از %2$d</string>
+    <string name="anfim_no_favorites">هنوز موردعلاقه‌ای ندارید. برای افزودن، منوی «⋯» سرور را باز کنید.</string>
+    <string name="anfim_nothing_found">سروری پیدا نشد. جستجو یا فیلترها را تغییر دهید.</string>
+    <string name="anfim_no_servers">هنوز سروری اینجا نیست</string>
+    <string name="anfim_show_all">نمایش همه سرورها</string>
+    <string name="anfim_fold_all">بستن همه گروه‌ها</string>
+    <string name="anfim_unfold_all">باز کردن همه گروه‌ها</string>
+    <plurals name="anfim_group_count">
+        <item quantity="one">%1$d گروه</item>
+        <item quantity="other">%1$d گروه</item>
+    </plurals>
 </resources>

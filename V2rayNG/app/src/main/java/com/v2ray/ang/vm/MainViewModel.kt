@@ -54,6 +54,9 @@ import com.v2ray.ang.ui.mobile.main.MainUiState
 import com.v2ray.ang.ui.mobile.main.component.ServerGroupUiState
 import com.v2ray.ang.ui.mobile.main.component.ServerRowUiModel
 import com.v2ray.ang.ui.mobile.main.component.buildServerRowUiModel
+import com.v2ray.ang.ui.mobile.servers.ServerChip
+import com.v2ray.ang.ui.mobile.servers.ServerSort
+import com.v2ray.ang.ui.mobile.servers.ServersLogic
 import com.v2ray.ang.util.LogUtil
 import com.v2ray.ang.util.QRCodeDecoder
 import com.v2ray.ang.util.Utils
@@ -203,6 +206,7 @@ class MainViewModel(
             selectedGuid = getSelectServer(),
             confirmRemove = getConfirmRemove(),
             doubleColumnDisplay = getDoubleColumnDisplay(),
+            serverSort = getServerSort(),
             searchQuery = savedStateHandle[SEARCH_QUERY_KEY] ?: ""
         )
     )
@@ -236,6 +240,21 @@ class MainViewModel(
     private val _subscriptionRefresh = MutableStateFlow<SubscriptionRefresh?>(null)
     internal val subscriptionRefresh: StateFlow<SubscriptionRefresh?> = _subscriptionRefresh.asStateFlow()
     private var subscriptionRefreshJob: Job? = null
+
+    // ---------- Servers screen ----------
+    private val _serverChip = MutableStateFlow<ServerChip>(ServerChip.All)
+    internal val serverChip: StateFlow<ServerChip> = _serverChip.asStateFlow()
+
+    private val _favorites = MutableStateFlow(MmkvManager.decodeFavoriteServers())
+    internal val favorites: StateFlow<Set<String>> = _favorites.asStateFlow()
+    private var favoritesJob: Job? = null
+
+    /** Servers of the running group test; those without a result yet show as being measured. */
+    private val _testingGuids = MutableStateFlow<Set<String>>(emptySet())
+    internal val testingGuids: StateFlow<Set<String>> = _testingGuids.asStateFlow()
+
+    /** Reading a custom configuration to name its protocols is worth doing only once. */
+    private val protocolCache = ConcurrentHashMap<String, List<HomeLogic.Outbound>>()
 
     // ---------- Keyword filtering ----------
     private var filterJob: Job? = null
@@ -506,7 +525,8 @@ class MainViewModel(
         _uiState.update {
             it.copy(
                 confirmRemove = getConfirmRemove(),
-                doubleColumnDisplay = getDoubleColumnDisplay()
+                doubleColumnDisplay = getDoubleColumnDisplay(),
+                serverSort = getServerSort(),
             )
         }
     }
@@ -552,18 +572,78 @@ class MainViewModel(
             profile.remarks.matchesPattern(regex, keyword) ||
                     profile.description.orEmpty().matchesPattern(regex, keyword) ||
                     profile.server.orEmpty().matchesPattern(regex, keyword) ||
-                    profile.configType.name.matchesPattern(regex, keyword)
+                    profile.configType.name.matchesPattern(regex, keyword) ||
+                    HomeLogic.describeOutbounds(outboundsOf(cache.guid, profile)).orEmpty()
+                        .matchesPattern(regex, keyword)
         }
     }
 
     private fun updateGroupUi(groupId: String, servers: List<ServersCache>) {
         val keyword = uiState.value.searchQuery.trim()
-        val filteredServers = applyKeywordFilter(servers, keyword)
+        val chip = _serverChip.value
+        var filteredServers = applyKeywordFilter(servers, keyword)
+        var rows = buildServerRows(groupId, filteredServers)
+        if (chip != ServerChip.All) {
+            val favorites = _favorites.value
+            rows = rows.filter { row -> ServersLogic.matches(chip, row.favoriteKey() in favorites, row.protocols) }
+            val visible = rows.mapTo(HashSet()) { it.guid }
+            filteredServers = filteredServers.filter { it.guid in visible }
+        }
         mutableServerGroupState(groupId).value = ServerGroupUiState(
             servers = filteredServers,
-            rows = buildServerRows(groupId, filteredServers),
-            isFiltered = keyword.isNotEmpty()
+            rows = rows,
+            isFiltered = keyword.isNotEmpty() || chip != ServerChip.All,
+            protocols = servers.flatMap { HomeLogic.protocolNames(outboundsOf(it.guid, it.profile)) }.distinct(),
         )
+    }
+
+    private fun ServerRowUiModel.favoriteKey(): String =
+        ServersLogic.favoriteKey(profile.subscriptionId, profile.remarks)
+
+    private fun outboundsOf(guid: String, profile: ProfileItem): List<HomeLogic.Outbound> =
+        protocolCache.getOrPut(guid) {
+            if (profile.configType == EConfigType.CUSTOM) {
+                MmkvManager.decodeServerRaw(guid)?.let(HomeLogic::outboundsOfConfig).orEmpty()
+            } else {
+                listOf(HomeLogic.Outbound(profile.configType.name, profile.network, profile.security))
+            }
+        }
+
+    /** The server list is "everything" only without a group, a search or a chip narrowing it. */
+    private fun isShowingEverything(): Boolean =
+        uiState.value.selectedGroupId.isEmpty() &&
+                uiState.value.searchQuery.isEmpty() &&
+                _serverChip.value == ServerChip.All
+
+    internal fun selectServerChip(chip: ServerChip) {
+        if (chip == _serverChip.value) return
+        _serverChip.value = chip
+        refilterGroups()
+    }
+
+    internal fun toggleFavorite(profile: ProfileItem) {
+        val key = ServersLogic.favoriteKey(profile.subscriptionId, profile.remarks)
+        val updated = _favorites.value.let { if (key in it) it - key else it + key }
+        _favorites.value = updated
+        val previous = favoritesJob
+        favoritesJob = viewModelScope.launch {
+            previous?.join()
+            withContext(ioDispatcher) { MmkvManager.encodeFavoriteServers(updated) }
+            refreshHome()
+        }
+        if (_serverChip.value == ServerChip.Favorites) refilterGroups()
+    }
+
+    private fun refilterGroups() {
+        filterJob?.cancel()
+        filterJob = viewModelScope.launch(defaultDispatcher) {
+            val snapshot = cacheMutex.withLock { groupDataCache.toMap() }
+            ensureActive()
+            snapshot.forEach { (groupId, servers) ->
+                ensureActive()
+                updateGroupUi(groupId, servers)
+            }
+        }
     }
 
     private fun buildServerRows(groupId: String, servers: List<ServersCache>): List<ServerRowUiModel> {
@@ -579,9 +659,14 @@ class MainViewModel(
             emptyMap()
         }
         return servers.map { server ->
-            buildServerRowUiModel(
+            val row = buildServerRowUiModel(
                 server = server,
                 subscriptionRemarks = subscriptionRemarks[server.profile.subscriptionId].orEmpty()
+            )
+            val outbounds = outboundsOf(server.guid, server.profile)
+            row.copy(
+                protocolLabel = HomeLogic.describeOutbounds(outbounds) ?: row.typeDescription,
+                protocols = HomeLogic.protocolNames(outbounds),
             )
         }
     }
@@ -620,6 +705,7 @@ class MainViewModel(
             try {
                 if (forceRefresh) {
                     cacheMutex.withLock { groupDataCache.clear() }
+                    protocolCache.clear()
                 }
                 val groups = getSubscriptions().map {
                     GroupMapItem(
@@ -740,8 +826,8 @@ class MainViewModel(
             withContext(ioDispatcher) {
                 try {
                     val groupId = uiState.value.selectedGroupId
-                    val list = if (groupId.isEmpty() && uiState.value.searchQuery.isEmpty()) {
-                        getServerGuidList("")
+                    val list = if (isShowingEverything()) {
+                        getServerGuidList(groupId)
                     } else {
                         currentServers().map { it.guid }
                     }
@@ -766,7 +852,7 @@ class MainViewModel(
             withContext(ioDispatcher) {
                 try {
                     val count =
-                        if (uiState.value.selectedGroupId.isEmpty() && uiState.value.searchQuery.isEmpty()) {
+                        if (isShowingEverything()) {
                             removeAllServer()
                         } else {
                             val guids = currentServers().map { it.guid }
@@ -835,8 +921,7 @@ class MainViewModel(
     }
 
     private fun removeInvalidServerInternal(): Int {
-        val visibleServersOnly =
-            uiState.value.selectedGroupId.isNotEmpty() || uiState.value.searchQuery.isNotBlank()
+        val visibleServersOnly = !isShowingEverything()
         return if (visibleServersOnly) {
             currentServers().sumOf { server ->
                 removeInvalidServer(server.guid)
@@ -894,6 +979,8 @@ class MainViewModel(
     fun reloadAllGroups(groupIds: List<String>) {
         reloadJob?.cancel()
         reloadJob = viewModelScope.launch(preloadDispatcher) {
+            // An edited server may carry another protocol now.
+            protocolCache.clear()
             val selected = uiState.value.selectedGroupId
             val order = buildList {
                 if (selected in groupIds) add(selected)
@@ -991,6 +1078,7 @@ class MainViewModel(
     }
 
     private fun resetTestStatus() {
+        if (testRequests.bulk == null) _testingGuids.value = emptySet()
         _uiState.update {
             it.copy(
                 isTesting = testRequests.isTesting,
@@ -1001,31 +1089,53 @@ class MainViewModel(
     }
 
     fun testAllRealPing(pingType: PingType = SettingsManager.getPingType()) {
-        cancelAllPing()
+        val narrowed = uiState.value.searchQuery.isNotEmpty() || _serverChip.value != ServerChip.All
+        runGroupTest(currentServers().map { it.guid }, narrowed, pingType)
+    }
+
+    /**
+     * Tests the servers of one card. On the combined tab the card is a part of the list that is
+     * shown, so its servers are named one by one and the tab stays where it is.
+     */
+    internal fun testSection(sectionId: String) {
         val groupId = uiState.value.selectedGroupId
-        val servers = currentServers()
-        if (servers.isEmpty()) {
+        if (groupId == sectionId) {
+            testAllRealPing()
             return
         }
-        val serverGuids = servers.map { it.guid }
+        if (groupId.isNotEmpty()) return
+        val guids = currentServers()
+            .filter { it.profile.subscriptionId.ifEmpty { AppConfig.DEFAULT_SUBSCRIPTION_ID } == sectionId }
+            .map { it.guid }
+        runGroupTest(guids, explicit = true, pingType = SettingsManager.getPingType())
+    }
+
+    /** @param explicit send the servers themselves instead of letting the service take the group. */
+    private fun runGroupTest(serverGuids: List<String>, explicit: Boolean, pingType: PingType) {
+        cancelAllPing()
+        val groupId = uiState.value.selectedGroupId
+        if (serverGuids.isEmpty()) return
+        val resetGuids = serverGuids.toHashSet()
         mutableServerGroupState(groupId).update { current ->
             current.copy(
                 servers = current.servers.map { server ->
-                    if (server.testDelayMillis == 0L) server
+                    if (server.guid !in resetGuids || server.testDelayMillis == 0L) server
                     else server.copy(testDelayMillis = 0L)
                 },
                 rows = current.rows.map { row ->
-                    if (row.testDelayMillis == 0L) row
+                    if (row.guid !in resetGuids || row.testDelayMillis == 0L) row
                     else row.copy(testDelayMillis = 0L)
                 }
             )
         }
         val request = testRequests.beginBulk(groupId)
         _liveDelays.value = emptyMap()
+        _testingGuids.value = resetGuids
         val message = TestServiceMessage(
             key = AppConfig.MSG_MEASURE_CONFIG_START,
+            // A part of the combined list must not trigger work on a whole subscription.
             subscriptionId = groupId,
-            serverGuids = if (uiState.value.searchQuery.isNotEmpty()) serverGuids else emptyList(),
+            serverGuids = if (explicit) serverGuids else emptyList(),
             pingType = pingType
         )
         _uiState.update {
@@ -1037,7 +1147,6 @@ class MainViewModel(
         bulkTestJob = viewModelScope.launch {
             withContext(ioDispatcher) {
                 clearAllTestDelayResults(serverGuids)
-                val resetGuids = serverGuids.toHashSet()
                 cacheMutex.withLock {
                     groupDataCache[groupId]?.let { cached ->
                         groupDataCache[groupId] = cached.map { server ->
@@ -1073,6 +1182,9 @@ class MainViewModel(
     }
 
     fun triggerLocateSelectedServer() {
+        // A search or a chip could hide the very server that is being looked for.
+        filterConfig("")
+        selectServerChip(ServerChip.All)
         viewModelScope.launch(ioDispatcher) {
             val selected = getSelectServer() ?: return@launch
             val profile = decodeServerConfig(selected) ?: return@launch
@@ -1189,6 +1301,7 @@ class MainViewModel(
 
     private suspend fun buildHomeData(): HomeData {
         val selected = getSelectServer()
+        val favorites = _favorites.value
         val subscriptions = MmkvManager.decodeSubscriptions().mapNotNull { cache ->
             currentCoroutineContext().ensureActive()
             val guids = MmkvManager.decodeServerList(cache.guid)
@@ -1201,7 +1314,7 @@ class MainViewModel(
                 usage = item.usageInfo,
                 canUpdate = item.url.isNotBlank() && item.enabled,
                 hasLink = item.url.isNotBlank(),
-                preview = HomeLogic.previewGuids(guids, selected).mapNotNull(::homeServer),
+                preview = HomeLogic.previewGuids(favoritesFirst(guids, favorites), selected).mapNotNull(::homeServer),
             )
         }
         return HomeData(
@@ -1209,6 +1322,14 @@ class MainViewModel(
             selected = selected?.let(::homeServer),
             subscriptions = subscriptions.sortedByDescending { sub -> sub.preview.any { it.guid == selected } },
         )
+    }
+
+    private fun favoritesFirst(guids: List<String>, favorites: Set<String>): List<String> {
+        if (favorites.isEmpty()) return guids
+        val (first, others) = guids.partition { guid ->
+            decodeServerConfig(guid)?.let { ServersLogic.favoriteKey(it.subscriptionId, it.remarks) in favorites } == true
+        }
+        return first + others
     }
 
     private fun homeServer(guid: String): HomeServer? {
@@ -1220,17 +1341,13 @@ class MainViewModel(
             flag = HomeLogic.leadingFlag(profile.remarks),
             protocol = protocolLabel(guid, profile, delayMillis),
             delayMillis = delayMillis,
+            favorite = ServersLogic.favoriteKey(profile.subscriptionId, profile.remarks) in _favorites.value,
         )
     }
 
     /** "VLESS, Reality" where it can be told, otherwise the type the server list shows. */
     private fun protocolLabel(guid: String, profile: ProfileItem, delayMillis: Long): String {
-        val outbounds = if (profile.configType == EConfigType.CUSTOM) {
-            MmkvManager.decodeServerRaw(guid)?.let(HomeLogic::outboundsOfConfig).orEmpty()
-        } else {
-            listOf(HomeLogic.Outbound(profile.configType.name, profile.network, profile.security))
-        }
-        return HomeLogic.describeOutbounds(outbounds)
+        return HomeLogic.describeOutbounds(outboundsOf(guid, profile))
             ?: buildServerRowUiModel(ServersCache(guid, profile, delayMillis), "").typeDescription
     }
 
@@ -1410,6 +1527,9 @@ class MainViewModel(
 
     private fun getDoubleColumnDisplay(): Boolean =
         MmkvManager.decodeSettingsBool(AppConfig.PREF_DOUBLE_COLUMN_DISPLAY, false)
+
+    private fun getServerSort(): ServerSort =
+        ServerSort.fromValue(MmkvManager.decodeSettingsString(AppConfig.PREF_SERVER_SORT))
 
     private fun decodeServerConfig(guid: String): ProfileItem? =
         MmkvManager.decodeServerConfig(guid)

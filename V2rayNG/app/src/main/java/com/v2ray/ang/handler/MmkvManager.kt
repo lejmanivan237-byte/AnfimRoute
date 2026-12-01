@@ -969,6 +969,13 @@ object MmkvManager {
         return settingsStorage.decodeStringSet(key)
     }
 
+    /** Favorite servers as subscription and name keys, which survive a subscription update. */
+    fun decodeFavoriteServers(): Set<String> =
+        decodeSettingsStringSet(AppConfig.CACHE_FAVORITE_SERVERS)?.toSet().orEmpty()
+
+    fun encodeFavoriteServers(keys: Set<String>): Boolean =
+        encodeSettings(AppConfig.CACHE_FAVORITE_SERVERS, keys.toMutableSet())
+
 
     /**
      * Encodes the start on boot setting.

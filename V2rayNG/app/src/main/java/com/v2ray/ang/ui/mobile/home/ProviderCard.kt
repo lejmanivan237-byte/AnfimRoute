@@ -206,7 +206,7 @@ internal fun ProviderCard(
 }
 
 @Composable
-private fun CardAction(path: String, labelRes: Int, stroke: Float = 1.8f, onClick: () -> Unit) {
+internal fun CardAction(path: String, labelRes: Int, stroke: Float = 1.8f, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(width = 40.dp, height = 44.dp)
@@ -233,7 +233,7 @@ private fun CardAction(path: String, labelRes: Int, stroke: Float = 1.8f, onClic
 
 /** The update button: it turns while loading and shows a check mark once new data arrived. */
 @Composable
-private fun RefreshAction(phase: RefreshPhase?, onClick: () -> Unit) {
+internal fun RefreshAction(phase: RefreshPhase?, onClick: () -> Unit) {
     val accent = MaterialTheme.colorScheme.primary
     val well by animateColorAsState(if (phase == null) wellColor() else tintColor(), tween(250), label = "refresh-well")
     val label = stringResource(R.string.anfim_update_sub)

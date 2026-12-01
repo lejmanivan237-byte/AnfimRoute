@@ -329,13 +329,7 @@ internal fun ServerRow(
                     .weight(1f)
                     .padding(start = 12.dp, end = 8.dp)
             ) {
-                Text(
-                    text = server.name,
-                    style = TextStyle(fontSize = 15.7.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                ServerName(server)
                 Text(
                     text = server.protocol,
                     style = META_STYLE,
@@ -346,27 +340,127 @@ internal fun ServerRow(
             }
             Ping(server.delayMillis, testing)
         }
-        val menuLabel = stringResource(R.string.acc_more)
-        Box(
+        MenuDots(onMenu, Modifier.heightIn(min = 62.dp))
+    }
+}
+
+/** The same server as a tile of the two column list: flag and latency above the name. */
+@Composable
+internal fun ServerTile(
+    server: HomeServer,
+    selected: Boolean,
+    testing: Boolean,
+    onClick: () -> Unit,
+    onMenu: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val selection by animateFloatAsState(if (selected) 1f else 0f, tween(300), label = "selection")
+    val tint = tintColor()
+    val edge = edgeColor()
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .anfimCard()
+            .background(tint.copy(alpha = tint.alpha * selection))
+            .border(BorderStroke(1.5.dp, edge.copy(alpha = edge.alpha * selection)), CardShape)
+    ) {
+        Column(
             modifier = Modifier
-                .width(40.dp)
-                .heightIn(min = 62.dp)
-                .clickable(role = Role.Button, onClick = onMenu),
-            contentAlignment = Alignment.Center,
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .semantics { this.selected = selected }
+                .padding(start = 12.dp, top = 10.dp, end = 12.dp, bottom = 10.dp),
         ) {
-            Icon(
-                AnfimIcons.get(AnfimIcons.MORE, 3f),
-                contentDescription = menuLabel,
-                tint = subColor(),
-                modifier = Modifier.size(19.dp),
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Node(
+                    if (selected) Modifier.border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary), NODE_SHAPE)
+                    else Modifier
+                ) {
+                    if (server.flag.isEmpty()) NodeIcon(AnfimIcons.SERVER)
+                    else Text(server.flag, fontSize = 21.sp)
+                }
+                Spacer(Modifier.weight(1f))
+                Ping(server.delayMillis, testing)
+            }
+            Spacer(Modifier.height(8.dp))
+            ServerName(server, minLines = 2)
+            Text(
+                text = server.protocol,
+                style = META_STYLE,
+                color = subColor(),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(end = 24.dp),
             )
         }
+        MenuDots(
+            onMenu,
+            Modifier
+                .align(Alignment.BottomEnd)
+                .heightIn(min = 40.dp),
+        )
+    }
+}
+
+@Composable
+private fun ServerName(server: HomeServer, minLines: Int = 1) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (server.favorite) {
+            // The star pops in when a server is added to favorites.
+            val pop = remember { Animatable(0.2f) }
+            LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 380f)) }
+            Icon(
+                AnfimIcons.get(AnfimIcons.STAR),
+                contentDescription = stringResource(R.string.anfim_favorite),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .graphicsLayer {
+                        scaleX = pop.value
+                        scaleY = pop.value
+                    }
+                    .size(14.dp),
+            )
+            Spacer(Modifier.width(4.dp))
+        }
+        Text(
+            text = server.name,
+            style = TextStyle(fontSize = 15.7.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurface,
+            minLines = minLines,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun MenuDots(onMenu: () -> Unit, modifier: Modifier = Modifier) {
+    val menuLabel = stringResource(R.string.acc_more)
+    Box(
+        modifier = modifier
+            .width(40.dp)
+            .clickable(role = Role.Button, onClick = onMenu),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            AnfimIcons.get(AnfimIcons.MORE, 3f),
+            contentDescription = menuLabel,
+            tint = subColor(),
+            modifier = Modifier.size(19.dp),
+        )
     }
 }
 
 /** "38 мс" with four signal bars; an equalizer while the server is being tested. */
 @Composable
 private fun Ping(delayMillis: Long, testing: Boolean) {
+    // A result that has just been measured pops in and its bars grow one after another.
+    val history = remember { PingHistory() }
+    val land = remember(testing) { Animatable(if (!testing && history.measured) 0f else 1f) }
+    LaunchedEffect(land) {
+        history.measured = testing
+        if (land.value < 1f) land.animateTo(1f, tween(520, easing = SettleEasing))
+    }
     Row(
         modifier = Modifier.widthIn(min = 54.dp),
         horizontalArrangement = Arrangement.End,
@@ -384,23 +478,34 @@ private fun Ping(delayMillis: Long, testing: Boolean) {
                 style = TextStyle(fontSize = 12.8.sp, fontFeatureSettings = "tnum"),
                 color = subColor(),
                 maxLines = 1,
+                modifier = Modifier.graphicsLayer {
+                    alpha = land.value
+                    translationY = (1f - land.value) * 6.dp.toPx()
+                },
             )
             if (delayMillis != 0L) {
                 Spacer(Modifier.width(6.dp))
-                SignalBars(HomeLogic.signalBars(delayMillis), delayColor(delayMillis))
+                SignalBars(HomeLogic.signalBars(delayMillis), delayColor(delayMillis)) { land.value }
             }
         }
     }
 }
 
+/** Remembers that a row was being measured, without causing a recomposition of its own. */
+private class PingHistory {
+    var measured = false
+}
+
 @Composable
-private fun SignalBars(lit: Int, color: Color) {
+private fun SignalBars(lit: Int, color: Color, grown: () -> Float) {
     Canvas(Modifier.size(width = 20.dp, height = 14.dp)) {
         val width = 3.5.dp.toPx()
         val gap = 2.dp.toPx()
+        val progress = grown()
         // A failed test lights nothing and shows four dim red bars.
         listOf(5, 8, 11, 14).forEachIndexed { index, height ->
-            val barHeight = height.dp.toPx()
+            val rise = (progress * 1.45f - index * 0.15f).coerceIn(0f, 1f)
+            val barHeight = height.dp.toPx() * (0.15f + 0.85f * rise)
             drawRoundRect(
                 color = if (index < lit) color else color.copy(alpha = 0.2f),
                 topLeft = Offset(index * (width + gap), size.height - barHeight),

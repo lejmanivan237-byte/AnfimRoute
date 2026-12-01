@@ -99,6 +99,8 @@ object AppConfig {
     const val CACHE_SUBSCRIPTION_ID = "cache_subscription_id"
     /** Monotonic clock reading at the last successful start, written by the daemon. */
     const val CACHE_CONNECTED_AT = "cache_connected_at"
+    const val CACHE_FAVORITE_SERVERS = "cache_favorite_servers"
+    const val PREF_SERVER_SORT = "pref_server_sort"
 
     /** Protocol identifiers. */
     const val PROTOCOL_FREEDOM = "freedom"

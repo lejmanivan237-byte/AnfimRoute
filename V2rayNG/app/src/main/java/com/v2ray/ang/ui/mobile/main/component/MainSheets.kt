@@ -90,12 +90,13 @@ internal fun AddSheet(
 internal fun ServerSheet(
     guid: String,
     profile: ProfileItem,
-    includeManagementActions: Boolean,
+    favorite: Boolean,
+    onToggleFavorite: () -> Unit,
     onAction: (MainAction) -> Unit,
     onRemove: (String, String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val actions = serverMenuActions(profile.configType.isComplexType(), includeManagementActions)
+    val actions = serverMenuActions(profile.configType.isComplexType(), includeManagementActions = true)
     // Editing leads the list; sharing follows and deleting sits apart.
     val (danger, regular) = actions.sortedBy { it != ServerMenuAction.Edit }
         .partition { it == ServerMenuAction.Delete }
@@ -107,7 +108,14 @@ internal fun ServerSheet(
         }
     }
 
+    val favoriteRow = SheetItem(
+        AnfimIcons.STAR,
+        stringResource(if (favorite) R.string.anfim_favorite_remove else R.string.anfim_favorite_add),
+        onClick = onToggleFavorite,
+    )
+
     AnfimSheet(title = profile.remarks, onDismiss = onDismiss) { close ->
+        SheetGroup(listOf(favoriteRow)) { close(it.onClick) }
         SheetGroup(rows(regular)) { close(it.onClick) }
         SheetGroup(rows(danger)) { close(it.onClick) }
     }

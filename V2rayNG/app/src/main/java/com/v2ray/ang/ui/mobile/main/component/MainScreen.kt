@@ -9,49 +9,29 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ScaffoldDefaults
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.v2ray.ang.R
@@ -69,8 +49,12 @@ import com.v2ray.ang.ui.mobile.home.WelcomeScreen
 import com.v2ray.ang.ui.mobile.home.WelcomeState
 import com.v2ray.ang.ui.mobile.main.MainAction
 import com.v2ray.ang.ui.mobile.main.MainStatus
+import com.v2ray.ang.ui.mobile.servers.ServerChip
+import com.v2ray.ang.ui.mobile.servers.ServersCallbacks
+import com.v2ray.ang.ui.mobile.servers.ServersLogic
+import com.v2ray.ang.ui.mobile.servers.ServersScreen
+import com.v2ray.ang.ui.mobile.servers.ServersScreenState
 import com.v2ray.ang.util.Utils
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
 @Composable
@@ -85,7 +69,6 @@ fun MainScreen(
     val isRunning = uiState.isRunning
     val displayText = mainViewModel.formatStatus(uiState.status)
     val selectedGuid = uiState.selectedGuid
-    val doubleColumnDisplay = uiState.doubleColumnDisplay
     val confirmRemove = uiState.confirmRemove
     val shareQRCodeBitmap = uiState.shareQRCodeBitmap
 
@@ -95,6 +78,9 @@ fun MainScreen(
     val liveDelays by mainViewModel.liveDelays.collectAsStateWithLifecycle()
     val isSwitching by mainViewModel.isSwitching.collectAsStateWithLifecycle()
     val subscriptionRefresh by mainViewModel.subscriptionRefresh.collectAsStateWithLifecycle()
+    val serverChip by mainViewModel.serverChip.collectAsStateWithLifecycle()
+    val favorites by mainViewModel.favorites.collectAsStateWithLifecycle()
+    val testingGuids by mainViewModel.testingGuids.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val tabStateHolder = rememberSaveableStateHolder()
@@ -107,7 +93,6 @@ fun MainScreen(
     // Subscription whose test was started from its card on the home tab.
     var testedGroupId by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
-    var showSearch by rememberSaveable { mutableStateOf(false) }
     val searchQuery = uiState.searchQuery
     var showDelAllConfirm by remember { mutableStateOf(false) }
     var showDelDuplicateConfirm by remember { mutableStateOf(false) }
@@ -117,7 +102,7 @@ fun MainScreen(
     }
     var showUpdateSubDialog by remember { mutableStateOf(false) }
 
-    var shareTarget by remember { mutableStateOf<Triple<String, ProfileItem, Boolean>?>(null) }
+    var shareTarget by remember { mutableStateOf<Pair<String, ProfileItem>?>(null) }
     var showAddSheet by rememberSaveable { mutableStateOf(false) }
     var menuSubscription by remember { mutableStateOf<HomeSubscription?>(null) }
     var deleteSubscription by remember { mutableStateOf<HomeSubscription?>(null) }
@@ -129,30 +114,16 @@ fun MainScreen(
         }
     }
 
-    val pagerState = rememberPagerState(
-        initialPage = 0,
-        pageCount = { groups.size.coerceAtLeast(1) }
-    )
-
-    LaunchedEffect(groups, uiState.selectedGroupId) {
-        if (groups.isEmpty()) return@LaunchedEffect
-        val selectedIndex = groups.indexOfFirst { it.id == uiState.selectedGroupId }
-            .takeIf { it >= 0 } ?: 0
-        if (!pagerState.isScrollInProgress && pagerState.settledPage != selectedIndex) {
-            pagerState.scrollToPage(selectedIndex)
-        }
+    // The empty default group gets no tab, the same way it gets no card on the home screen.
+    val visibleGroups = remember(groups, homeData) {
+        val known = homeData?.subscriptions?.mapTo(HashSet()) { it.id }
+        if (known == null) groups else groups.filter { it.id.isEmpty() || it.id in known }
     }
-
-    val latestGroups by rememberUpdatedState(groups)
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }
-            .distinctUntilChanged()
-            .collect { page ->
-                val currentGroups = latestGroups
-                if (page in currentGroups.indices) {
-                    onAction(MainAction.SelectGroup(currentGroups[page].id))
-                }
-            }
+    LaunchedEffect(visibleGroups, uiState.selectedGroupId) {
+        val first = visibleGroups.firstOrNull() ?: return@LaunchedEffect
+        if (visibleGroups.none { it.id == uiState.selectedGroupId }) {
+            onAction(MainAction.SelectGroup(first.id))
+        }
     }
 
     LaunchedEffect(uiState.dataRevision, uiState.selectedGuid, uiState.groups) {
@@ -181,11 +152,12 @@ fun MainScreen(
         onConfirmRemove = { guid -> showRemoveConfirm = null; onAction(MainAction.RemoveServer(guid)) }
     )
 
-    shareTarget?.let { (guid, profile, more) ->
+    shareTarget?.let { (guid, profile) ->
         ServerSheet(
             guid = guid,
             profile = profile,
-            includeManagementActions = more,
+            favorite = ServersLogic.favoriteKey(profile.subscriptionId, profile.remarks) in favorites,
+            onToggleFavorite = { mainViewModel.toggleFavorite(profile) },
             onAction = onAction,
             onRemove = removeServer,
             onDismiss = { shareTarget = null },
@@ -229,119 +201,36 @@ fun MainScreen(
 
     val bottomSpace = NavBarSpace + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    val serversTab: @Composable () -> Unit = {
-        Scaffold(
-            contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
-            topBar = {
-                MainTopBar(
-                    isLoading = isLoading,
-                    showSearch = showSearch,
-                    searchQuery = searchQuery,
-                    onSearchQueryChange = { onAction(MainAction.Search(it)) },
-                    onSearchClose = {
-                        onAction(MainAction.Search(""))
-                        showSearch = false
-                    },
-                    onSearchToggle = { show: Boolean -> showSearch = show },
-                    onAction = onAction,
-                    onMoreMenuAction = { action ->
-                        when (action) {
-                            MainMoreMenuAction.RestartService -> onAction(MainAction.RestartService)
-                            MainMoreMenuAction.DeleteAll -> showDelAllConfirm = true
-                            MainMoreMenuAction.DeleteDuplicate -> showDelDuplicateConfirm = true
-                            MainMoreMenuAction.DeleteInvalid -> showDelInvalidConfirm = true
-                            MainMoreMenuAction.ExportAll -> onAction(MainAction.ExportAll)
-                            MainMoreMenuAction.LocateSelected -> onAction(MainAction.LocateSelectedServer)
-                            MainMoreMenuAction.SortByTestResults -> onAction(MainAction.SortByTestResults)
-                            MainMoreMenuAction.TestAll -> onAction(MainAction.TestAllServers)
-                            MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)
-                            MainMoreMenuAction.UpdateSubscriptions -> showUpdateSubDialog = true
-                        }
-                    }
-                )
-            },
-        ) { innerPadding ->
-            val layoutDirection = LocalLayoutDirection.current
-            Box(Modifier.fillMaxSize()) {
-                if (groups.isNotEmpty()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            // No bottom padding: the lists run behind the floating navigation bar.
-                            .padding(
-                                start = innerPadding.calculateStartPadding(layoutDirection),
-                                top = innerPadding.calculateTopPadding(),
-                                end = innerPadding.calculateEndPadding(layoutDirection)
-                            )
-                    ) {
-                        if (groups.size > 1) {
-                            GroupTabBar(
-                                groups = groups,
-                                selectedTabIndex = pagerState.currentPage.coerceIn(0, groups.lastIndex),
-                                mainViewModel = mainViewModel,
-                                onTabClick = { targetIndex ->
-                                    scope.launch {
-                                        pagerState.navigateToPageOptimized(
-                                            targetPage = targetIndex,
-                                            animateAdjacentPage = true
-                                        )
-                                    }
-                                }
-                            )
-                        }
-
-                        HorizontalPager(
-                            state = pagerState,
-                            modifier = Modifier.fillMaxSize(),
-                            userScrollEnabled = true,
-                            beyondViewportPageCount = 1,
-                            key = { page -> groups.getOrNull(page)?.id ?: "group-page-$page" }
-                        ) { page ->
-                            val group = groups.getOrNull(page) ?: return@HorizontalPager
-
-                            GroupPagerPage(
-                                groupId = group.id,
-                                mainViewModel = mainViewModel,
-                                selectedGuid = selectedGuid,
-                                locateTarget = uiState.locateTarget,
-                                doubleColumnDisplay = doubleColumnDisplay,
-                                searchQuery = searchQuery,
-                                onSelectServer = { guid -> onAction(MainAction.SelectServer(guid)) },
-                                onEditServer = { guid, profile -> onAction(MainAction.EditServer(guid, profile)) },
-                                onShareServer = { guid, profile ->
-                                    shareTarget = Triple(guid, profile, false)
-                                },
-                                onMoreServer = { guid, profile ->
-                                    shareTarget = Triple(guid, profile, true)
-                                },
-                                onRemoveServer = removeServer,
-                                contentPadding = PaddingValues(
-                                    start = 0.dp,
-                                    top = 0.dp,
-                                    end = 0.dp,
-                                    bottom = bottomSpace + 8.dp
-                                )
-                            )
-                        }
-                    }
-                }
-                if (uiState.status == MainStatus.Testing || uiState.status is MainStatus.TestProgress) {
-                    TestProgressPill(
-                        text = displayText,
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = bottomSpace)
-                    )
-                }
+    val serversCallbacks = ServersCallbacks(
+        onAction = onAction,
+        onChip = mainViewModel::selectServerChip,
+        onTestAll = { mainViewModel.testAllRealPing() },
+        onTestSection = mainViewModel::testSection,
+        onUpdateAll = { showUpdateSubDialog = true },
+        onMoreAction = { action ->
+            when (action) {
+                MainMoreMenuAction.RestartService -> onAction(MainAction.RestartService)
+                MainMoreMenuAction.DeleteAll -> showDelAllConfirm = true
+                MainMoreMenuAction.DeleteDuplicate -> showDelDuplicateConfirm = true
+                MainMoreMenuAction.DeleteInvalid -> showDelInvalidConfirm = true
+                MainMoreMenuAction.ExportAll -> onAction(MainAction.ExportAll)
+                MainMoreMenuAction.LocateSelected -> onAction(MainAction.LocateSelectedServer)
+                MainMoreMenuAction.SortByTestResults -> onAction(MainAction.SortByTestResults)
+                MainMoreMenuAction.TestAll -> onAction(MainAction.TestAllServers)
+                MainMoreMenuAction.TestAllRealPing -> onAction(MainAction.TestRealAllServers)
+                MainMoreMenuAction.UpdateSubscriptions -> showUpdateSubDialog = true
             }
-        }
-    }
+        },
+        onSubscriptionMenu = { menuSubscription = it },
+        onServerMenu = { guid, profile -> shareTarget = guid to profile },
+        onAdd = { showAddSheet = true },
+    )
 
     fun selectTab(target: MainTab) {
         if (tab == MainTab.Servers && target != tab) {
             // A filter left behind would silently narrow tests started from the home tab.
             if (searchQuery.isNotEmpty()) onAction(MainAction.Search(""))
-            showSearch = false
+            mainViewModel.selectServerChip(ServerChip.All)
         }
         tab = target
     }
@@ -352,14 +241,10 @@ fun MainScreen(
         mainViewModel.resetWelcome()
     }
 
-    BackHandler(enabled = showWelcome || tab != MainTab.Home || showSearch) {
+    BackHandler(enabled = showWelcome || tab != MainTab.Home) {
         when {
             showWelcome -> closeWelcome()
-            showSearch -> {
-                onAction(MainAction.Search(""))
-                showSearch = false
-            }
-
+            tab == MainTab.Servers && searchQuery.isNotEmpty() -> onAction(MainAction.Search(""))
             else -> selectTab(MainTab.Home)
         }
     }
@@ -459,7 +344,7 @@ fun MainScreen(
                                     onServerMenu = { guid ->
                                         scope.launch {
                                             val profile = mainViewModel.serverProfile(guid) ?: return@launch
-                                            shareTarget = Triple(guid, profile, true)
+                                            shareTarget = guid to profile
                                         }
                                     },
                                     onOpenLink = { link -> Utils.openUri(context, link) },
@@ -474,7 +359,36 @@ fun MainScreen(
                                 }
                             }
 
-                            MainTab.Servers -> serversTab()
+                            MainTab.Servers -> Box(Modifier.fillMaxSize()) {
+                                ServersScreen(
+                                    state = ServersScreenState(
+                                        groups = visibleGroups,
+                                        selectedGroupId = uiState.selectedGroupId,
+                                        data = homeData,
+                                        isRunning = isRunning,
+                                        selectedGuid = selectedGuid,
+                                        searchQuery = searchQuery,
+                                        chip = serverChip,
+                                        favorites = favorites,
+                                        sort = uiState.serverSort,
+                                        doubleColumn = uiState.doubleColumnDisplay,
+                                        locateTarget = uiState.locateTarget,
+                                        testingGuids = testingGuids,
+                                        liveDelays = liveDelays,
+                                        refresh = subscriptionRefresh,
+                                    ),
+                                    groupState = mainViewModel::serverGroupState,
+                                    callbacks = serversCallbacks,
+                                    bottomPadding = PaddingValues(bottom = bottomSpace),
+                                )
+                                if (isLoading) {
+                                    LinearProgressIndicator(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .windowInsetsPadding(WindowInsets.statusBars)
+                                    )
+                                }
+                            }
 
                             MainTab.Settings -> SettingsHub(
                                 onAddSubscription = { welcomeRequested = true },
@@ -498,27 +412,5 @@ fun MainScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun TestProgressPill(text: String, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier
-            .padding(horizontal = 24.dp)
-            .widthIn(max = 480.dp),
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
     }
 }

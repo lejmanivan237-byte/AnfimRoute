@@ -18,6 +18,7 @@ data class HomeServer(
     /** Protocol and transport, for example "VLESS, Reality". */
     val protocol: String,
     val delayMillis: Long,
+    val favorite: Boolean = false,
 )
 
 /** The server with the delay a running or just finished test reported for it. */
@@ -123,6 +124,10 @@ object HomeLogic {
         // Hysteria2 always runs over its own transport, so naming one adds nothing.
         return if (detail == null || names == listOf("Hysteria2")) head else "$head, $detail"
     }
+
+    /** The protocols that carry traffic, in the order they appear: what the filter chips offer. */
+    fun protocolNames(outbounds: List<Outbound>): List<String> =
+        outbounds.mapNotNull { PROTOCOL_NAMES[it.protocol?.lowercase(Locale.ROOT)] }.distinct()
 
     /**
      * The outbounds of a stored Xray configuration. Only protocol, transport and security are

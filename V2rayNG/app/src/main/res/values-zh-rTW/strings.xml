@@ -656,4 +656,23 @@
     <string name="anfim_checking">正在檢查…</string>
     <string name="anfim_check_ok">連線正常</string>
     <string name="anfim_check_failed">無回應</string>
+    <string name="anfim_favorite">收藏</string>
+    <string name="anfim_favorites">收藏</string>
+    <string name="anfim_favorite_add">加入收藏</string>
+    <string name="anfim_favorite_remove">從收藏中移除</string>
+    <string name="anfim_search_hint">名稱、國家或通訊協定</string>
+    <string name="anfim_all_groups">所有群組</string>
+    <string name="anfim_filter_all">全部</string>
+    <string name="anfim_joined">%1$s，%2$s</string>
+    <string name="anfim_updated">已更新</string>
+    <string name="anfim_show_more">再顯示 %1$d 個（剩餘 %2$d 個）</string>
+    <string name="anfim_no_favorites">尚無收藏。開啟伺服器的「⋯」選單即可加入。</string>
+    <string name="anfim_nothing_found">找不到伺服器。請變更搜尋或篩選條件。</string>
+    <string name="anfim_no_servers">這裡還沒有伺服器</string>
+    <string name="anfim_show_all">顯示所有伺服器</string>
+    <string name="anfim_fold_all">收合所有群組</string>
+    <string name="anfim_unfold_all">展開所有群組</string>
+    <plurals name="anfim_group_count">
+        <item quantity="other">%1$d 個群組</item>
+    </plurals>
 </resources>

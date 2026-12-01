@@ -662,4 +662,24 @@
     <string name="anfim_checking">Yoxlanılır…</string>
     <string name="anfim_check_ok">Bağlantı işləyir</string>
     <string name="anfim_check_failed">Cavab yoxdur</string>
+    <string name="anfim_favorite">Seçilmiş</string>
+    <string name="anfim_favorites">Seçilmişlər</string>
+    <string name="anfim_favorite_add">Seçilmişlərə əlavə et</string>
+    <string name="anfim_favorite_remove">Seçilmişlərdən çıxar</string>
+    <string name="anfim_search_hint">Ad, ölkə və ya protokol</string>
+    <string name="anfim_all_groups">Bütün qruplar</string>
+    <string name="anfim_filter_all">Hamısı</string>
+    <string name="anfim_joined">%1$s, %2$s</string>
+    <string name="anfim_updated">Yeniləndi</string>
+    <string name="anfim_show_more">Daha %1$d göstər (%2$d qalıb)</string>
+    <string name="anfim_no_favorites">Seçilmiş yoxdur. Əlavə etmək üçün serverin «⋯» menyusunu açın.</string>
+    <string name="anfim_nothing_found">Server tapılmadı. Axtarışı və ya filtrləri dəyişin.</string>
+    <string name="anfim_no_servers">Burada hələ server yoxdur</string>
+    <string name="anfim_show_all">Bütün serverləri göstər</string>
+    <string name="anfim_fold_all">Bütün qrupları yığ</string>
+    <string name="anfim_unfold_all">Bütün qrupları aç</string>
+    <plurals name="anfim_group_count">
+        <item quantity="one">%1$d qrup</item>
+        <item quantity="other">%1$d qrup</item>
+    </plurals>
 </resources>
