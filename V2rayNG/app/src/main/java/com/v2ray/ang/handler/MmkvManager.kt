@@ -12,6 +12,7 @@ import com.tencent.mmkv.MMKV
 import com.tencent.mmkv.MMKVHandler
 import com.tencent.mmkv.MMKVLogLevel
 import com.tencent.mmkv.MMKVRecoverStrategic
+import com.v2ray.ang.AppConfig.CACHE_FAVORITE_SERVERS
 import com.v2ray.ang.AppConfig.DEFAULT_SUBSCRIPTION_ID
 import com.v2ray.ang.AppConfig.PREF_IS_BOOTED
 import com.v2ray.ang.AppConfig.PREF_ROUTING_RULESET
@@ -971,10 +972,10 @@ object MmkvManager {
 
     /** Favorite servers as subscription and name keys, which survive a subscription update. */
     fun decodeFavoriteServers(): Set<String> =
-        decodeSettingsStringSet(AppConfig.CACHE_FAVORITE_SERVERS)?.toSet().orEmpty()
+        decodeSettingsStringSet(CACHE_FAVORITE_SERVERS)?.toSet().orEmpty()
 
     fun encodeFavoriteServers(keys: Set<String>): Boolean =
-        encodeSettings(AppConfig.CACHE_FAVORITE_SERVERS, keys.toMutableSet())
+        encodeSettings(CACHE_FAVORITE_SERVERS, keys.toMutableSet())
 
 
     /**
