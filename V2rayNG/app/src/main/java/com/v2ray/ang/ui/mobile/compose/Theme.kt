@@ -5,10 +5,16 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
+import com.v2ray.ang.ui.mobile.appearance.AccentChoice
+import com.v2ray.ang.ui.mobile.appearance.AnfimPalette
+import com.v2ray.ang.ui.mobile.appearance.Appearance
+import com.v2ray.ang.ui.mobile.appearance.AppearanceLogic
+import com.v2ray.ang.ui.mobile.appearance.AppearanceStore
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,6 +22,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -122,14 +129,19 @@ object ThemeManager {
     )
     val dynamicColorEnabled: StateFlow<Boolean> = _dynamicColorEnabled.asStateFlow()
 
+    /** The two older settings are kept; the appearance of the app follows them when they change. */
     fun setThemeMode(mode: String) {
         MmkvManager.encodeSettings(AppConfig.PREF_UI_MODE_NIGHT, mode)
         _themeMode.value = mode
+        AppearanceStore.update { it.copy(theme = AppearanceLogic.themeFromNightMode(mode)) }
     }
 
     fun setDynamicColorEnabled(enabled: Boolean) {
         MmkvManager.encodeSettings(AppConfig.PREF_DYNAMIC_COLOR, enabled)
         _dynamicColorEnabled.value = enabled
+        AppearanceStore.update {
+            it.copy(accent = if (enabled) AccentChoice.WALLPAPER else AccentChoice.AUTO)
+        }
     }
 
     fun refresh() {
@@ -137,50 +149,48 @@ object ThemeManager {
             MmkvManager.decodeSettingsString(AppConfig.PREF_UI_MODE_NIGHT, "0") ?: "0"
         _dynamicColorEnabled.value =
             MmkvManager.decodeSettingsBool(AppConfig.PREF_DYNAMIC_COLOR, false)
+        AppearanceStore.refresh()
     }
 }
 
-@Composable
-fun resolveDarkTheme(): Boolean {
-    val mode by ThemeManager.themeMode.collectAsState()
-    return when (mode) {
-        "1" -> false
-        "2" -> true
-        else -> isSystemInDarkTheme()
-    }
-}
+/** The colours and the look chosen on the appearance page, for every screen below [AppTheme]. */
+internal val LocalAppearance = compositionLocalOf { Appearance() }
+internal val LocalAnfimPalette = compositionLocalOf { AppearanceLogic.palette(Appearance(), true, null) }
 
 val LocalDarkTheme = compositionLocalOf { false }
 
 @Composable
-fun AppTheme(
-    darkTheme: Boolean = resolveDarkTheme(),
-    content: @Composable () -> Unit
-) {
-    val dynamicColor by ThemeManager.dynamicColorEnabled.collectAsState()
+fun AppTheme(content: @Composable () -> Unit) {
+    val appearance by AppearanceStore.state.collectAsState()
+    val systemDark = isSystemInDarkTheme()
     val context = LocalContext.current
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColor
-        else -> LightColor
+    // The colour the system takes from the wallpaper; only Android 12 and newer has one.
+    val wallpaper = if (appearance.accent == AccentChoice.WALLPAPER && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        dynamicDarkColorScheme(context).primary
+    } else null
+    val palette = remember(appearance, systemDark, wallpaper) {
+        AppearanceLogic.palette(appearance, systemDark, wallpaper)
     }
+    val colorScheme = remember(palette) { schemeOf(palette) }
+    val dark = !palette.light
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
             val activity = view.context as? Activity ?: return@SideEffect
             val window = activity.window
             WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = !darkTheme
-                isAppearanceLightNavigationBars = !darkTheme
+                isAppearanceLightStatusBars = palette.light
+                isAppearanceLightNavigationBars = palette.light
             }
         }
     }
+    val density = LocalDensity.current
 
     CompositionLocalProvider(
-        LocalDarkTheme provides darkTheme,
+        LocalDarkTheme provides dark,
+        LocalAppearance provides appearance,
+        LocalAnfimPalette provides palette,
+        LocalDensity provides Density(density.density, density.fontScale * appearance.textScale),
         LocalAppNotification provides AppNotificationManager
     ) {
         MaterialTheme(
@@ -192,4 +202,39 @@ fun AppTheme(
             }
         }
     }
+}
+
+/** The Material scheme of a palette: its own colours, with the rest derived from text and page. */
+private fun schemeOf(palette: AnfimPalette): androidx.compose.material3.ColorScheme {
+    val base = if (palette.light) LightColor else DarkColor
+    val page = palette.background.copy(alpha = 1f)
+    fun tone(share: Float) = AppearanceLogic.mix(palette.text, page, share)
+    return base.copy(
+        primary = palette.accent,
+        onPrimary = palette.onAccent,
+        primaryContainer = tone(0.12f),
+        onPrimaryContainer = palette.text,
+        secondary = palette.accent,
+        onSecondary = palette.onAccent,
+        secondaryContainer = tone(0.12f),
+        onSecondaryContainer = palette.text,
+        tertiary = palette.good,
+        error = palette.bad,
+        background = page,
+        onBackground = palette.text,
+        surface = page,
+        onSurface = palette.text,
+        surfaceVariant = tone(0.12f),
+        onSurfaceVariant = tone(0.62f),
+        outline = tone(0.4f),
+        outlineVariant = tone(0.15f),
+        inverseSurface = palette.text,
+        inverseOnSurface = page,
+        surfaceTint = palette.accent,
+        surfaceContainerLowest = page,
+        surfaceContainerLow = tone(0.03f),
+        surfaceContainer = tone(0.05f),
+        surfaceContainerHigh = tone(0.08f),
+        surfaceContainerHighest = tone(0.12f),
+    )
 }

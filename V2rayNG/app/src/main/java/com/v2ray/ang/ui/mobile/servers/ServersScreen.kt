@@ -75,7 +75,7 @@ import com.v2ray.ang.ui.mobile.home.HomeData
 import com.v2ray.ang.ui.mobile.home.HomeLogic
 import com.v2ray.ang.ui.mobile.home.HomeServer
 import com.v2ray.ang.ui.mobile.home.HomeSubscription
-import com.v2ray.ang.ui.mobile.home.InnerShape
+import com.v2ray.ang.ui.mobile.home.innerShape
 import com.v2ray.ang.ui.mobile.home.META_STYLE
 import com.v2ray.ang.ui.mobile.home.RefreshAction
 import com.v2ray.ang.ui.mobile.home.RefreshEffect
@@ -480,7 +480,7 @@ internal fun ServersScreen(
                             if (canReorder) {
                                 ReorderableItem(reorderState, key = item.key) { dragging ->
                                     val lifted = if (dragging && !state.doubleColumn) {
-                                        Modifier.background(cardColor().copy(alpha = 1f), InnerShape)
+                                        Modifier.background(cardColor().copy(alpha = 1f), innerShape())
                                     } else Modifier
                                     row(reorderableDragHandle().then(lifted))
                                 }
@@ -589,7 +589,7 @@ private fun CardHeader(
         Row(
             modifier = Modifier
                 .weight(1f)
-                .clip(InnerShape)
+                .clip(innerShape())
                 .clickable(onClickLabel = toggleLabel, onClick = onToggle)
                 .padding(start = 8.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically,

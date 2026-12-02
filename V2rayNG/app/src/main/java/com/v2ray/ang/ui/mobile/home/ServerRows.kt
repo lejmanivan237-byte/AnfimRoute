@@ -69,6 +69,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
+import com.v2ray.ang.ui.mobile.compose.LocalAppearance
 
 internal val META_STYLE = TextStyle(fontSize = 13.sp, lineHeight = 17.sp)
 private val NODE_SHAPE = RoundedCornerShape(13.dp)
@@ -131,7 +132,7 @@ internal fun RouteCard(
                     }
                 ) {
                     AnimatedContent(
-                        targetState = server?.flag.orEmpty(),
+                        targetState = shownFlag(server?.flag.orEmpty()),
                         transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(160)) },
                         contentAlignment = Alignment.Center,
                         label = "route-flag",
@@ -245,6 +246,10 @@ private fun NodeIcon(path: String) {
     )
 }
 
+/** The flag of a server, or nothing when flags are switched off. */
+@Composable
+private fun shownFlag(flag: String): String = if (LocalAppearance.current.showFlags) flag else ""
+
 /** A line between rows; [inset] starts it after the flag. */
 @Composable
 internal fun RowLine(inset: Boolean) {
@@ -274,12 +279,13 @@ internal fun ServerRow(
     }
     val tint = tintColor()
     val edge = edgeColor()
+    val compact = LocalAppearance.current.compact
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(InnerShape)
+            .clip(innerShape())
             .background(tint.copy(alpha = tint.alpha * selection))
-            .border(BorderStroke(1.5.dp, edge.copy(alpha = edge.alpha * selection)), InnerShape),
+            .border(BorderStroke(1.5.dp, edge.copy(alpha = edge.alpha * selection)), innerShape()),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
@@ -287,8 +293,8 @@ internal fun ServerRow(
                 .weight(1f)
                 .clickable(onClick = onClick)
                 .semantics { this.selected = selected }
-                .heightIn(min = 62.dp)
-                .padding(start = 12.dp, top = 9.dp, bottom = 9.dp),
+                .heightIn(min = if (compact) 48.dp else 62.dp)
+                .padding(start = 12.dp, top = if (compact) 5.dp else 9.dp, bottom = if (compact) 5.dp else 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box {
@@ -296,8 +302,8 @@ internal fun ServerRow(
                     if (selected) Modifier.border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary), NODE_SHAPE)
                     else Modifier
                 ) {
-                    if (server.flag.isEmpty()) NodeIcon(AnfimIcons.SERVER)
-                    else Text(server.flag, fontSize = 21.sp)
+                    val flag = shownFlag(server.flag)
+                    if (flag.isEmpty()) NodeIcon(AnfimIcons.SERVER) else Text(flag, fontSize = 21.sp)
                 }
                 if (selected) {
                     Box(
@@ -330,17 +336,19 @@ internal fun ServerRow(
                     .padding(start = 12.dp, end = 8.dp)
             ) {
                 ServerName(server)
-                Text(
-                    text = server.protocol,
-                    style = META_STYLE,
-                    color = subColor(),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                if (!compact) {
+                    Text(
+                        text = server.protocol,
+                        style = META_STYLE,
+                        color = subColor(),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             Ping(server.delayMillis, testing)
         }
-        MenuDots(onMenu, Modifier.heightIn(min = 62.dp))
+        MenuDots(onMenu, Modifier.heightIn(min = if (compact) 48.dp else 62.dp))
     }
 }
 
@@ -362,7 +370,7 @@ internal fun ServerTile(
             .fillMaxWidth()
             .anfimCard()
             .background(tint.copy(alpha = tint.alpha * selection))
-            .border(BorderStroke(1.5.dp, edge.copy(alpha = edge.alpha * selection)), CardShape)
+            .border(BorderStroke(1.5.dp, edge.copy(alpha = edge.alpha * selection)), cardShape())
     ) {
         Column(
             modifier = Modifier
@@ -376,8 +384,8 @@ internal fun ServerTile(
                     if (selected) Modifier.border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary), NODE_SHAPE)
                     else Modifier
                 ) {
-                    if (server.flag.isEmpty()) NodeIcon(AnfimIcons.SERVER)
-                    else Text(server.flag, fontSize = 21.sp)
+                    val flag = shownFlag(server.flag)
+                    if (flag.isEmpty()) NodeIcon(AnfimIcons.SERVER) else Text(flag, fontSize = 21.sp)
                 }
                 Spacer(Modifier.weight(1f))
                 Ping(server.delayMillis, testing)

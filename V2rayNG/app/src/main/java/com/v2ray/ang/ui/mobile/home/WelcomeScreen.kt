@@ -226,7 +226,7 @@ internal fun WelcomeScreen(
                             placeholder = { Text("https://") },
                             isError = errorRes != null,
                             maxLines = 3,
-                            shape = InnerShape,
+                            shape = innerShape(),
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Uri,
                                 imeAction = ImeAction.Done,
@@ -262,7 +262,7 @@ internal fun WelcomeScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 52.dp),
-                            shape = InnerShape,
+                            shape = innerShape(),
                         ) {
                             Text(
                                 stringResource(
@@ -300,7 +300,7 @@ private fun SourceButton(iconRes: Int, labelRes: Int, modifier: Modifier, onClic
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 52.dp),
-        shape = InnerShape,
+        shape = innerShape(),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Icon(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(18.dp))

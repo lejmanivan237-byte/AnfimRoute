@@ -38,6 +38,7 @@ import com.v2ray.ang.R
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.vm.MainViewModel
 import com.v2ray.ang.ui.mobile.compose.DeleteConfirmDialog
+import com.v2ray.ang.ui.mobile.settings.SettingsTab
 import com.v2ray.ang.ui.mobile.home.ConnectionCheck
 import com.v2ray.ang.ui.mobile.home.HomeSubscription
 import com.v2ray.ang.ui.mobile.home.RefreshPhase
@@ -390,9 +391,10 @@ fun MainScreen(
                                 }
                             }
 
-                            MainTab.Settings -> SettingsHub(
-                                onAddSubscription = { welcomeRequested = true },
+                            MainTab.Settings -> SettingsTab(
                                 onNavigate = onNavigate,
+                                onAddSubscription = { welcomeRequested = true },
+                                onUiSettingsChanged = { onAction(MainAction.UiSettingsChanged) },
                                 bottomPadding = PaddingValues(bottom = bottomSpace),
                             )
                         }

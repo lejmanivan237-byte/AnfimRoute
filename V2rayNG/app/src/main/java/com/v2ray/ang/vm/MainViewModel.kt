@@ -498,6 +498,7 @@ class MainViewModel(
             is MainAction.EditSubscription,
             is MainAction.ImportManually,
             MainAction.RestartService,
+            MainAction.UiSettingsChanged,
             MainAction.LocateSelectedServer,
             is MainAction.EditServer -> {
                 // Handled by Activity via its onAction lambda

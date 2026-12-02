@@ -102,6 +102,25 @@ object AppConfig {
     const val CACHE_FAVORITE_SERVERS = "cache_favorite_servers"
     const val PREF_SERVER_SORT = "pref_server_sort"
 
+    /** Appearance of the app; see AppearanceStore. */
+    const val PREF_ANFIM_THEME = "pref_anfim_theme"
+    const val PREF_ANFIM_CUSTOM_BACKGROUND = "pref_anfim_custom_background"
+    const val PREF_ANFIM_ACCENT = "pref_anfim_accent"
+    const val PREF_ANFIM_CUSTOM_ACCENT = "pref_anfim_custom_accent"
+    const val PREF_ANFIM_BACKDROP = "pref_anfim_backdrop"
+    const val PREF_ANFIM_PHOTO_VERSION = "pref_anfim_photo_version"
+    const val PREF_ANFIM_BLUR = "pref_anfim_blur"
+    const val PREF_ANFIM_GLASS = "pref_anfim_glass"
+    const val PREF_ANFIM_RADIUS = "pref_anfim_radius"
+    const val PREF_ANFIM_ORB_SIZE = "pref_anfim_orb_size"
+    const val PREF_ANFIM_TEXT_SCALE = "pref_anfim_text_scale"
+    const val PREF_ANFIM_MONO_PING = "pref_anfim_mono_ping"
+    const val PREF_ANFIM_COMPACT = "pref_anfim_compact"
+    const val PREF_ANFIM_FLAGS = "pref_anfim_flags"
+    const val PREF_ANFIM_ROUTE = "pref_anfim_route"
+    const val PREF_ANFIM_PROVIDER = "pref_anfim_provider"
+    const val PREF_ANFIM_LABELS = "pref_anfim_labels"
+
     /** Protocol identifiers. */
     const val PROTOCOL_FREEDOM = "freedom"
 

@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.BuildConfig
 import com.v2ray.ang.R
+import com.v2ray.ang.ui.mobile.compose.LocalAppearance
 import com.v2ray.ang.extension.delay
 import com.v2ray.ang.extension.toTrafficString
 import com.v2ray.ang.ui.mobile.main.MainAction
@@ -129,12 +130,15 @@ internal fun HomeScreen(
                 if (data != null) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         val selected = data.selected?.withLiveDelay(state.liveDelays)
-                        RouteCard(
-                            server = selected,
-                            connected = state.isRunning && !state.isSwitching,
-                            onClick = { onShowServers(null) },
-                        )
-                        data.subscriptions.forEach { subscription ->
+                        val appearance = LocalAppearance.current
+                        if (appearance.showRoute) {
+                            RouteCard(
+                                server = selected,
+                                connected = state.isRunning && !state.isSwitching,
+                                onClick = { onShowServers(null) },
+                            )
+                        }
+                        if (appearance.showProvider) data.subscriptions.forEach { subscription ->
                             ProviderCard(
                                 subscription = subscription,
                                 selectedGuid = state.selectedGuid,
@@ -212,7 +216,7 @@ private fun Hero(
     onAction: (MainAction) -> Unit,
 ) {
     val configuration = LocalConfiguration.current
-    val diameter = min(184.dp, min((configuration.screenWidthDp * 0.6f).dp, (configuration.screenHeightDp * 0.34f).dp))
+    val diameter = min(LocalAppearance.current.orbSize.dp, min((configuration.screenWidthDp * 0.6f).dp, (configuration.screenHeightDp * 0.34f).dp))
         .coerceAtLeast(136.dp)
     Column(
         modifier = Modifier
@@ -369,9 +373,9 @@ private fun ConnectionStats(speed: TrafficSpeed?, check: ConnectionCheck?, onTes
             .padding(top = 16.dp)
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
-            .clip(InnerShape)
+            .clip(innerShape())
             .background(cardColor())
-            .border(BorderStroke(1.dp, lineColor()), InnerShape),
+            .border(BorderStroke(1.dp, lineColor()), innerShape()),
     ) {
         if (speed != null) {
             SpeedCell(speed.download, "↓")

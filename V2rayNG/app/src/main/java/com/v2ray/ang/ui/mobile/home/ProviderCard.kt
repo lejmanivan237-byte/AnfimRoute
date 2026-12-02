@@ -97,7 +97,7 @@ internal fun ProviderCard(
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    .clip(InnerShape)
+                    .clip(innerShape())
                     .clickable(onClickLabel = toggleLabel) { collapsed = !collapsed }
                     .padding(start = 8.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -384,7 +384,7 @@ private fun Announcement(subscriptionId: String, text: String) {
         modifier = Modifier
             .padding(start = 10.dp, end = 10.dp, bottom = 10.dp)
             .fillMaxWidth()
-            .clip(InnerShape)
+            .clip(innerShape())
             .background(fill)
             .clickable(enabled = canUnfold, onClickLabel = toggleLabel) { expanded = !expanded }
             .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -453,7 +453,7 @@ private fun LinkButton(path: String, labelRes: Int, modifier: Modifier, onClick:
     Row(
         modifier = modifier
             .heightIn(min = 44.dp)
-            .clip(InnerShape)
+            .clip(innerShape())
             .background(wellColor())
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 10.dp),

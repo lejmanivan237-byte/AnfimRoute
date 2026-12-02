@@ -225,7 +225,7 @@ internal fun SheetGroup(items: List<SheetItem>, onPick: (SheetItem) -> Unit) {
         Modifier
             .padding(bottom = 10.dp)
             .fillMaxWidth()
-            .clip(CardShape)
+            .clip(cardShape())
             .background(wellColor())
     ) {
         items.forEachIndexed { index, item ->

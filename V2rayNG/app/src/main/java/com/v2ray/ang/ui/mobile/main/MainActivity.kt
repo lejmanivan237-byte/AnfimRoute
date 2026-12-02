@@ -131,6 +131,13 @@ open class MainActivity : HelperBaseComponentActivity() {
             is MainAction.EditSubscription -> editSubscription(action.subId)
             is MainAction.ImportManually -> importManually(action.type)
             MainAction.RestartService -> LauncherManager.restartServiceOrStart(this, ::requestServiceStart)
+            MainAction.UiSettingsChanged -> {
+                val restartService = SettingsChangeManager.consumeRestartService()
+                SettingsChangeManager.consumeSetupGroupTab()
+                mainViewModel.refreshUiSettings()
+                mainViewModel.onAction(MainAction.RefreshGroups)
+                if (restartService) LauncherManager.restartService(this)
+            }
             MainAction.LocateSelectedServer -> mainViewModel.triggerLocateSelectedServer()
             MainAction.Exit -> {
                 LauncherManager.stopService(this)
@@ -149,6 +156,9 @@ open class MainActivity : HelperBaseComponentActivity() {
             MainDestination.Routing -> Intent(this, RoutingSettingActivity::class.java)
             MainDestination.UserAssets -> Intent(this, UserAssetActivity::class.java)
             MainDestination.Settings -> Intent(this, SettingsActivity::class.java)
+            MainDestination.SettingsMode -> settingsSection(SettingsActivity.SECTION_MODE)
+            MainDestination.SettingsFragment -> settingsSection(SettingsActivity.SECTION_FRAGMENT)
+            MainDestination.SettingsAdvanced -> settingsSection(SettingsActivity.SECTION_ADVANCED)
             MainDestination.Logcat -> Intent(this, LogcatActivity::class.java)
             MainDestination.CheckUpdate -> Intent(this, CheckUpdateActivity::class.java)
             MainDestination.BackupRestore -> Intent(this, BackupActivity::class.java)
@@ -163,6 +173,9 @@ open class MainActivity : HelperBaseComponentActivity() {
         }
         settingsActivityLauncher.launch(intent)
     }
+
+    private fun settingsSection(section: String) =
+        Intent(this, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_SECTION, section)
 
     private fun handleFabAction() {
         // A switch to another server is a restart already under way.

@@ -79,7 +79,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 import com.v2ray.ang.ui.mobile.home.AnfimIcons
-import com.v2ray.ang.ui.mobile.home.InnerShape
+import com.v2ray.ang.ui.mobile.home.innerShape
 import com.v2ray.ang.ui.mobile.home.RefreshPhase
 import com.v2ray.ang.ui.mobile.home.SettleEasing
 import com.v2ray.ang.ui.mobile.home.cardColor
@@ -324,9 +324,9 @@ internal fun ServersSearch(query: String, onQueryChange: (String) -> Unit) {
             .padding(bottom = 10.dp)
             .fillMaxWidth()
             .height(48.dp)
-            .clip(InnerShape)
+            .clip(innerShape())
             .background(cardColor())
-            .border(BorderStroke(1.dp, outline), InnerShape)
+            .border(BorderStroke(1.dp, outline), innerShape())
             .padding(start = 14.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -47,12 +47,15 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
+import com.v2ray.ang.ui.mobile.compose.LocalAppearance
 import com.v2ray.ang.ui.mobile.home.AnfimBackground
 import com.v2ray.ang.ui.mobile.home.AnfimIcons
 import com.v2ray.ang.ui.mobile.home.anfimCard
@@ -110,6 +113,7 @@ internal fun FloatingNavBar(selected: MainTab, onSelect: (MainTab) -> Unit, modi
             Row(Modifier.fillMaxSize()) {
                 MainTab.entries.forEach { tab ->
                     val active = tab == selected
+                    val tabName = stringResource(tab.labelRes)
                     val tint = if (active) accent else subColor()
                     val lift by animateDpAsState(if (active) (-1).dp else 0.dp, label = "lift")
                     val scale by animateFloatAsState(if (active) 1.04f else 1f, label = "scale")
@@ -118,7 +122,8 @@ internal fun FloatingNavBar(selected: MainTab, onSelect: (MainTab) -> Unit, modi
                             .weight(1f)
                             .fillMaxHeight()
                             .clip(CircleShape)
-                            .selectable(selected = active, role = Role.Tab) { onSelect(tab) },
+                            .selectable(selected = active, role = Role.Tab) { onSelect(tab) }
+                            .semantics { contentDescription = tabName },
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
@@ -134,108 +139,18 @@ internal fun FloatingNavBar(selected: MainTab, onSelect: (MainTab) -> Unit, modi
                                 }
                                 .size(23.dp),
                         )
-                        Text(
-                            text = stringResource(tab.labelRes),
-                            style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
-                            color = tint,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        if (LocalAppearance.current.showLabels) {
+                            Text(
+                                text = stringResource(tab.labelRes),
+                                style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
+                                color = tint,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
             }
         }
-    }
-}
-
-/** The settings tab: every section that used to live in the side drawer. */
-@Composable
-internal fun SettingsHub(
-    onAddSubscription: () -> Unit,
-    onNavigate: (MainDestination) -> Unit,
-    bottomPadding: PaddingValues,
-) {
-    AnfimBackground(connected = false) {
-        Column(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .verticalScroll(rememberScrollState())
-                .padding(bottomPadding)
-                .padding(horizontal = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Column(
-                Modifier
-                    .widthIn(max = 480.dp)
-                    .fillMaxWidth()
-            ) {
-                Text(
-                    text = stringResource(R.string.title_settings),
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(top = 14.dp, bottom = 16.dp),
-                )
-                HubGroup {
-                    HubRow(R.drawable.ic_add_24dp, R.string.anfim_add_subscription, onAddSubscription)
-                }
-                Spacer(Modifier.height(16.dp))
-                HubGroup {
-                    primaryDrawerItems.forEach { item ->
-                        HubRow(item.iconRes, item.labelRes) { onNavigate(item) }
-                    }
-                }
-                Spacer(Modifier.height(16.dp))
-                HubGroup {
-                    drawerItems.drop(primaryDrawerItems.size).forEach { item ->
-                        HubRow(item.iconRes, item.labelRes) { onNavigate(item) }
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
-            }
-        }
-    }
-}
-
-@Composable
-private fun HubGroup(content: @Composable () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .anfimCard()
-    ) { content() }
-}
-
-@Composable
-private fun HubRow(@DrawableRes iconRes: Int, @StringRes labelRes: Int, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(CircleShape)
-                .background(wellColor()),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painterResource(iconRes),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-        Spacer(Modifier.width(12.dp))
-        Text(
-            text = stringResource(labelRes),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
     }
 }

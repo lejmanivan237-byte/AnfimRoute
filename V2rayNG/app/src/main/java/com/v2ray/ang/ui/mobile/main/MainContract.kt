@@ -70,6 +70,9 @@ sealed interface MainAction {
     data class EditSubscription(val subId: String) : MainAction
     data class ImportManually(val type: Int) : MainAction
     data object RestartService : MainAction
+
+    /** A setting changed on the settings tab; the lists and the service follow it. */
+    data object UiSettingsChanged : MainAction
     data object LocateSelectedServer : MainAction
 
     data class SelectGroup(val groupId: String) : MainAction
