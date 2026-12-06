@@ -758,4 +758,14 @@
     <string name="anfim_brightness">روشنایی</string>
     <string name="anfim_custom_background">رنگ پس‌زمینه سفارشی</string>
     <string name="anfim_custom_accent">رنگ تأکید سفارشی</string>
+    <string name="anfim_subset_main">اشتراک</string>
+    <string name="anfim_subset_name">نام</string>
+    <string name="anfim_subset_link">پیوند</string>
+    <string name="anfim_subset_name_required">یک نام وارد کنید</string>
+    <string name="anfim_subset_update">به‌روزرسانی</string>
+    <string name="anfim_subset_interval">فاصله به‌روزرسانی</string>
+    <string name="anfim_subset_custom_interval">فاصله سفارشی (دقیقه)</string>
+    <string name="anfim_subset_advanced">پیشرفته</string>
+    <string name="anfim_interval_minutes">%1$d دقیقه</string>
+    <string name="anfim_interval_hours">%1$d ساعت</string>
 </resources>

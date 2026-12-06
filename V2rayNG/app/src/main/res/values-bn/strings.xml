@@ -758,4 +758,14 @@
     <string name="anfim_brightness">উজ্জ্বলতা</string>
     <string name="anfim_custom_background">নিজস্ব পটভূমির রঙ</string>
     <string name="anfim_custom_accent">নিজস্ব অ্যাকসেন্ট রঙ</string>
+    <string name="anfim_subset_main">সাবস্ক্রিপশন</string>
+    <string name="anfim_subset_name">নাম</string>
+    <string name="anfim_subset_link">লিঙ্ক</string>
+    <string name="anfim_subset_name_required">একটি নাম লিখুন</string>
+    <string name="anfim_subset_update">আপডেট</string>
+    <string name="anfim_subset_interval">আপডেটের ব্যবধান</string>
+    <string name="anfim_subset_custom_interval">কাস্টম ব্যবধান (মিনিট)</string>
+    <string name="anfim_subset_advanced">উন্নত</string>
+    <string name="anfim_interval_minutes">%1$d মিনিট</string>
+    <string name="anfim_interval_hours">%1$d ঘণ্টা</string>
 </resources>

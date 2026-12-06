@@ -572,6 +572,7 @@ internal fun TextSheet(
     numeric: Boolean,
     onSave: (String) -> Unit,
     onDismiss: () -> Unit,
+    plain: Boolean = false,
 ) {
     AnfimSheet(title = title, onDismiss = onDismiss) { close ->
         var text by remember { mutableStateOf(value) }
@@ -581,7 +582,13 @@ internal fun TextSheet(
             singleLine = true,
             textStyle = TextStyle(fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            keyboardOptions = KeyboardOptions(keyboardType = if (numeric) KeyboardType.Number else KeyboardType.Uri),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = when {
+                    numeric -> KeyboardType.Number
+                    plain -> KeyboardType.Text
+                    else -> KeyboardType.Uri
+                }
+            ),
             modifier = Modifier.fillMaxWidth(),
             decorationBox = { field ->
                 Box(

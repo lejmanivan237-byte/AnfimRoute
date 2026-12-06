@@ -24,7 +24,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import java.util.concurrent.Callable
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicInteger
 
 internal object RealPingExecutionLimiter {
@@ -62,6 +65,9 @@ class RealPingWorkerService(
     private val fallbackPermits = Semaphore(concurrency)
     private val scope = CoroutineScope(job + dispatcher + CoroutineName("RealPingBatchWorker"))
 
+    // Runs the blocking native probe so that a hung call can be abandoned after a timeout.
+    private val probeExecutor = Executors.newCachedThreadPool()
+
     private val runningCount = AtomicInteger(0)
     private val totalCount = AtomicInteger(0)
 
@@ -80,7 +86,10 @@ class RealPingWorkerService(
                         onEvent(RealPingEvent.Result(guid, result))
                     }
                 } catch (_: Throwable) {
-                    // ignore
+                    // A failed probe still reports a result; otherwise its row never settles.
+                    if (scope.isActive) {
+                        onEvent(RealPingEvent.Result(guid, -1L))
+                    }
                 } finally {
                     val count = totalCount.decrementAndGet()
                     val left = runningCount.decrementAndGet()
@@ -115,6 +124,29 @@ class RealPingWorkerService(
         } catch (_: Throwable) {
             // ignore
         }
+        try {
+            probeExecutor.shutdown()
+        } catch (_: Throwable) {
+            // ignore
+        }
+    }
+
+    /**
+     * The native delay probe, given a hard timeout so that one hung server cannot keep a
+     * whole batch in the testing state. A probe that times out counts as a failure (-1).
+     */
+    private fun measureWithTimeout(config: String, url: String): Long {
+        val probe = probeExecutor.submit(Callable<Long> {
+            CoreNativeManager.measureOutboundDelay(config, url)
+        })
+        return try {
+            probe.get(REAL_PING_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+        } catch (_: TimeoutException) {
+            probe.cancel(true)
+            -1L
+        } catch (_: Throwable) {
+            -1L
+        }
     }
 
     private suspend fun startRealPing(guid: String): Long {
@@ -147,8 +179,15 @@ class RealPingWorkerService(
         if (!configResult.status) {
             return retFailure
         }
+        val testUrl = SettingsManager.getDelayTestUrl()
         return RealPingExecutionLimiter.run(config.configType) {
-            CoreNativeManager.measureOutboundDelay(configResult.content, SettingsManager.getDelayTestUrl())
+            if (config.configType == EConfigType.CUSTOM) {
+                // These run one at a time, and abandoning a probe that is still running could
+                // let the next one overlap it, so they keep waiting out the native timeouts.
+                CoreNativeManager.measureOutboundDelay(configResult.content, testUrl)
+            } else {
+                measureWithTimeout(configResult.content, testUrl)
+            }
         }
     }
 
@@ -196,5 +235,6 @@ class RealPingWorkerService(
 
     private companion object {
         const val TCP_TIMEOUT_MS = 1500
+        const val REAL_PING_TIMEOUT_MS = 15_000L
     }
 }

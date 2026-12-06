@@ -778,4 +778,14 @@
     <string name="anfim_brightness">السطوع</string>
     <string name="anfim_custom_background">لون خلفية مخصص</string>
     <string name="anfim_custom_accent">لون مميز مخصص</string>
+    <string name="anfim_subset_main">الاشتراك</string>
+    <string name="anfim_subset_name">الاسم</string>
+    <string name="anfim_subset_link">الرابط</string>
+    <string name="anfim_subset_name_required">أدخل الاسم</string>
+    <string name="anfim_subset_update">التحديث</string>
+    <string name="anfim_subset_interval">فترة التحديث</string>
+    <string name="anfim_subset_custom_interval">فترة مخصصة (بالدقائق)</string>
+    <string name="anfim_subset_advanced">متقدم</string>
+    <string name="anfim_interval_minutes">%1$d د</string>
+    <string name="anfim_interval_hours">%1$d س</string>
 </resources>

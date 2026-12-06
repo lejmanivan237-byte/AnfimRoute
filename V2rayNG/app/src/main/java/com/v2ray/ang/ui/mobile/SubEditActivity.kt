@@ -2,35 +2,28 @@ package com.v2ray.ang.ui.mobile
 
 import android.os.Bundle
 import androidx.activity.viewModels
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -40,13 +33,17 @@ import com.v2ray.ang.dto.entities.SubscriptionItem
 import com.v2ray.ang.extension.toLongEx
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.ui.mobile.base.BaseComponentActivity
-import com.v2ray.ang.ui.mobile.compose.AppTopBar
 import com.v2ray.ang.ui.mobile.compose.DeleteConfirmDialog
-import com.v2ray.ang.ui.mobile.compose.FormTextField
-import com.v2ray.ang.ui.mobile.compose.NavigationBarsSpacer
 import com.v2ray.ang.ui.mobile.compose.ServerSelectListDialog
-import com.v2ray.ang.ui.mobile.compose.SettingsSwitchItem
-import com.v2ray.ang.ui.mobile.compose.verticalScrollbar
+import com.v2ray.ang.ui.mobile.home.AnfimIcons
+import com.v2ray.ang.ui.mobile.settings.Segmented
+import com.v2ray.ang.ui.mobile.settings.SectionHeader
+import com.v2ray.ang.ui.mobile.settings.SettingsGroup
+import com.v2ray.ang.ui.mobile.settings.SettingsPage
+import com.v2ray.ang.ui.mobile.settings.SettingsRow
+import com.v2ray.ang.ui.mobile.settings.SheetButton
+import com.v2ray.ang.ui.mobile.settings.SwitchRow
+import com.v2ray.ang.ui.mobile.settings.TextSheet
 import com.v2ray.ang.util.Utils
 import com.v2ray.ang.vm.SubEditViewModel
 import kotlinx.coroutines.launch
@@ -94,6 +91,30 @@ class SubEditActivity : BaseComponentActivity() {
     }
 }
 
+/** The fields that are edited in a sheet of their own. */
+private enum class SubField { NAME, URL, USER_AGENT, HEADERS, FILTER, INTERVAL }
+
+private val IntervalPresets = listOf(30L, 60L, 120L, 360L, 720L, 1440L)
+
+@Composable
+private fun intervalLabel(minutes: Long): String =
+    if (minutes >= 60L && minutes % 60L == 0L) {
+        stringResource(R.string.anfim_interval_hours, minutes / 60L)
+    } else {
+        stringResource(R.string.anfim_interval_minutes, minutes)
+    }
+
+@Composable
+private fun ErrorNote(text: String) {
+    Text(
+        text = text,
+        style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp),
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp),
+    )
+}
+
+/** The settings of one subscription, in the look of the rest of the app. */
 @Composable
 fun SubEditScreen(
     editSubId: String,
@@ -118,11 +139,11 @@ fun SubEditScreen(
     var prevProfile by rememberSaveable { mutableStateOf(initial.prevProfile ?: "") }
     var nextProfile by rememberSaveable { mutableStateOf(initial.nextProfile ?: "") }
 
+    var edit by rememberSaveable { mutableStateOf<SubField?>(null) }
     var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
     var showPrevProfileDialog by rememberSaveable { mutableStateOf(false) }
     var showNextProfileDialog by rememberSaveable { mutableStateOf(false) }
     val confirmRemove = MmkvManager.decodeSettingsBool(AppConfig.PREF_CONFIRM_REMOVE, false)
-    val scrollState = rememberScrollState()
 
     fun buildSubItem(): SubscriptionItem {
         val subItem = MmkvManager.decodeSubscription(editSubId) ?: SubscriptionItem()
@@ -140,113 +161,242 @@ fun SubEditScreen(
         return subItem
     }
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            AppTopBar(
-                title = stringResource(R.string.title_sub_setting),
-                onBackClick = onBackClick,
-                actions = {
-                    if (editSubId.isNotEmpty()) {
-                        IconButton(onClick = {
-                            if (confirmRemove) showDeleteConfirm = true else onDelete()
-                        }) {
-                            Icon(painterResource(R.drawable.ic_delete_24dp), contentDescription = stringResource(R.string.acc_delete))
-                        }
-                    }
-                    IconButton(onClick = {
-                        val remarksErr = remarks.isBlank()
-                        val urlErr = url.isNotEmpty() && (
-                                !Utils.isValidUrl(url) || (!Utils.isValidSubUrl(url) && !allowInsecureUrl)
-                                )
-                        val intervalErr = autoUpdate && updateInterval.toLongEx() < AppConfig.SUBSCRIPTION_MIN_INTERVAL_MINUTES
+    fun save() {
+        val remarksErr = remarks.isBlank()
+        val urlErr = url.isNotEmpty() && (
+                !Utils.isValidUrl(url) || (!Utils.isValidSubUrl(url) && !allowInsecureUrl)
+                )
+        val intervalErr = autoUpdate && updateInterval.toLongEx() < AppConfig.SUBSCRIPTION_MIN_INTERVAL_MINUTES
 
-                        isRemarksError = remarksErr
-                        isUrlError = urlErr
-                        isUpdateIntervalError = intervalErr
+        isRemarksError = remarksErr
+        isUrlError = urlErr
+        isUpdateIntervalError = intervalErr
 
-                        val hasError = remarksErr || urlErr || intervalErr
-                        if (!hasError) {
-                            onSave(buildSubItem())
-                        }
-                    }) {
-                        Icon(painterResource(R.drawable.ic_fab_check), contentDescription = stringResource(R.string.acc_save))
-                    }
-                }
+        if (!(remarksErr || urlErr || intervalErr)) {
+            onSave(buildSubItem())
+        }
+    }
+
+    val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val minutes = updateInterval.toLongEx()
+
+    SettingsPage(
+        title = stringResource(R.string.anfim_sub_settings),
+        backLabel = stringResource(R.string.anfim_tab_servers),
+        onBack = onBackClick,
+        bottomPadding = PaddingValues(bottom = navigationBottom + 24.dp),
+    ) {
+        SectionHeader(stringResource(R.string.anfim_subset_main))
+        SettingsGroup(
+            {
+                SettingsRow(
+                    title = stringResource(R.string.anfim_subset_name),
+                    iconPath = AnfimIcons.TEXT,
+                    value = remarks.ifEmpty { null },
+                    onClick = { edit = SubField.NAME },
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.anfim_subset_link),
+                    iconPath = AnfimIcons.CLOUD,
+                    value = url.ifEmpty { null },
+                    onClick = { edit = SubField.URL },
+                )
+            },
+        )
+        if (isRemarksError) ErrorNote(stringResource(R.string.anfim_subset_name_required))
+        if (isUrlError) ErrorNote(stringResource(R.string.toast_invalid_url))
+
+        SectionHeader(stringResource(R.string.anfim_subset_update))
+        SettingsGroup(
+            {
+                SwitchRow(
+                    title = stringResource(R.string.sub_setting_enable),
+                    checked = enabled,
+                    onChange = { enabled = it },
+                    iconPath = AnfimIcons.REFRESH,
+                )
+            },
+            {
+                SwitchRow(
+                    title = stringResource(R.string.sub_auto_update),
+                    checked = autoUpdate,
+                    onChange = { autoUpdate = it },
+                    iconPath = AnfimIcons.GLOBE,
+                )
+            },
+        )
+
+        AnimatedVisibility(visible = autoUpdate) {
+            Column {
+                SectionHeader(stringResource(R.string.anfim_subset_interval))
+                SettingsGroup(
+                    {
+                        Segmented(
+                            options = IntervalPresets.take(3).map { it to intervalLabel(it) },
+                            selected = minutes,
+                            onSelect = {
+                                updateInterval = it.toString()
+                                isUpdateIntervalError = false
+                            },
+                        )
+                    },
+                    {
+                        Segmented(
+                            options = IntervalPresets.drop(3).map { it to intervalLabel(it) },
+                            selected = minutes,
+                            onSelect = {
+                                updateInterval = it.toString()
+                                isUpdateIntervalError = false
+                            },
+                        )
+                    },
+                    {
+                        SettingsRow(
+                            title = stringResource(R.string.anfim_subset_custom_interval),
+                            value = intervalLabel(minutes),
+                            onClick = { edit = SubField.INTERVAL },
+                        )
+                    },
+                )
+                if (isUpdateIntervalError) ErrorNote(stringResource(R.string.toast_invalid_update_interval))
+            }
+        }
+
+        SectionHeader(stringResource(R.string.anfim_subset_advanced))
+        SettingsGroup(
+            {
+                SettingsRow(
+                    title = stringResource(R.string.sub_setting_user_agent),
+                    value = userAgent.ifEmpty { null },
+                    onClick = { edit = SubField.USER_AGENT },
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.sub_setting_request_headers),
+                    value = requestHeaders.ifEmpty { null },
+                    onClick = { edit = SubField.HEADERS },
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.sub_setting_filter),
+                    value = filter.ifEmpty { null },
+                    onClick = { edit = SubField.FILTER },
+                )
+            },
+            {
+                SwitchRow(
+                    title = stringResource(R.string.sub_allow_insecure_url),
+                    checked = allowInsecureUrl,
+                    onChange = { allowInsecureUrl = it },
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.sub_setting_pre_profile),
+                    value = prevProfile.ifEmpty { null },
+                    onClick = { showPrevProfileDialog = true },
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.sub_setting_next_profile),
+                    value = nextProfile.ifEmpty { null },
+                    onClick = { showNextProfileDialog = true },
+                )
+            },
+        )
+
+        Spacer(Modifier.height(22.dp))
+        SheetButton(
+            label = stringResource(R.string.acc_save),
+            filled = true,
+            modifier = Modifier.fillMaxWidth(),
+            onClick = ::save,
+        )
+
+        if (editSubId.isNotEmpty()) {
+            Spacer(Modifier.height(18.dp))
+            SettingsGroup(
+                {
+                    SettingsRow(
+                        title = stringResource(R.string.anfim_delete_sub),
+                        iconPath = AnfimIcons.TRASH,
+                        danger = true,
+                        onClick = { if (confirmRemove) showDeleteConfirm = true else onDelete() },
+                        chevron = false,
+                    )
+                },
             )
         }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding)
-                .imePadding()
-                .verticalScroll(scrollState)
-                .verticalScrollbar(scrollState)
-                .padding(vertical = 8.dp)
-                .padding(bottom = 36.dp)
-        ) {
-            FormTextField(
-                label = stringResource(R.string.sub_setting_remarks),
-                value = remarks,
-                onValueChange = { remarks = it },
-                isError = isRemarksError
-            )
-            FormTextField(
-                label = stringResource(R.string.sub_setting_url),
-                value = url,
-                onValueChange = { url = it },
-                isError = isUrlError,
-                supportingText = if (isUrlError) stringResource(R.string.toast_invalid_url) else null
-            )
-            FormTextField(stringResource(R.string.sub_setting_user_agent), userAgent, { userAgent = it })
-            FormTextField(stringResource(R.string.sub_setting_request_headers), requestHeaders, { requestHeaders = it })
-            FormTextField(stringResource(R.string.sub_setting_filter), filter, { filter = it })
-            SettingsSwitchItem(
-                title = stringResource(R.string.sub_setting_enable),
-                checked = enabled,
-                onCheckedChange = { enabled = it }
-            )
+    }
 
-            SettingsSwitchItem(
-                title = stringResource(R.string.sub_auto_update),
-                checked = autoUpdate,
-                onCheckedChange = { autoUpdate = it }
-            )
+    when (edit) {
+        SubField.NAME -> TextSheet(
+            title = stringResource(R.string.anfim_subset_name),
+            value = remarks,
+            numeric = false,
+            plain = true,
+            onSave = {
+                remarks = it
+                isRemarksError = false
+            },
+            onDismiss = { edit = null },
+        )
 
-            FormTextField(
-                label = stringResource(R.string.title_pref_auto_update_interval),
-                value = updateInterval,
-                onValueChange = { updateInterval = it },
-                keyboardType = KeyboardType.Number,
-                isError = isUpdateIntervalError,
-                supportingText = if (isUpdateIntervalError) stringResource(R.string.toast_invalid_update_interval) else null
-            )
+        SubField.URL -> TextSheet(
+            title = stringResource(R.string.anfim_subset_link),
+            value = url,
+            numeric = false,
+            onSave = {
+                url = it
+                isUrlError = false
+            },
+            onDismiss = { edit = null },
+        )
 
-            SettingsSwitchItem(
-                title = stringResource(R.string.sub_allow_insecure_url),
-                checked = allowInsecureUrl,
-                onCheckedChange = { allowInsecureUrl = it }
-            )
-            ProfileSelectDialogField(
-                label = stringResource(R.string.sub_setting_pre_profile),
-                placeholder = stringResource(R.string.sub_setting_pre_profile_tip),
-                value = prevProfile,
-                onClick = { showPrevProfileDialog = true },
-                onClear = { prevProfile = "" },
-                supportingText = stringResource(R.string.sub_setting_entry_proxy_tip)
-            )
-            ProfileSelectDialogField(
-                label = stringResource(R.string.sub_setting_next_profile),
-                placeholder = stringResource(R.string.sub_setting_pre_profile_tip),
-                value = nextProfile,
-                onClick = { showNextProfileDialog = true },
-                onClear = { nextProfile = "" },
-                supportingText = stringResource(R.string.sub_setting_exit_proxy_tip)
-            )
-            NavigationBarsSpacer()
-        }
+        SubField.USER_AGENT -> TextSheet(
+            title = stringResource(R.string.sub_setting_user_agent),
+            value = userAgent,
+            numeric = false,
+            plain = true,
+            onSave = { userAgent = it },
+            onDismiss = { edit = null },
+        )
+
+        SubField.HEADERS -> TextSheet(
+            title = stringResource(R.string.sub_setting_request_headers),
+            value = requestHeaders,
+            numeric = false,
+            plain = true,
+            onSave = { requestHeaders = it },
+            onDismiss = { edit = null },
+        )
+
+        SubField.FILTER -> TextSheet(
+            title = stringResource(R.string.sub_setting_filter),
+            value = filter,
+            numeric = false,
+            plain = true,
+            onSave = { filter = it },
+            onDismiss = { edit = null },
+        )
+
+        SubField.INTERVAL -> TextSheet(
+            title = stringResource(R.string.anfim_subset_custom_interval),
+            value = updateInterval,
+            numeric = true,
+            onSave = {
+                updateInterval = it
+                isUpdateIntervalError = false
+            },
+            onDismiss = { edit = null },
+        )
+
+        null -> Unit
     }
 
     if (showDeleteConfirm) {
@@ -280,47 +430,5 @@ fun SubEditScreen(
             },
             onDismiss = { showNextProfileDialog = false }
         )
-    }
-}
-
-@Composable
-private fun ProfileSelectDialogField(
-    label: String,
-    placeholder: String,
-    value: String,
-    onClick: () -> Unit,
-    onClear: () -> Unit,
-    supportingText: String
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .clickable(role = Role.Button, onClick = onClick),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(label, style = MaterialTheme.typography.labelMedium)
-            Text(
-                text = value.ifEmpty { placeholder },
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                text = supportingText,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        IconButton(onClick = onClear) {
-            Icon(
-                painterResource(R.drawable.ic_delete_24dp),
-                contentDescription = "${stringResource(R.string.logcat_clear)}, $label"
-            )
-        }
     }
 }

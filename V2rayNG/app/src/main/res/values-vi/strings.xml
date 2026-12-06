@@ -753,4 +753,14 @@
     <string name="anfim_brightness">Độ sáng</string>
     <string name="anfim_custom_background">Màu nền tùy chọn</string>
     <string name="anfim_custom_accent">Màu nhấn tùy chọn</string>
+    <string name="anfim_subset_main">Gói đăng ký</string>
+    <string name="anfim_subset_name">Tên</string>
+    <string name="anfim_subset_link">Liên kết</string>
+    <string name="anfim_subset_name_required">Nhập tên</string>
+    <string name="anfim_subset_update">Cập nhật</string>
+    <string name="anfim_subset_interval">Khoảng thời gian cập nhật</string>
+    <string name="anfim_subset_custom_interval">Khoảng tùy chỉnh (phút)</string>
+    <string name="anfim_subset_advanced">Nâng cao</string>
+    <string name="anfim_interval_minutes">%1$d phút</string>
+    <string name="anfim_interval_hours">%1$d giờ</string>
 </resources>

@@ -753,4 +753,14 @@
     <string name="anfim_brightness">亮度</string>
     <string name="anfim_custom_background">自定义背景色</string>
     <string name="anfim_custom_accent">自定义强调色</string>
+    <string name="anfim_subset_main">订阅</string>
+    <string name="anfim_subset_name">名称</string>
+    <string name="anfim_subset_link">链接</string>
+    <string name="anfim_subset_name_required">请输入名称</string>
+    <string name="anfim_subset_update">更新</string>
+    <string name="anfim_subset_interval">更新间隔</string>
+    <string name="anfim_subset_custom_interval">自定义间隔（分钟）</string>
+    <string name="anfim_subset_advanced">高级</string>
+    <string name="anfim_interval_minutes">%1$d 分钟</string>
+    <string name="anfim_interval_hours">%1$d 小时</string>
 </resources>

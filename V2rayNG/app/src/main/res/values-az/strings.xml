@@ -760,4 +760,14 @@
     <string name="anfim_brightness">Parlaqlıq</string>
     <string name="anfim_custom_background">Xüsusi fon rəngi</string>
     <string name="anfim_custom_accent">Xüsusi vurğu rəngi</string>
+    <string name="anfim_subset_main">Abunəlik</string>
+    <string name="anfim_subset_name">Ad</string>
+    <string name="anfim_subset_link">Link</string>
+    <string name="anfim_subset_name_required">Ad daxil edin</string>
+    <string name="anfim_subset_update">Yeniləmə</string>
+    <string name="anfim_subset_interval">Yeniləmə intervalı</string>
+    <string name="anfim_subset_custom_interval">Fərdi interval (dəqiqə)</string>
+    <string name="anfim_subset_advanced">Əlavə</string>
+    <string name="anfim_interval_minutes">%1$d dəq</string>
+    <string name="anfim_interval_hours">%1$d saat</string>
 </resources>

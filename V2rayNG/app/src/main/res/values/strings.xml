@@ -654,7 +654,7 @@
     <string name="anfim_add">Add</string>
     <string name="anfim_add_manually">Add manually</string>
     <string name="anfim_add_by_link">Subscription by link</string>
-    <string name="anfim_edit_sub">Edit subscription</string>
+    <string name="anfim_edit_sub">Subscription settings</string>
     <string name="anfim_copy_link">Copy link</string>
     <string name="anfim_delete_sub">Delete subscription</string>
     <string name="anfim_status_switching">Switching…</string>
@@ -759,4 +759,14 @@
     <string name="anfim_brightness">Brightness</string>
     <string name="anfim_custom_background">Custom background colour</string>
     <string name="anfim_custom_accent">Custom accent colour</string>
+    <string name="anfim_subset_main">Subscription</string>
+    <string name="anfim_subset_name">Name</string>
+    <string name="anfim_subset_link">Link</string>
+    <string name="anfim_subset_name_required">Enter a name</string>
+    <string name="anfim_subset_update">Updates</string>
+    <string name="anfim_subset_interval">Update interval</string>
+    <string name="anfim_subset_custom_interval">Custom interval (minutes)</string>
+    <string name="anfim_subset_advanced">Advanced</string>
+    <string name="anfim_interval_minutes">%1$d min</string>
+    <string name="anfim_interval_hours">%1$d h</string>
 </resources>

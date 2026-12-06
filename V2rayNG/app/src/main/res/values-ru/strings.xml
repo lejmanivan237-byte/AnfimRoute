@@ -661,7 +661,7 @@
     <string name="anfim_add">Добавить</string>
     <string name="anfim_add_manually">Добавить вручную</string>
     <string name="anfim_add_by_link">Подписка по ссылке</string>
-    <string name="anfim_edit_sub">Изменить подписку</string>
+    <string name="anfim_edit_sub">Настройки подписки</string>
     <string name="anfim_copy_link">Копировать ссылку</string>
     <string name="anfim_delete_sub">Удалить подписку</string>
     <string name="anfim_status_switching">Переключаюсь…</string>
@@ -768,4 +768,14 @@
     <string name="anfim_brightness">Яркость</string>
     <string name="anfim_custom_background">Свой цвет фона</string>
     <string name="anfim_custom_accent">Свой акцентный цвет</string>
+    <string name="anfim_subset_main">Подписка</string>
+    <string name="anfim_subset_name">Название</string>
+    <string name="anfim_subset_link">Ссылка</string>
+    <string name="anfim_subset_name_required">Введите название</string>
+    <string name="anfim_subset_update">Обновление</string>
+    <string name="anfim_subset_interval">Интервал обновления</string>
+    <string name="anfim_subset_custom_interval">Свой интервал (минуты)</string>
+    <string name="anfim_subset_advanced">Дополнительно</string>
+    <string name="anfim_interval_minutes">%1$d мин</string>
+    <string name="anfim_interval_hours">%1$d ч</string>
 </resources>
