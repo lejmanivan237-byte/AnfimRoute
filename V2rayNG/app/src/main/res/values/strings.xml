@@ -769,4 +769,7 @@
     <string name="anfim_subset_advanced">Advanced</string>
     <string name="anfim_interval_minutes">%1$d min</string>
     <string name="anfim_interval_hours">%1$d h</string>
+    <string name="anfim_subset_reset">Reset settings</string>
+    <string name="anfim_subset_reset_hint">The name, interval and advanced options go back to the defaults. The link stays.</string>
+    <string name="anfim_subset_reset_message">Reset the settings of this subscription to the defaults? The link stays.</string>
 </resources>

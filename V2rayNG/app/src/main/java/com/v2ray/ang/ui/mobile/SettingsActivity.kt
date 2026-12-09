@@ -1,5 +1,16 @@
 package com.v2ray.ang.ui.mobile
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.material3.LinearProgressIndicator
+import com.v2ray.ang.ui.mobile.settings.PrefEdit
+import com.v2ray.ang.ui.mobile.settings.PrefList
+import com.v2ray.ang.ui.mobile.settings.PrefMenu
+import com.v2ray.ang.ui.mobile.settings.PrefSection
+import com.v2ray.ang.ui.mobile.settings.PrefSwitch
+import com.v2ray.ang.ui.mobile.settings.SettingsPage
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.viewModels
@@ -38,15 +49,7 @@ import com.v2ray.ang.handler.MmkvManager.rememberMmkvString
 import com.v2ray.ang.handler.SettingsChangeManager
 import com.v2ray.ang.root.RootManager
 import com.v2ray.ang.ui.mobile.base.BaseComponentActivity
-import com.v2ray.ang.ui.mobile.compose.AppTopBar
-import com.v2ray.ang.ui.mobile.compose.CollapsiblePreferenceGroupHeader
-import com.v2ray.ang.ui.mobile.compose.NavigationBarsSpacer
-import com.v2ray.ang.ui.mobile.compose.SettingsEditItem
-import com.v2ray.ang.ui.mobile.compose.SettingsListItem
-import com.v2ray.ang.ui.mobile.compose.SettingsMenuItem
-import com.v2ray.ang.ui.mobile.compose.SettingsSwitchItem
 import com.v2ray.ang.ui.mobile.compose.ThemeManager
-import com.v2ray.ang.ui.mobile.compose.verticalScrollbar
 import com.v2ray.ang.util.LogUtil
 import com.v2ray.ang.util.Utils
 import com.v2ray.ang.vm.SettingsViewModel
@@ -228,43 +231,35 @@ fun SettingsScreen(
     val modeEntries = stringArrayResource(R.array.mode_entries).toList()
     val modeValues = stringArrayResource(R.array.mode_value).toList()
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            AppTopBar(
-                title = stringResource(screenTitle),
-                onBackClick = onBackClick,
-                isLoading = isLoading
-            )
+    val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    SettingsPage(
+        title = stringResource(screenTitle),
+        backLabel = stringResource(R.string.title_settings),
+        onBack = onBackClick,
+        bottomPadding = PaddingValues(bottom = navigationBottom + 24.dp),
+    ) {
+        if (isLoading) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
         }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScrollbar(scrollState)
-                .verticalScroll(scrollState)
-        ) {
             if (showUi) {
-                CollapsiblePreferenceGroupHeader(
+                PrefSection(
                     title = stringResource(R.string.title_ui_settings),
                     expanded = uiSettingsExpanded,
                     onExpandedChange = { uiSettingsExpanded = it }
-                )
-                if (uiSettingsExpanded) {
-                    SettingsSwitchItem(
+                ) {
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_speed_enabled),
                         summary = stringResource(R.string.summary_pref_speed_enabled),
                         checked = speedEnabled,
                         onCheckedChange = { speedEnabled = it }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_confirm_remove),
                         summary = stringResource(R.string.summary_pref_confirm_remove),
                         checked = confirmRemove,
                         onCheckedChange = { confirmRemove = it }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_double_column_display),
                         summary = stringResource(R.string.summary_pref_double_column_display),
                         checked = doubleColumnDisplay,
@@ -273,7 +268,7 @@ fun SettingsScreen(
                             SettingsChangeManager.makeSetupGroupTab()
                         }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_group_all_display),
                         summary = stringResource(R.string.summary_pref_group_all_display),
                         checked = groupAllDisplay,
@@ -282,7 +277,7 @@ fun SettingsScreen(
                             SettingsChangeManager.makeSetupGroupTab()
                         }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_dynamic_color),
                         summary = stringResource(R.string.summary_pref_dynamic_color),
                         checked = dynamicColor,
@@ -292,7 +287,7 @@ fun SettingsScreen(
                             ThemeManager.setDynamicColorEnabled(it)
                         }
                     )
-                    SettingsListItem(
+                    PrefList(
                         title = stringResource(R.string.title_language),
                         entries = languageEntries,
                         values = languageValues,
@@ -302,7 +297,7 @@ fun SettingsScreen(
                             AppLocaleManager.setApplicationLanguage(it)
                         }
                     )
-                    SettingsListItem(
+                    PrefList(
                         title = stringResource(R.string.title_pref_ui_mode_night),
                         entries = uiModeNightEntries,
                         values = uiModeNightValues,
@@ -316,52 +311,51 @@ fun SettingsScreen(
             }
 
             if (showVpn) {
-                CollapsiblePreferenceGroupHeader(
+                PrefSection(
                     title = stringResource(R.string.title_vpn_settings),
                     expanded = vpnSettingsExpanded,
                     onExpandedChange = { vpnSettingsExpanded = it }
-                )
-                if (vpnSettingsExpanded) {
-                    SettingsSwitchItem(
+                ) {
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_ipv6_enabled),
                         summary = stringResource(R.string.summary_pref_ipv6_enabled),
                         checked = ipv6Enabled,
                         onCheckedChange = { ipv6Enabled = it }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_prefer_ipv6),
                         summary = stringResource(R.string.summary_pref_prefer_ipv6),
                         checked = preferIpv6,
                         onCheckedChange = { preferIpv6 = it }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_local_dns_enabled),
                         summary = stringResource(R.string.summary_pref_local_dns_enabled),
                         checked = localDns,
                         enabled = isVpn,
                         onCheckedChange = { localDns = it }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_fake_dns_enabled),
                         summary = stringResource(R.string.summary_pref_fake_dns_enabled),
                         checked = fakeDns,
                         enabled = isVpn && localDns,
                         onCheckedChange = { fakeDns = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_vpn_dns),
                         value = vpnDns,
                         enabled = isVpn && !localDns,
                         onValueChanged = { vpnDns = it }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_append_http_proxy),
                         summary = stringResource(R.string.summary_pref_append_http_proxy),
                         checked = appendHttpProxy,
                         enabled = effectiveLocalProxy,
                         onCheckedChange = { appendHttpProxy = it }
                     )
-                    SettingsListItem(
+                    PrefList(
                         title = stringResource(R.string.title_pref_vpn_bypass_lan),
                         entries = bypassLanEntries,
                         values = bypassLanValues,
@@ -369,7 +363,7 @@ fun SettingsScreen(
                         enabled = isVpn,
                         onSelected = { vpnBypassLan = it }
                     )
-                    SettingsListItem(
+                    PrefList(
                         title = stringResource(R.string.title_pref_vpn_interface_address),
                         entries = interfaceAddrEntries,
                         values = interfaceAddrValues,
@@ -377,14 +371,14 @@ fun SettingsScreen(
                         enabled = isVpn,
                         onSelected = { vpnInterfaceAddress = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_vpn_mtu),
                         value = vpnMtu,
                         enabled = isVpn,
                         keyboardNumber = true,
                         onValueChanged = { vpnMtu = it }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_use_hev_tunnel),
                         summary = stringResource(R.string.summary_pref_use_hev_tunnel),
                         checked = useHevTun,
@@ -396,7 +390,7 @@ fun SettingsScreen(
                             }
                         }
                     )
-                    SettingsListItem(
+                    PrefList(
                         title = stringResource(R.string.title_pref_hev_tunnel_loglevel),
                         entries = hevLogEntries,
                         values = hevLogValues,
@@ -404,7 +398,7 @@ fun SettingsScreen(
                         enabled = hevTunEnabled,
                         onSelected = { hevTunLogLevel = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_hev_tunnel_rw_timeout),
                         value = hevTunRwTimeout,
                         enabled = hevTunEnabled,
@@ -415,25 +409,24 @@ fun SettingsScreen(
             }
 
             if (showCore) {
-                CollapsiblePreferenceGroupHeader(
+                PrefSection(
                     title = stringResource(R.string.title_core_settings),
                     expanded = coreSettingsExpanded,
                     onExpandedChange = { coreSettingsExpanded = it }
-                )
-                if (coreSettingsExpanded) {
-                    SettingsSwitchItem(
+                ) {
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_sniffing_enabled),
                         summary = stringResource(R.string.summary_pref_sniffing_enabled),
                         checked = sniffingEnabled,
                         onCheckedChange = { sniffingEnabled = it }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_route_only_enabled),
                         summary = stringResource(R.string.summary_pref_route_only_enabled),
                         checked = routeOnlyEnabled,
                         onCheckedChange = { routeOnlyEnabled = it }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_enable_local_proxy),
                         summary = stringResource(R.string.summary_pref_enable_local_proxy),
                         checked = enableLocalProxy,
@@ -447,95 +440,95 @@ fun SettingsScreen(
                             }
                         }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_proxy_sharing_enabled),
                         summary = stringResource(R.string.summary_pref_proxy_sharing_enabled),
                         checked = proxySharing,
                         enabled = effectiveLocalProxy,
                         onCheckedChange = { proxySharing = it }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_dynamic_socks_port),
                         summary = stringResource(R.string.summary_pref_dynamic_socks_port),
                         checked = dynamicSocksPort,
                         enabled = effectiveLocalProxy,
                         onCheckedChange = { dynamicSocksPort = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_socks_port),
                         value = socksPort,
                         enabled = effectiveLocalProxy && !dynamicSocksPort,
                         keyboardNumber = true,
                         onValueChanged = { socksPort = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_socks_username),
                         value = socksUsername,
                         enabled = effectiveLocalProxy,
                         onValueChanged = { socksUsername = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_socks_password),
                         value = socksPassword,
                         enabled = effectiveLocalProxy,
                         isPassword = true,
                         onValueChanged = { socksPassword = it }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_socks_enable_udp),
                         summary = stringResource(R.string.summary_pref_socks_enable_udp),
                         checked = socksEnableUdp,
                         enabled = effectiveLocalProxy,
                         onCheckedChange = { socksEnableUdp = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_remote_dns),
                         value = remoteDns,
                         onValueChanged = { remoteDns = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_domestic_dns),
                         value = domesticDns,
                         onValueChanged = { domesticDns = it }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_dns_parallel_query),
                         summary = stringResource(R.string.summary_dns_parallel_query),
                         checked = dnsParallelQuery,
                         onCheckedChange = { dnsParallelQuery = it }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_dns_serve_stale),
                         summary = stringResource(R.string.summary_dns_serve_stale),
                         checked = dnsServeStale,
                         onCheckedChange = { dnsServeStale = it }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_dns_validate_region),
                         summary = stringResource(R.string.summary_pref_dns_validate_region),
                         checked = validateRegion,
                         onCheckedChange = { validateRegion = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_dns_hosts),
                         value = dnsHosts,
                         onValueChanged = { dnsHosts = it }
                     )
-                    SettingsListItem(
+                    PrefList(
                         title = stringResource(R.string.title_core_loglevel),
                         entries = coreLogLevelEntries,
                         values = coreLogLevelValues,
                         selectedValue = coreLogLevel,
                         onSelected = { coreLogLevel = it }
                     )
-                    SettingsListItem(
+                    PrefList(
                         title = stringResource(R.string.title_outbound_domain_resolve_method),
                         entries = outboundResolveEntries,
                         values = outboundResolveValues,
                         selectedValue = outboundResolveMethod,
                         onSelected = { outboundResolveMethod = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_hysteria_port_hopping_interval),
                         value = hysteriaPortHoppingInterval,
                         onValueChanged = { hysteriaPortHoppingInterval = it }
@@ -544,33 +537,32 @@ fun SettingsScreen(
             }
 
             if (showMux) {
-                CollapsiblePreferenceGroupHeader(
+                PrefSection(
                     title = stringResource(R.string.title_mux_settings),
                     expanded = muxSettingsExpanded,
                     onExpandedChange = { muxSettingsExpanded = it }
-                )
-                if (muxSettingsExpanded) {
-                    SettingsSwitchItem(
+                ) {
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_mux_enabled),
                         summary = stringResource(R.string.summary_pref_mux_enabled),
                         checked = mux,
                         onCheckedChange = { mux = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_mux_concurrency),
                         value = muxConcurrency,
                         enabled = mux,
                         keyboardNumber = true,
                         onValueChanged = { muxConcurrency = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_mux_xudp_concurrency),
                         value = muxXudpConcurrency,
                         enabled = mux,
                         keyboardNumber = true,
                         onValueChanged = { muxXudpConcurrency = it }
                     )
-                    SettingsListItem(
+                    PrefList(
                         title = stringResource(R.string.title_pref_mux_xudp_quic),
                         entries = xudpQuicEntries,
                         values = xudpQuicValues,
@@ -582,18 +574,17 @@ fun SettingsScreen(
             }
 
             if (showFragment) {
-                CollapsiblePreferenceGroupHeader(
+                PrefSection(
                     title = stringResource(R.string.title_fragment_settings),
                     expanded = fragmentSettingsExpanded,
                     onExpandedChange = { fragmentSettingsExpanded = it }
-                )
-                if (fragmentSettingsExpanded) {
-                    SettingsSwitchItem(
+                ) {
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_fragment_enabled),
                         checked = fragment,
                         onCheckedChange = { fragment = it }
                     )
-                    SettingsListItem(
+                    PrefList(
                         title = stringResource(R.string.title_pref_fragment_packets),
                         entries = fragmentPacketsEntries,
                         values = fragmentPacketsValues,
@@ -601,19 +592,19 @@ fun SettingsScreen(
                         enabled = fragment,
                         onSelected = { fragmentPackets = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_fragment_length),
                         value = fragmentLength,
                         enabled = fragment,
                         onValueChanged = { fragmentLength = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_fragment_interval),
                         value = fragmentInterval,
                         enabled = fragment,
                         onValueChanged = { fragmentInterval = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_fragment_maxsplit),
                         value = fragmentMaxSplit,
                         enabled = fragment,
@@ -624,13 +615,12 @@ fun SettingsScreen(
             }
 
             if (showObservatory) {
-                CollapsiblePreferenceGroupHeader(
+                PrefSection(
                     title = stringResource(R.string.title_observatory_settings),
                     expanded = observatorySettingsExpanded,
                     onExpandedChange = { observatorySettingsExpanded = it }
-                )
-                if (observatorySettingsExpanded) {
-                    SettingsEditItem(
+                ) {
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_observatory_least_ping_interval),
                         value = observatoryLeastPingInterval,
                         onValueChanged = {
@@ -639,7 +629,7 @@ fun SettingsScreen(
                             }
                         }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_observatory_least_load_interval),
                         value = observatoryLeastLoadInterval,
                         onValueChanged = {
@@ -648,14 +638,14 @@ fun SettingsScreen(
                             }
                         }
                     )
-                    SettingsListItem(
+                    PrefList(
                         title = stringResource(R.string.title_pref_observatory_least_load_method),
                         entries = observatoryLeastLoadMethodEntries,
                         values = observatoryLeastLoadMethodValues,
                         selectedValue = observatoryLeastLoadMethod,
                         onSelected = { observatoryLeastLoadMethod = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_observatory_least_load_sampling),
                         value = observatoryLeastLoadSampling,
                         keyboardNumber = true,
@@ -665,7 +655,7 @@ fun SettingsScreen(
                             }
                         }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_observatory_least_load_timeout),
                         value = observatoryLeastLoadTimeout,
                         onValueChanged = {
@@ -678,37 +668,36 @@ fun SettingsScreen(
             }
 
             if (showAdvanced) {
-                CollapsiblePreferenceGroupHeader(
+                PrefSection(
                     title = stringResource(R.string.title_advanced),
                     expanded = advancedSettingsExpanded,
                     onExpandedChange = { advancedSettingsExpanded = it }
-                )
-                if (advancedSettingsExpanded) {
-                    SettingsSwitchItem(
+                ) {
+                    PrefSwitch(
                         title = stringResource(R.string.title_pref_is_booted),
                         summary = stringResource(R.string.summary_pref_is_booted),
                         checked = isBooted,
                         onCheckedChange = { isBooted = it }
                     )
                     if (systemVpnSettingsAvailable) {
-                        SettingsMenuItem(
+                        PrefMenu(
                             title = stringResource(R.string.title_system_vpn_settings),
                             subtitle = stringResource(R.string.summary_system_vpn_settings),
                             onClick = onSystemVpnSettingsClicked
                         )
                     }
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_delay_test_url),
                         value = delayTestUrl,
                         onValueChanged = { delayTestUrl = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_real_ping_concurrency),
                         value = realPingConcurrency,
                         keyboardNumber = true,
                         onValueChanged = { realPingConcurrency = it }
                     )
-                    SettingsEditItem(
+                    PrefEdit(
                         title = stringResource(R.string.title_pref_ip_api_url),
                         value = ipApiUrl,
                         onValueChanged = { ipApiUrl = it }
@@ -717,24 +706,23 @@ fun SettingsScreen(
             }
 
             if (showMode) {
-                CollapsiblePreferenceGroupHeader(
+                PrefSection(
                     title = stringResource(R.string.title_mode_settings),
                     expanded = modeSettingsExpanded,
                     onExpandedChange = { modeSettingsExpanded = it }
-                )
-                if (modeSettingsExpanded) {
-                    SettingsListItem(
+                ) {
+                    PrefList(
                         title = stringResource(R.string.title_mode),
                         entries = modeEntries,
                         values = modeValues,
                         selectedValue = mode,
                         onSelected = { mode = it }
                     )
-                    SettingsMenuItem(
+                    PrefMenu(
                         title = stringResource(R.string.title_mode_help),
                         onClick = onModeHelpClicked
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_root_mode_enabled),
                         summary = stringResource(R.string.summary_root_mode_enabled),
                         checked = enableRootMode,
@@ -748,7 +736,7 @@ fun SettingsScreen(
                             }
                         }
                     )
-                    SettingsSwitchItem(
+                    PrefSwitch(
                         title = stringResource(R.string.title_root_lan_sharing),
                         summary = stringResource(R.string.summary_root_lan_sharing),
                         checked = lanSharing,
@@ -765,8 +753,5 @@ fun SettingsScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
-            NavigationBarsSpacer()
-        }
     }
 }

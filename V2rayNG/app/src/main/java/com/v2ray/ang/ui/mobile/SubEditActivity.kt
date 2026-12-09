@@ -33,9 +33,11 @@ import com.v2ray.ang.dto.entities.SubscriptionItem
 import com.v2ray.ang.extension.toLongEx
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.ui.mobile.base.BaseComponentActivity
+import com.v2ray.ang.ui.mobile.compose.ConfirmDialog
 import com.v2ray.ang.ui.mobile.compose.DeleteConfirmDialog
 import com.v2ray.ang.ui.mobile.compose.ServerSelectListDialog
 import com.v2ray.ang.ui.mobile.home.AnfimIcons
+import com.v2ray.ang.ui.mobile.home.HomeLogic
 import com.v2ray.ang.ui.mobile.settings.Segmented
 import com.v2ray.ang.ui.mobile.settings.SectionHeader
 import com.v2ray.ang.ui.mobile.settings.SettingsGroup
@@ -141,9 +143,30 @@ fun SubEditScreen(
 
     var edit by rememberSaveable { mutableStateOf<SubField?>(null) }
     var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
+    var showResetConfirm by rememberSaveable { mutableStateOf(false) }
     var showPrevProfileDialog by rememberSaveable { mutableStateOf(false) }
     var showNextProfileDialog by rememberSaveable { mutableStateOf(false) }
     val confirmRemove = MmkvManager.decodeSettingsBool(AppConfig.PREF_CONFIRM_REMOVE, false)
+    // The list shows the provider's title in place of the importer's placeholder; so does this page.
+    val providerTitle = initial.usageInfo?.title
+    val shownName = HomeLogic.displayName(remarks, providerTitle)
+
+    fun resetToDefaults() {
+        val defaults = SubscriptionItem()
+        // The provider's own name is the stock one; without it there is nothing to go back to.
+        if (!providerTitle.isNullOrBlank()) remarks = HomeLogic.PLACEHOLDER_SUBSCRIPTION_NAME
+        isRemarksError = false
+        userAgent = defaults.userAgent.orEmpty()
+        requestHeaders = defaults.requestHeaders.orEmpty()
+        filter = defaults.filter ?: ""
+        enabled = defaults.enabled
+        autoUpdate = defaults.autoUpdate
+        updateInterval = defaults.updateInterval.toString()
+        isUpdateIntervalError = false
+        allowInsecureUrl = defaults.allowInsecureUrl
+        prevProfile = defaults.prevProfile ?: ""
+        nextProfile = defaults.nextProfile ?: ""
+    }
 
     fun buildSubItem(): SubscriptionItem {
         val subItem = MmkvManager.decodeSubscription(editSubId) ?: SubscriptionItem()
@@ -192,7 +215,7 @@ fun SubEditScreen(
                 SettingsRow(
                     title = stringResource(R.string.anfim_subset_name),
                     iconPath = AnfimIcons.TEXT,
-                    value = remarks.ifEmpty { null },
+                    value = shownName.ifEmpty { null },
                     onClick = { edit = SubField.NAME },
                 )
             },
@@ -310,6 +333,19 @@ fun SubEditScreen(
             },
         )
 
+        Spacer(Modifier.height(18.dp))
+        SettingsGroup(
+            {
+                SettingsRow(
+                    title = stringResource(R.string.anfim_subset_reset),
+                    subtitle = stringResource(R.string.anfim_subset_reset_hint),
+                    iconPath = AnfimIcons.REFRESH,
+                    onClick = { showResetConfirm = true },
+                    chevron = false,
+                )
+            },
+        )
+
         Spacer(Modifier.height(22.dp))
         SheetButton(
             label = stringResource(R.string.acc_save),
@@ -337,7 +373,7 @@ fun SubEditScreen(
     when (edit) {
         SubField.NAME -> TextSheet(
             title = stringResource(R.string.anfim_subset_name),
-            value = remarks,
+            value = shownName,
             numeric = false,
             plain = true,
             onSave = {
@@ -399,6 +435,16 @@ fun SubEditScreen(
         null -> Unit
     }
 
+    if (showResetConfirm) {
+        ConfirmDialog(
+            message = stringResource(R.string.anfim_subset_reset_message),
+            onConfirm = {
+                showResetConfirm = false
+                resetToDefaults()
+            },
+            onDismiss = { showResetConfirm = false }
+        )
+    }
     if (showDeleteConfirm) {
         DeleteConfirmDialog(
             message = stringResource(R.string.confirm_delete_subscription_group),

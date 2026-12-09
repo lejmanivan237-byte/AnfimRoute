@@ -778,4 +778,7 @@
     <string name="anfim_subset_advanced">Дополнительно</string>
     <string name="anfim_interval_minutes">%1$d мин</string>
     <string name="anfim_interval_hours">%1$d ч</string>
+    <string name="anfim_subset_reset">Сбросить настройки</string>
+    <string name="anfim_subset_reset_hint">Название, интервал и дополнительные параметры вернутся к исходным. Ссылка останется.</string>
+    <string name="anfim_subset_reset_message">Сбросить настройки этой подписки к исходным? Ссылка останется.</string>
 </resources>

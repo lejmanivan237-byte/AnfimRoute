@@ -763,4 +763,7 @@
     <string name="anfim_subset_advanced">Nâng cao</string>
     <string name="anfim_interval_minutes">%1$d phút</string>
     <string name="anfim_interval_hours">%1$d giờ</string>
+    <string name="anfim_subset_reset">Đặt lại cài đặt</string>
+    <string name="anfim_subset_reset_hint">Tên, khoảng thời gian và các tùy chọn nâng cao trở về mặc định. Liên kết được giữ nguyên.</string>
+    <string name="anfim_subset_reset_message">Đặt lại cài đặt của gói đăng ký này về mặc định? Liên kết được giữ nguyên.</string>
 </resources>

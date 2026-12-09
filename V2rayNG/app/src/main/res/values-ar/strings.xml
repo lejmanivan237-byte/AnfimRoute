@@ -788,4 +788,7 @@
     <string name="anfim_subset_advanced">متقدم</string>
     <string name="anfim_interval_minutes">%1$d د</string>
     <string name="anfim_interval_hours">%1$d س</string>
+    <string name="anfim_subset_reset">إعادة ضبط الإعدادات</string>
+    <string name="anfim_subset_reset_hint">يعود الاسم والفاصل الزمني والخيارات المتقدمة إلى الافتراضي. يبقى الرابط كما هو.</string>
+    <string name="anfim_subset_reset_message">هل تريد إعادة ضبط إعدادات هذا الاشتراك إلى الافتراضي؟ يبقى الرابط كما هو.</string>
 </resources>

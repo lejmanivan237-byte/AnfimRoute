@@ -763,4 +763,7 @@
     <string name="anfim_subset_advanced">高级</string>
     <string name="anfim_interval_minutes">%1$d 分钟</string>
     <string name="anfim_interval_hours">%1$d 小时</string>
+    <string name="anfim_subset_reset">重置设置</string>
+    <string name="anfim_subset_reset_hint">名称、更新间隔和高级选项将恢复为默认值，链接保持不变。</string>
+    <string name="anfim_subset_reset_message">将此订阅的设置重置为默认值？链接保持不变。</string>
 </resources>

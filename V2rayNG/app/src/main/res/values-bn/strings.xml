@@ -768,4 +768,7 @@
     <string name="anfim_subset_advanced">উন্নত</string>
     <string name="anfim_interval_minutes">%1$d মিনিট</string>
     <string name="anfim_interval_hours">%1$d ঘণ্টা</string>
+    <string name="anfim_subset_reset">সেটিংস রিসেট করুন</string>
+    <string name="anfim_subset_reset_hint">নাম, ব্যবধান ও উন্নত অপশন ডিফল্টে ফিরে যাবে। লিঙ্ক থাকবে।</string>
+    <string name="anfim_subset_reset_message">এই সাবস্ক্রিপশনের সেটিংস ডিফল্টে রিসেট করবেন? লিঙ্ক থাকবে।</string>
 </resources>
