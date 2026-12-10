@@ -66,7 +66,15 @@ internal fun Modifier.anfimCard(): Modifier {
  * upper corners and only the last one the lower; between them just the sides are outlined.
  */
 @Composable
-internal fun Modifier.anfimCardSlice(first: Boolean, last: Boolean): Modifier {
+internal fun Modifier.anfimCardSlice(first: Boolean, last: Boolean): Modifier =
+    anfimCardSlice(first = first, closed = { if (last) 1f else 0f })
+
+/**
+ * The same slice, with its lower corners shown by [closed]: 0 hides them, 1 rounds them, and
+ * anything between rounds them part of the way, so a card can close up smoothly.
+ */
+@Composable
+internal fun Modifier.anfimCardSlice(first: Boolean, closed: () -> Float): Modifier {
     val fill = cardColor()
     val line = lineColor()
     val cornerRadius = LocalAppearance.current.radius
@@ -75,7 +83,7 @@ internal fun Modifier.anfimCardSlice(first: Boolean, last: Boolean): Modifier {
         val stroke = 1.dp.toPx()
         // The corners a slice must not show are drawn outside it and cut off.
         val top = if (first) 0f else -radius * 2f
-        val bottom = if (last) size.height else size.height + radius * 2f
+        val bottom = size.height + radius * 2f * (1f - closed().coerceIn(0f, 1f))
         clipRect {
             drawRoundRect(fill, Offset(0f, top), Size(size.width, bottom - top), CornerRadius(radius))
             drawRoundRect(

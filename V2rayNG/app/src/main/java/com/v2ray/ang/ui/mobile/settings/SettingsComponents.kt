@@ -120,7 +120,7 @@ internal fun SettingsPage(
 }
 
 @Composable
-private fun BackLink(label: String, onBack: () -> Unit) {
+internal fun BackLink(label: String, onBack: () -> Unit) {
     Row(
         modifier = Modifier
             .padding(top = 6.dp)
@@ -316,7 +316,7 @@ internal fun SwitchRow(
 }
 
 @Composable
-private fun AnfimSwitch(checked: Boolean) {
+internal fun AnfimSwitch(checked: Boolean) {
     val progress by animateFloatAsState(
         targetValue = if (checked) 1f else 0f,
         animationSpec = spring(dampingRatio = 0.7f, stiffness = 520f),

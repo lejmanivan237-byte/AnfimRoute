@@ -2,6 +2,9 @@ package com.v2ray.ang.ui.mobile.servers
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -224,6 +227,13 @@ internal fun ServersScreen(
         }
     }
 
+    // While servers are being tested the order holds still, and it settles when the test is over:
+    // the rows then travel to their places in one move, instead of hopping with every result.
+    val testRunning = state.testingGuids.isNotEmpty()
+    val orderDelays: Map<String, Long>? = remember(testRunning) {
+        if (testRunning) group.rows.associate { it.guid to (state.liveDelays[it.guid] ?: it.testDelayMillis) } else null
+    }
+
     val items = buildList<ListItem> {
         add(ListItem.Header)
         add(ListItem.Search)
@@ -251,7 +261,7 @@ internal fun ServersScreen(
                     items = section.items,
                     sort = state.sort,
                     isFavorite = { it.favoriteKey() in state.favorites },
-                    delayMillis = { state.liveDelays[it.guid] ?: it.testDelayMillis },
+                    delayMillis = { orderDelays?.get(it.guid) ?: state.liveDelays[it.guid] ?: it.testDelayMillis },
                     name = { HomeLogic.nameWithoutFlag(it.remarks) },
                 )
                 val shown = ServersLogic.shownCount(ordered.size, requested[section.id])
@@ -399,8 +409,15 @@ internal fun ServersScreen(
                     contentType = { it::class },
                 ) { item ->
                     val animated = Modifier.animateItem(
-                        fadeInSpec = tween(260),
-                        fadeOutSpec = tween(120),
+                        // New rows wait a moment, so the card has begun to open under them.
+                        fadeInSpec = tween(300, delayMillis = 80, easing = SettleEasing),
+                        fadeOutSpec = tween(140),
+                        // A soft spring: rows that rank higher float up, the others settle down.
+                        placementSpec = spring(
+                            dampingRatio = 0.86f,
+                            stiffness = 170f,
+                            visibilityThreshold = IntOffset.VisibilityThreshold,
+                        ),
                     )
                     when (item) {
                         ListItem.Header -> Header(state, callbacks, onMenu = { showMenu = true })
@@ -575,13 +592,23 @@ private fun CardHeader(
     onToggle: () -> Unit,
     callbacks: ServersCallbacks,
 ) {
-    val arrow by animateFloatAsState(if (card.folded) -90f else 0f, tween(300), label = "arrow")
+    val arrow by animateFloatAsState(
+        targetValue = if (card.folded) -90f else 0f,
+        animationSpec = spring(dampingRatio = 0.58f, stiffness = 240f),
+        label = "arrow",
+    )
+    // The lower corners round off as the card folds, rather than all at once.
+    val closed by animateFloatAsState(
+        targetValue = if (alone) 1f else 0f,
+        animationSpec = tween(300, easing = SettleEasing),
+        label = "header-corners",
+    )
     val toggleLabel = stringResource(if (card.folded) R.string.anfim_expand else R.string.anfim_collapse)
     Row(
         modifier = modifier
             .padding(top = 12.dp)
             .fillMaxWidth()
-            .anfimCardSlice(first = true, last = alone)
+            .anfimCardSlice(first = true, closed = { closed })
             .heightIn(min = 60.dp)
             .padding(start = 4.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
