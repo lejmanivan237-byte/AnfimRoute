@@ -1,5 +1,10 @@
 package com.v2ray.ang.ui.mobile.servers
 
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.VisibilityThreshold
@@ -165,6 +170,8 @@ private sealed interface ListItem {
         val count: Int,
         val folded: Boolean,
         val testing: Boolean,
+        /** How far the card is open: 1 is open, 0 is folded, and in between it is moving. */
+        val fold: Float = 1f,
     ) : ListItem {
         override val key = "g:$id"
     }
@@ -176,11 +183,12 @@ private sealed interface ListItem {
         val index: Int,
         val followsSelected: Boolean,
         val last: Boolean,
+        val fold: Float = 1f,
     ) : ListItem {
         override val key = "$SERVER_KEY${server.guid}"
     }
 
-    data class More(val sectionId: String, val step: Int, val rest: Int) : ListItem {
+    data class More(val sectionId: String, val step: Int, val rest: Int, val fold: Float = 1f) : ListItem {
         override val key = "m:$sectionId"
     }
 
@@ -234,6 +242,19 @@ internal fun ServersScreen(
         if (testRunning) group.rows.associate { it.guid to (state.liveDelays[it.guid] ?: it.testDelayMillis) } else null
     }
 
+    // A card opens and folds by its rows growing and shrinking, so what is below it follows smoothly.
+    val openness: Map<String, Float> = sections.associate { section ->
+        val folding = section.id in folded && state.searchQuery.isEmpty()
+        section.id to key(section.id) {
+            animateFloatAsState(
+                targetValue = if (folding) 0f else 1f,
+                animationSpec = tween(360, easing = SettleEasing),
+                label = "card-open",
+            ).value
+        }
+    }
+    val cardsMoving = openness.values.any { it > 0.001f && it < 0.999f }
+
     val items = buildList<ListItem> {
         add(ListItem.Header)
         add(ListItem.Search)
@@ -254,9 +275,11 @@ internal fun ServersScreen(
                     count = section.items.size,
                     folded = isFolded,
                     testing = section.items.any { it.guid in state.testingGuids },
+                    fold = openness.getValue(section.id),
                 )
             )
-            if (!isFolded) {
+            val open = openness.getValue(section.id)
+            if (open > 0.001f) {
                 val ordered = ServersLogic.ordered(
                     items = section.items,
                     sort = state.sort,
@@ -282,10 +305,11 @@ internal fun ServersScreen(
                             index = index,
                             followsSelected = index > 0 && ordered[index - 1].guid == state.selectedGuid,
                             last = rest == 0 && index == shown - 1,
+                            fold = open,
                         )
                     )
                 }
-                if (rest > 0) add(ListItem.More(section.id, ServersLogic.nextStep(rest), rest))
+                if (rest > 0) add(ListItem.More(section.id, ServersLogic.nextStep(rest), rest, open))
             }
         }
         if (group.rows.isEmpty() && state.data != null) {
@@ -351,6 +375,9 @@ internal fun ServersScreen(
         translationX = (1f - progress) * 34.dp.toPx() * direction * sign
     }
 
+    // Rows that rank differently after a test are carried to their new places.
+    val rowsFly = state.sort == ServerSort.PING && state.searchQuery.isEmpty() && !state.doubleColumn
+
     val latestState by rememberUpdatedState(state)
     val latestGroup by rememberUpdatedState(group)
     val canReorder = group.canReorder(selectedGroupId, state.searchQuery) && state.sort == ServerSort.SUBSCRIPTION
@@ -408,16 +435,22 @@ internal fun ServersScreen(
                     span = { item -> GridItemSpan(if (item is ListItem.Server) 1 else maxLineSpan) },
                     contentType = { it::class },
                 ) { item ->
+                    // While a card opens or folds its rows change size every frame, and the rows that
+                    // carry themselves must not be moved a second time by the list.
+                    val placement = when {
+                        cardsMoving -> null
+                        item is ListItem.Server && rowsFly -> null
+                        else -> spring(
+                            dampingRatio = 0.86f,
+                            stiffness = 170f,
+                            visibilityThreshold = IntOffset.VisibilityThreshold,
+                        )
+                    }
                     val animated = Modifier.animateItem(
                         // New rows wait a moment, so the card has begun to open under them.
                         fadeInSpec = tween(300, delayMillis = 80, easing = SettleEasing),
                         fadeOutSpec = tween(140),
-                        // A soft spring: rows that rank higher float up, the others settle down.
-                        placementSpec = spring(
-                            dampingRatio = 0.86f,
-                            stiffness = 170f,
-                            visibilityThreshold = IntOffset.VisibilityThreshold,
-                        ),
+                        placementSpec = placement,
                     )
                     when (item) {
                         ListItem.Header -> Header(state, callbacks, onMenu = { showMenu = true })
@@ -454,7 +487,7 @@ internal fun ServersScreen(
                             CardHeader(
                                 card = item,
                                 refresh = state.refresh?.takeIf { it.subscriptionId == item.id }?.phase,
-                                alone = item.folded || state.doubleColumn || item.count == 0,
+                                closed = if (state.doubleColumn || item.count == 0) 1f else 1f - item.fold,
                                 modifier = sliding,
                                 onToggle = {
                                     folded = if (item.id in folded) folded - item.id else folded + item.id
@@ -470,9 +503,11 @@ internal fun ServersScreen(
                             val select = { callbacks.onAction(MainAction.SelectServer(item.server.guid)) }
                             val menu = { callbacks.onServerMenu(item.server.guid, item.profile) }
                             val row: @Composable (Modifier) -> Unit = { handle ->
+                                val foldMod = Modifier.foldedBy(item.fold)
                                 if (state.doubleColumn) {
                                     Box(
                                         handle
+                                            .then(foldMod)
                                             .then(sliding)
                                             .padding(top = 8.dp)
                                     ) {
@@ -482,7 +517,9 @@ internal fun ServersScreen(
                                     }
                                 } else {
                                     Column(
-                                        sliding
+                                        foldMod
+                                            .then(Modifier.flying(item.index, enabled = rowsFly))
+                                            .then(sliding)
                                             .anfimCardSlice(first = false, last = item.last)
                                             .then(handle)
                                     ) {
@@ -507,7 +544,7 @@ internal fun ServersScreen(
                         }
 
                         is ListItem.More -> Box(animated) {
-                            ShowMore(item, state.doubleColumn, sliding) {
+                            ShowMore(item, state.doubleColumn, sliding.foldedBy(item.fold)) {
                                 requested = HashMap(requested).apply {
                                     put(item.sectionId, (this[item.sectionId] ?: ServersLogic.PAGE_SIZE) + item.step)
                                 }
@@ -586,8 +623,8 @@ private fun Header(state: ServersScreenState, callbacks: ServersCallbacks, onMen
 private fun CardHeader(
     card: ListItem.Card,
     refresh: RefreshPhase?,
-    /** Nothing of the card follows, so all four corners are rounded. */
-    alone: Boolean,
+    /** How far the lower corners are rounded: 1 when nothing of the card follows, 0 when rows do. */
+    closed: Float,
     modifier: Modifier,
     onToggle: () -> Unit,
     callbacks: ServersCallbacks,
@@ -596,12 +633,6 @@ private fun CardHeader(
         targetValue = if (card.folded) -90f else 0f,
         animationSpec = spring(dampingRatio = 0.58f, stiffness = 240f),
         label = "arrow",
-    )
-    // The lower corners round off as the card folds, rather than all at once.
-    val closed by animateFloatAsState(
-        targetValue = if (alone) 1f else 0f,
-        animationSpec = tween(300, easing = SettleEasing),
-        label = "header-corners",
     )
     val toggleLabel = stringResource(if (card.folded) R.string.anfim_expand else R.string.anfim_collapse)
     Row(
@@ -783,4 +814,61 @@ private fun ServersMenu(
         SheetGroup(second) { close(it.onClick) }
         SheetGroup(destructive) { close(it.onClick) }
     }
+}
+
+/**
+ * A row that takes part in a card opening or folding: it is as tall, and as faint, as the card
+ * is open. A card that is wholly open adds nothing.
+ */
+private fun Modifier.foldedBy(fold: Float): Modifier =
+    if (fold >= 0.999f) this
+    else this
+        .clipToBounds()
+        .layout { measurable, constraints ->
+            val placeable = measurable.measure(constraints)
+            val height = (placeable.height * fold.coerceIn(0f, 1f)).roundToInt()
+            layout(placeable.width, height) { placeable.placeRelative(0, 0) }
+        }
+        .graphicsLayer { alpha = fold.coerceIn(0f, 1f) }
+
+private class Flight(var rank: Int) {
+    var pitch = 0f
+    var pending = 0f
+}
+
+private const val FLIGHT_LIMIT = 1400f
+
+/**
+ * When a row's rank changes it is carried from its old place to its new one instead of jumping.
+ * Rows that rise lift a little as they go. The list itself is not asked to move them.
+ */
+@Composable
+private fun Modifier.flying(rank: Int, enabled: Boolean): Modifier {
+    val flight = remember { Flight(rank) }
+    val offset = remember { Animatable(0f) }
+    val lift = remember { Animatable(0f) }
+    if (enabled && rank != flight.rank && flight.pitch > 0f) {
+        // Starts where the row was: as many rows away as its rank has changed.
+        flight.pending = ((flight.rank - rank) * flight.pitch).coerceIn(-FLIGHT_LIMIT, FLIGHT_LIMIT)
+    }
+    flight.rank = rank
+    LaunchedEffect(rank) {
+        val start = flight.pending + offset.value
+        val rises = flight.pending > 0f
+        flight.pending = 0f
+        if (start != 0f) {
+            offset.snapTo(start)
+            lift.snapTo(if (rises) 1f else 0f)
+            launch { lift.animateTo(0f, tween(640, easing = SettleEasing)) }
+            offset.animateTo(0f, spring(dampingRatio = 0.8f, stiffness = 110f))
+        }
+    }
+    return this
+        .onSizeChanged { flight.pitch = it.height.toFloat() }
+        .graphicsLayer {
+            translationY = offset.value + flight.pending
+            val scale = 1f + 0.03f * lift.value
+            scaleX = scale
+            scaleY = scale
+        }
 }

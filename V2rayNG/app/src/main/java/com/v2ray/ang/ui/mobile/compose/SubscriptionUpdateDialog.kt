@@ -1,19 +1,27 @@
 package com.v2ray.ang.ui.mobile.compose
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.handler.MmkvManager.rememberMmkvBool
+import com.v2ray.ang.ui.mobile.home.AnfimIcons
+import com.v2ray.ang.ui.mobile.home.AnfimSheet
+import com.v2ray.ang.ui.mobile.settings.SettingsGroup
+import com.v2ray.ang.ui.mobile.settings.SheetButton
+import com.v2ray.ang.ui.mobile.settings.SwitchRow
 import com.v2ray.ang.vm.SubscriptionUpdateViewModel
 
+/** What to do while subscriptions are updated, in a sheet that rises from the bottom. */
 @Composable
 fun SubscriptionUpdateDialog(
     subId: String? = null,
@@ -27,50 +35,58 @@ fun SubscriptionUpdateDialog(
     var autoRemoveInvalidAfterTest by rememberMmkvBool(AppConfig.PREF_AUTO_REMOVE_INVALID_AFTER_TEST, false)
     var autoSortAfterTest by rememberMmkvBool(AppConfig.PREF_AUTO_SORT_AFTER_TEST, false)
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.title_sub_update)) },
-        text = {
-            Column {
-                SettingsSwitchItem(
+    AnfimSheet(title = stringResource(R.string.title_sub_update), onDismiss = onDismiss) { close ->
+        SettingsGroup(
+            {
+                SwitchRow(
                     title = stringResource(R.string.title_sub_update),
                     checked = updateSubscription,
-                    onCheckedChange = { updateSubscription = it }
+                    onChange = { updateSubscription = it },
+                    iconPath = AnfimIcons.REFRESH,
                 )
-                SettingsSwitchItem(
+            },
+            {
+                SwitchRow(
                     title = stringResource(R.string.title_pref_auto_test_after_update_subscription),
-                    summary = stringResource(R.string.summary_pref_auto_test_after_update_subscription),
+                    subtitle = stringResource(R.string.summary_pref_auto_test_after_update_subscription),
                     checked = autoTestAfterUpdateSubscription,
-                    onCheckedChange = { autoTestAfterUpdateSubscription = it }
+                    onChange = { autoTestAfterUpdateSubscription = it },
+                    iconPath = AnfimIcons.GAUGE,
                 )
-                SettingsSwitchItem(
+            },
+            {
+                SwitchRow(
                     title = stringResource(R.string.title_pref_auto_remove_invalid_after_test),
-                    summary = stringResource(R.string.summary_pref_auto_remove_invalid_after_test),
+                    subtitle = stringResource(R.string.summary_pref_auto_remove_invalid_after_test),
                     checked = autoRemoveInvalidAfterTest,
+                    onChange = { autoRemoveInvalidAfterTest = it },
+                    iconPath = AnfimIcons.TRASH,
                     enabled = autoTestAfterUpdateSubscription,
-                    onCheckedChange = { autoRemoveInvalidAfterTest = it }
                 )
-                SettingsSwitchItem(
+            },
+            {
+                SwitchRow(
                     title = stringResource(R.string.title_pref_auto_sort_after_test),
-                    summary = stringResource(R.string.summary_pref_auto_sort_after_test),
+                    subtitle = stringResource(R.string.summary_pref_auto_sort_after_test),
                     checked = autoSortAfterTest,
+                    onChange = { autoSortAfterTest = it },
+                    iconPath = AnfimIcons.SWAP,
                     enabled = autoTestAfterUpdateSubscription,
-                    onCheckedChange = { autoSortAfterTest = it }
                 )
+            },
+        )
+        Row(
+            modifier = Modifier
+                .padding(top = 14.dp, bottom = 4.dp)
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            SheetButton(stringResource(R.string.action_cancel), filled = false, modifier = Modifier.weight(1f)) {
+                close {}
             }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                onDismiss()
-                updateViewModel.updateSubscriptions(subId, onLoadingStateChanged, onUpdated)
-            }) {
-                Text(text = stringResource(R.string.action_ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.action_cancel))
+            SheetButton(stringResource(R.string.action_ok), filled = true, modifier = Modifier.weight(1f)) {
+                close { updateViewModel.updateSubscriptions(subId, onLoadingStateChanged, onUpdated) }
             }
         }
-    )
+    }
 }
