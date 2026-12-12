@@ -262,6 +262,19 @@ internal fun ServersScreen(
     }
     val orderDelays: Map<String, Long> = if (testRunning) wave.value else currentOrder
 
+    // A card opens and folds by its rows growing and shrinking, so what is below it follows smoothly.
+    val openness: Map<String, Float> = sections.associate { section ->
+        val folding = section.id in folded && state.searchQuery.isEmpty()
+        section.id to key(section.id) {
+            animateFloatAsState(
+                targetValue = if (folding) 0f else 1f,
+                animationSpec = tween(360, easing = SettleEasing),
+                label = "card-open",
+            ).value
+        }
+    }
+    val cardsMoving = openness.values.any { it > 0.001f && it < 0.999f }
+
     val items = buildList<ListItem> {
         add(ListItem.Header)
         add(ListItem.Search)
