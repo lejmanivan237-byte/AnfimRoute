@@ -573,13 +573,16 @@ internal fun TextSheet(
     onSave: (String) -> Unit,
     onDismiss: () -> Unit,
     plain: Boolean = false,
+    multiline: Boolean = false,
 ) {
     AnfimSheet(title = title, onDismiss = onDismiss) { close ->
         var text by remember { mutableStateOf(value) }
         BasicTextField(
             value = text,
             onValueChange = { text = it },
-            singleLine = true,
+            singleLine = !multiline,
+            minLines = if (multiline) 3 else 1,
+            maxLines = if (multiline) 6 else 1,
             textStyle = TextStyle(fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             keyboardOptions = KeyboardOptions(

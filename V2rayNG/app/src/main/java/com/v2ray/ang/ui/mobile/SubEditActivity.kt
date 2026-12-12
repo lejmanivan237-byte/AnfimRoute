@@ -107,7 +107,7 @@ private fun intervalLabel(minutes: Long): String =
     }
 
 @Composable
-private fun ErrorNote(text: String) {
+internal fun ErrorNote(text: String) {
     Text(
         text = text,
         style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp),

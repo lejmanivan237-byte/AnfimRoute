@@ -392,7 +392,7 @@ fun SubSettingScreen(
 
 /** A round button of a subscription card, or of the page's header. */
 @Composable
-private fun SubAction(
+internal fun SubAction(
     iconPath: String,
     description: String,
     onClick: () -> Unit,

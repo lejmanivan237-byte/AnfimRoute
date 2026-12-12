@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.mobile.servers
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import androidx.compose.ui.layout.onSizeChanged
@@ -235,25 +236,31 @@ internal fun ServersScreen(
         }
     }
 
-    // While servers are being tested the order holds still, and it settles when the test is over:
-    // the rows then travel to their places in one move, instead of hopping with every result.
+    // Servers rise as soon as they have answered. Those still waiting stay below the answered
+    // ones, in their old order, and those that failed sink to the bottom. During a test the order
+    // is gathered a few times a second, so a rush of answers moves the rows in waves rather than
+    // with every single result.
     val testRunning = state.testingGuids.isNotEmpty()
-    val orderDelays: Map<String, Long>? = remember(testRunning) {
-        if (testRunning) group.rows.associate { it.guid to (state.liveDelays[it.guid] ?: it.testDelayMillis) } else null
-    }
-
-    // A card opens and folds by its rows growing and shrinking, so what is below it follows smoothly.
-    val openness: Map<String, Float> = sections.associate { section ->
-        val folding = section.id in folded && state.searchQuery.isEmpty()
-        section.id to key(section.id) {
-            animateFloatAsState(
-                targetValue = if (folding) 0f else 1f,
-                animationSpec = tween(360, easing = SettleEasing),
-                label = "card-open",
-            ).value
+    val bulkTest = state.testingGuids.size > 3
+    val currentOrder: Map<String, Long> = group.rows.associate { row ->
+        val pending = bulkTest && row.guid in state.testingGuids && row.guid !in state.liveDelays
+        row.guid to if (pending) {
+            PENDING_RANK_BASE + (if (row.testDelayMillis > 0L) row.testDelayMillis else PENDING_UNKNOWN)
+        } else {
+            state.liveDelays[row.guid] ?: row.testDelayMillis
         }
     }
-    val cardsMoving = openness.values.any { it > 0.001f && it < 0.999f }
+    val latestOrder by rememberUpdatedState(currentOrder)
+    val wave = remember(testRunning) { mutableStateOf(currentOrder) }
+    LaunchedEffect(testRunning) {
+        if (testRunning) {
+            while (true) {
+                delay(WAVE_MILLIS)
+                wave.value = latestOrder
+            }
+        }
+    }
+    val orderDelays: Map<String, Long> = if (testRunning) wave.value else currentOrder
 
     val items = buildList<ListItem> {
         add(ListItem.Header)
@@ -284,7 +291,7 @@ internal fun ServersScreen(
                     items = section.items,
                     sort = state.sort,
                     isFavorite = { it.favoriteKey() in state.favorites },
-                    delayMillis = { orderDelays?.get(it.guid) ?: state.liveDelays[it.guid] ?: it.testDelayMillis },
+                    delayMillis = { orderDelays[it.guid] ?: state.liveDelays[it.guid] ?: it.testDelayMillis },
                     name = { HomeLogic.nameWithoutFlag(it.remarks) },
                 )
                 val shown = ServersLogic.shownCount(ordered.size, requested[section.id])
@@ -872,3 +879,10 @@ private fun Modifier.flying(rank: Int, enabled: Boolean): Modifier {
             scaleY = scale
         }
 }
+
+// Rows that wait for their answer rank after every answered one; the base keeps them apart.
+private const val PENDING_RANK_BASE = 1_000_000L
+private const val PENDING_UNKNOWN = 500_000L
+
+/** How often the order is gathered while a test runs. */
+private const val WAVE_MILLIS = 380L

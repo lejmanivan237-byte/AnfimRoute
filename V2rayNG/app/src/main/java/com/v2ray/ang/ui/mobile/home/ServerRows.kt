@@ -280,9 +280,16 @@ internal fun ServerRow(
     val tint = tintColor()
     val edge = edgeColor()
     val compact = LocalAppearance.current.compact
+    // A server that did not answer fades, so it reads as out of the running.
+    val dim by animateFloatAsState(
+        targetValue = if (server.delayMillis < 0L && !testing) 0.5f else 1f,
+        animationSpec = tween(400),
+        label = "dim",
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .graphicsLayer { alpha = dim }
             .clip(innerShape())
             .background(tint.copy(alpha = tint.alpha * selection))
             .border(BorderStroke(1.5.dp, edge.copy(alpha = edge.alpha * selection)), innerShape()),

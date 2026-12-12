@@ -773,4 +773,5 @@
     <string name="anfim_subset_reset">Ayarları sıfırla</string>
     <string name="anfim_subset_reset_hint">Ad, interval və əlavə seçimlər ilkin vəziyyətə qayıdır. Link qalır.</string>
     <string name="anfim_subset_reset_message">Bu abunəliyin ayarları ilkin vəziyyətə qaytarılsın? Link qalır.</string>
+    <string name="anfim_rule_pick_server">Serverlərdən seç</string>
 </resources>

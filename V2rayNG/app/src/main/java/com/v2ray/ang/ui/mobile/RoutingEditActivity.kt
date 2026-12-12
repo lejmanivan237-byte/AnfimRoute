@@ -1,5 +1,17 @@
 package com.v2ray.ang.ui.mobile
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import com.v2ray.ang.ui.mobile.home.AnfimIcons
+import com.v2ray.ang.ui.mobile.settings.ChoiceSheet
+import com.v2ray.ang.ui.mobile.settings.Footnote
+import com.v2ray.ang.ui.mobile.settings.SettingsGroup
+import com.v2ray.ang.ui.mobile.settings.SettingsPage
+import com.v2ray.ang.ui.mobile.settings.SettingsRow
+import com.v2ray.ang.ui.mobile.settings.SheetButton
+import com.v2ray.ang.ui.mobile.settings.SwitchRow
+import com.v2ray.ang.ui.mobile.settings.TextSheet
 import android.app.Activity
 import android.os.Bundle
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -133,6 +145,9 @@ fun RoutingEditScreen(
     }
     var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
     var showOutboundDialog by rememberSaveable { mutableStateOf(false) }
+    var showNetworkSheet by rememberSaveable { mutableStateOf(false) }
+    var showOutboundSheet by rememberSaveable { mutableStateOf(false) }
+    var edit by rememberSaveable { mutableStateOf<RuleField?>(null) }
     val selectedNetwork = network.ifBlank { "tcp,udp" }
 
     val processPickerLauncher = rememberLauncherForActivityResult(
@@ -176,175 +191,265 @@ fun RoutingEditScreen(
         return rulesetItem
     }
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            AppTopBar(
-                title = stringResource(R.string.routing_settings_rule_title),
-                onBackClick = onBackClick,
-                actions = {
-                    if (position >= 0) {
-                        IconButton(onClick = { showDeleteConfirm = true }) {
-                            Icon(
-                                painterResource(R.drawable.ic_delete_24dp),
-                                contentDescription = stringResource(R.string.acc_delete)
-                            )
-                        }
-                    }
-                    IconButton(onClick = {
-                        val remarksErr = remarks.isBlank()
-                        isRemarksError = remarksErr
+    val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-                        val hasError = remarksErr
-                        if (!hasError) {
-                            onSave(buildRuleset())
-                        }
-                    }) {
-                        Icon(
-                            painterResource(R.drawable.ic_fab_check),
-                            contentDescription = stringResource(R.string.acc_save)
-                        )
-                    }
-                }
-            )
+    fun save() {
+        val remarksErr = remarks.isBlank()
+        isRemarksError = remarksErr
+        if (!remarksErr) {
+            onSave(buildRuleset())
         }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding)
-                .imePadding()
-                .verticalScroll(scrollState)
-                .verticalScrollbar(scrollState)
-                .padding(vertical = 8.dp)
-        ) {
-            FormTextField(
-                label = stringResource(R.string.sub_setting_remarks),
-                value = remarks,
-                onValueChange = { remarks = it },
-                isError = isRemarksError
-            )
-            SettingsSwitchItem(
-                title = stringResource(R.string.routing_settings_locked),
-                checked = locked,
-                onCheckedChange = { locked = it }
-            )
-            Text(
-                text = stringResource(R.string.routing_settings_tips),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            FormTextField(
-                label = stringResource(R.string.routing_settings_domain),
-                placeholder = stringResource(R.string.routing_settings_comma_tip),
-                value = domain,
-                onValueChange = { domain = it }
-            )
-            FormTextField(
-                label = stringResource(R.string.routing_settings_ip),
-                placeholder = stringResource(R.string.routing_settings_comma_tip),
-                value = ip,
-                onValueChange = { ip = it }
-            )
-            FormTextField(
-                label = stringResource(R.string.routing_settings_process),
-                placeholder = stringResource(R.string.routing_settings_comma_tip),
-                value = processText,
-                onValueChange = { processText = it },
-                enabled = canUseProcess
-            )
-            if (canUseProcess) {
-                TextButton(
-                    onClick = {
-                        val current = processText
-                            .split(",")
-                            .map { it.trim() }
-                            .filter { it.isNotEmpty() }
-                            .distinct()
-                        processPickerLauncher.launch(
-                            AppPickerActivity.createIntent(
-                                context = context,
-                                selectedPackages = current,
-                                title = processSelectTitle
-                            )
-                        )
-                    },
-                    modifier = Modifier.padding(start = 16.dp)
-                ) {
-                    Icon(
-                        painterResource(R.drawable.ic_per_apps_24dp),
-                        contentDescription = null
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(processSelectTitle)
-                }
-            }
-            FormTextField(
-                label = stringResource(R.string.routing_settings_port),
-                value = port,
-                onValueChange = { port = it }
-            )
-            FormTextField(
-                label = stringResource(R.string.routing_settings_protocol),
-                placeholder = stringResource(R.string.routing_settings_protocol_tip),
-                value = protocol,
-                onValueChange = { protocol = it }
-            )
-            FormDropdownField(
-                label = stringResource(R.string.routing_settings_network),
-                value = selectedNetwork,
-                options = ROUTING_NETWORK_OPTIONS,
-                onValueChange = { network = it }
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(end = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                FormDropdownField(
-                    label = stringResource(R.string.routing_settings_outbound_tag),
-                    placeholder = stringResource(
-                        R.string.routing_settings_outbound_tag_hint,
-                        stringResource(R.string.server_lab_remarks)
-                    ),
-                    value = outboundTag,
-                    options = BUILTIN_OUTBOUND_TAGS.toList(),
-                    onValueChange = { outboundTag = it },
-                    modifier = Modifier.weight(1f)
+    }
+
+    SettingsPage(
+        title = stringResource(R.string.routing_settings_rule_title),
+        backLabel = stringResource(R.string.routing_settings_title),
+        onBack = onBackClick,
+        bottomPadding = PaddingValues(bottom = navigationBottom + 24.dp),
+    ) {
+        SettingsGroup(
+            {
+                SettingsRow(
+                    title = stringResource(R.string.sub_setting_remarks),
+                    iconPath = AnfimIcons.TEXT,
+                    value = remarks.ifEmpty { null },
+                    onClick = { edit = RuleField.NAME },
                 )
-                IconButton(onClick = { showOutboundDialog = true }) {
-                    Icon(
-                        painterResource(R.drawable.ic_search_24dp),
-                        contentDescription = stringResource(R.string.title_file_chooser)
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(36.dp))
-            NavigationBarsSpacer()
-        }
+            },
+            {
+                SwitchRow(
+                    title = stringResource(R.string.routing_settings_locked),
+                    checked = locked,
+                    onChange = { locked = it },
+                )
+            },
+        )
+        if (isRemarksError) ErrorNote(stringResource(R.string.anfim_subset_name_required))
+        Footnote(stringResource(R.string.routing_settings_tips))
 
-        if (showDeleteConfirm) {
-            DeleteConfirmDialog(
-                message = stringResource(R.string.confirm_delete_routing_rule),
-                itemName = initial?.remarks.orEmpty(),
-                onConfirm = onDelete,
-                onDismiss = { showDeleteConfirm = false }
+        Spacer(Modifier.height(14.dp))
+        SettingsGroup(
+            {
+                SettingsRow(
+                    title = stringResource(R.string.routing_settings_domain),
+                    value = domain.ifEmpty { null },
+                    onClick = { edit = RuleField.DOMAIN },
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.routing_settings_ip),
+                    value = ip.ifEmpty { null },
+                    onClick = { edit = RuleField.IP },
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.routing_settings_process),
+                    value = processText.ifEmpty { null },
+                    enabled = canUseProcess,
+                    onClick = { edit = RuleField.PROCESS },
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.routing_settings_port),
+                    value = port.ifEmpty { null },
+                    onClick = { edit = RuleField.PORT },
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.routing_settings_protocol),
+                    value = protocol.ifEmpty { null },
+                    onClick = { edit = RuleField.PROTOCOL },
+                )
+            },
+        )
+        Footnote(stringResource(R.string.routing_settings_comma_tip))
+        if (canUseProcess) {
+            Spacer(Modifier.height(10.dp))
+            SettingsGroup(
+                {
+                    SettingsRow(
+                        title = processSelectTitle,
+                        iconPath = AnfimIcons.APPS,
+                        onClick = {
+                            val current = processText
+                                .split(",")
+                                .map { it.trim() }
+                                .filter { it.isNotEmpty() }
+                                .distinct()
+                            processPickerLauncher.launch(
+                                AppPickerActivity.createIntent(
+                                    context = context,
+                                    selectedPackages = current,
+                                    title = processSelectTitle
+                                )
+                            )
+                        },
+                    )
+                },
             )
         }
-        if (showOutboundDialog) {
-            ServerSelectListDialog(
-                title = stringResource(R.string.routing_settings_outbound_tag),
-                options = outboundSuggestions,
-                selectedOption = outboundTag,
-                onSelected = {
-                    outboundTag = it
-                    showOutboundDialog = false
+
+        Spacer(Modifier.height(14.dp))
+        SettingsGroup(
+            {
+                SettingsRow(
+                    title = stringResource(R.string.routing_settings_network),
+                    value = selectedNetwork,
+                    onClick = { showNetworkSheet = true },
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.routing_settings_outbound_tag),
+                    value = outboundTag.ifEmpty { null },
+                    onClick = { showOutboundSheet = true },
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.anfim_rule_pick_server),
+                    iconPath = AnfimIcons.SERVER,
+                    onClick = { showOutboundDialog = true },
+                )
+            },
+        )
+
+        Spacer(Modifier.height(22.dp))
+        SheetButton(
+            label = stringResource(R.string.acc_save),
+            filled = true,
+            modifier = Modifier.fillMaxWidth(),
+            onClick = ::save,
+        )
+
+        if (position >= 0) {
+            Spacer(Modifier.height(18.dp))
+            SettingsGroup(
+                {
+                    SettingsRow(
+                        title = stringResource(R.string.acc_delete),
+                        iconPath = AnfimIcons.TRASH,
+                        danger = true,
+                        onClick = { showDeleteConfirm = true },
+                        chevron = false,
+                    )
                 },
-                onDismiss = { showOutboundDialog = false }
             )
         }
     }
+
+    when (edit) {
+        RuleField.NAME -> TextSheet(
+            title = stringResource(R.string.sub_setting_remarks),
+            value = remarks,
+            numeric = false,
+            plain = true,
+            onSave = {
+                remarks = it
+                isRemarksError = false
+            },
+            onDismiss = { edit = null },
+        )
+
+        RuleField.DOMAIN -> TextSheet(
+            title = stringResource(R.string.routing_settings_domain),
+            value = domain,
+            numeric = false,
+            plain = true,
+            multiline = true,
+            onSave = { domain = it.asCommaList() },
+            onDismiss = { edit = null },
+        )
+
+        RuleField.IP -> TextSheet(
+            title = stringResource(R.string.routing_settings_ip),
+            value = ip,
+            numeric = false,
+            plain = true,
+            multiline = true,
+            onSave = { ip = it.asCommaList() },
+            onDismiss = { edit = null },
+        )
+
+        RuleField.PROCESS -> TextSheet(
+            title = stringResource(R.string.routing_settings_process),
+            value = processText,
+            numeric = false,
+            plain = true,
+            multiline = true,
+            onSave = { processText = it.asCommaList() },
+            onDismiss = { edit = null },
+        )
+
+        RuleField.PORT -> TextSheet(
+            title = stringResource(R.string.routing_settings_port),
+            value = port,
+            numeric = false,
+            plain = true,
+            onSave = { port = it },
+            onDismiss = { edit = null },
+        )
+
+        RuleField.PROTOCOL -> TextSheet(
+            title = stringResource(R.string.routing_settings_protocol),
+            value = protocol,
+            numeric = false,
+            plain = true,
+            onSave = { protocol = it.asCommaList() },
+            onDismiss = { edit = null },
+        )
+
+        null -> Unit
+    }
+
+    if (showNetworkSheet) {
+        ChoiceSheet(
+            title = stringResource(R.string.routing_settings_network),
+            options = ROUTING_NETWORK_OPTIONS.map { it to it },
+            selected = selectedNetwork,
+            onPick = { network = it },
+            onDismiss = { showNetworkSheet = false },
+        )
+    }
+    if (showOutboundSheet) {
+        val tags = (BUILTIN_OUTBOUND_TAGS.toList() + outboundTag).filter { it.isNotEmpty() }.distinct()
+        ChoiceSheet(
+            title = stringResource(R.string.routing_settings_outbound_tag),
+            options = tags.map { it to it },
+            selected = outboundTag,
+            onPick = { outboundTag = it },
+            onDismiss = { showOutboundSheet = false },
+        )
+    }
+    if (showDeleteConfirm) {
+        DeleteConfirmDialog(
+            message = stringResource(R.string.confirm_delete_routing_rule),
+            itemName = initial?.remarks.orEmpty(),
+            onConfirm = onDelete,
+            onDismiss = { showDeleteConfirm = false }
+        )
+    }
+    if (showOutboundDialog) {
+        ServerSelectListDialog(
+            title = stringResource(R.string.routing_settings_outbound_tag),
+            options = outboundSuggestions,
+            selectedOption = outboundTag,
+            onSelected = {
+                outboundTag = it
+                showOutboundDialog = false
+            },
+            onDismiss = { showOutboundDialog = false }
+        )
+    }
 }
+
+/** The fields of a rule that are edited in a sheet of their own. */
+private enum class RuleField { NAME, DOMAIN, IP, PROCESS, PORT, PROTOCOL }
+
+/** A list typed over several lines reads as one separated by commas. */
+private fun String.asCommaList(): String =
+    split('\n').map { it.trim() }.filter { it.isNotEmpty() }.joinToString(",")
