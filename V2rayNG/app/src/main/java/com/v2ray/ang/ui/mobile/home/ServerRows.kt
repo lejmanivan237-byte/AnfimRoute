@@ -1,5 +1,8 @@
 package com.v2ray.ang.ui.mobile.home
 
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -286,13 +289,35 @@ internal fun ServerRow(
         animationSpec = tween(400),
         label = "dim",
     )
+    // When the answer arrives a soft light runs across the row.
+    val sweepHistory = remember { PingHistory() }
+    val sweep = remember(testing) { Animatable(if (!testing && sweepHistory.measured) 0f else 1f) }
+    LaunchedEffect(sweep) {
+        sweepHistory.measured = testing
+        if (sweep.value < 1f) sweep.animateTo(1f, tween(780, easing = LinearOutSlowInEasing))
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .graphicsLayer { alpha = dim }
             .clip(innerShape())
             .background(tint.copy(alpha = tint.alpha * selection))
-            .border(BorderStroke(1.5.dp, edge.copy(alpha = edge.alpha * selection)), innerShape()),
+            .border(BorderStroke(1.5.dp, edge.copy(alpha = edge.alpha * selection)), innerShape())
+            .drawWithContent {
+                drawContent()
+                val progress = sweep.value
+                if (progress < 1f) {
+                    val reach = 140.dp.toPx()
+                    val x = -reach + (size.width + reach * 2f) * progress
+                    drawRect(
+                        brush = Brush.horizontalGradient(
+                            colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.10f), Color.Transparent),
+                            startX = x - reach,
+                            endX = x + reach,
+                        ),
+                    )
+                }
+            },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
@@ -484,9 +509,15 @@ private fun Ping(delayMillis: Long, testing: Boolean) {
         if (testing) {
             Equalizer()
         } else {
+            // The figure counts up to the answer as it lands.
+            val shown = if (delayMillis > 0L && land.value < 1f) {
+                maxOf(1L, (delayMillis * land.value).toLong())
+            } else {
+                delayMillis
+            }
             Text(
                 text = when {
-                    delayMillis > 0L -> stringResource(R.string.server_test_delay_value, delayMillis)
+                    delayMillis > 0L -> stringResource(R.string.server_test_delay_value, shown)
                     delayMillis < 0L -> "—"
                     else -> stringResource(R.string.anfim_not_tested)
                 },

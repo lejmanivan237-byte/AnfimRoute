@@ -1,5 +1,7 @@
 package com.v2ray.ang.ui.mobile.servers
 
+import androidx.compose.runtime.mutableFloatStateOf
+import android.os.SystemClock
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -242,10 +244,12 @@ internal fun ServersScreen(
     // with every single result.
     val testRunning = state.testingGuids.isNotEmpty()
     val bulkTest = state.testingGuids.size > 3
+    val places = remember { PlaceMemory() }
     val currentOrder: Map<String, Long> = group.rows.associate { row ->
         val pending = bulkTest && row.guid in state.testingGuids && row.guid !in state.liveDelays
         row.guid to if (pending) {
-            PENDING_RANK_BASE + (if (row.testDelayMillis > 0L) row.testDelayMillis else PENDING_UNKNOWN)
+            // A row that is still waiting stays where it stood before the test began.
+            PENDING_RANK_BASE + (places.settled[row.guid] ?: PENDING_UNKNOWN_RANK).toLong()
         } else {
             state.liveDelays[row.guid] ?: row.testDelayMillis
         }
@@ -275,6 +279,7 @@ internal fun ServersScreen(
     }
     val cardsMoving = openness.values.any { it > 0.001f && it < 0.999f }
 
+    val newRanks = HashMap<String, Int>()
     val items = buildList<ListItem> {
         add(ListItem.Header)
         add(ListItem.Search)
@@ -307,6 +312,7 @@ internal fun ServersScreen(
                     delayMillis = { orderDelays[it.guid] ?: state.liveDelays[it.guid] ?: it.testDelayMillis },
                     name = { HomeLogic.nameWithoutFlag(it.remarks) },
                 )
+                ordered.forEachIndexed { rank, row -> newRanks[row.guid] = rank }
                 val shown = ServersLogic.shownCount(ordered.size, requested[section.id])
                 val rest = ordered.size - shown
                 ordered.take(shown).forEachIndexed { index, row ->
@@ -397,6 +403,21 @@ internal fun ServersScreen(
 
     // Rows that rank differently after a test are carried to their new places.
     val rowsFly = state.sort == ServerSort.PING && state.searchQuery.isEmpty() && !state.doubleColumn
+
+    // Where each server stood before the order last changed: a row that has come into view from
+    // somewhere else flies in from there. A change of group or filter is not a flight.
+    val scopeKey = "$selectedGroupId|${state.chip}"
+    if (places.scope != scopeKey) {
+        places.scope = scopeKey
+        places.calmUntil = SystemClock.uptimeMillis() + 700L
+        places.before = emptyMap()
+        places.current = newRanks
+    } else if (newRanks != places.current) {
+        places.before = places.current
+        places.current = newRanks
+        places.changedAt = SystemClock.uptimeMillis()
+    }
+    if (!testRunning) places.settled = newRanks
 
     val latestState by rememberUpdatedState(state)
     val latestGroup by rememberUpdatedState(group)
@@ -538,7 +559,14 @@ internal fun ServersScreen(
                                 } else {
                                     Column(
                                         foldMod
-                                            .then(Modifier.flying(item.index, enabled = rowsFly))
+                                            .then(
+                                                Modifier.flying(
+                                                    rank = item.index,
+                                                    fromRank = places.recentRankOf(item.server.guid),
+                                                    enabled = rowsFly && places.calm(),
+                                                    places = places,
+                                                )
+                                            )
                                             .then(sliding)
                                             .anfimCardSlice(first = false, last = item.last)
                                             .then(handle)
@@ -851,40 +879,69 @@ private fun Modifier.foldedBy(fold: Float): Modifier =
         }
         .graphicsLayer { alpha = fold.coerceIn(0f, 1f) }
 
-private class Flight(var rank: Int) {
-    var pitch = 0f
-    var pending = 0f
+/** Where servers stood before the order last changed, and how tall a row is. */
+private class PlaceMemory {
+    var scope = ""
+    var current: Map<String, Int> = emptyMap()
+    var before: Map<String, Int> = emptyMap()
+    var changedAt = 0L
+    var calmUntil = 0L
+
+    /** The ranks of the last time no test was running: what a waiting row keeps during a test. */
+    var settled: Map<String, Int> = emptyMap()
+    var pitch = 150f
+
+    /** Where a row stood just before the order changed, if that was a moment ago. */
+    fun recentRankOf(guid: String): Int? =
+        if (SystemClock.uptimeMillis() - changedAt < RECENT_CHANGE_MILLIS) before[guid] else null
+
+    fun calm(): Boolean = SystemClock.uptimeMillis() >= calmUntil
 }
 
-private const val FLIGHT_LIMIT = 1400f
+private class Flight(var rank: Int) {
+    var pitch = 0f
+    var pending by mutableFloatStateOf(0f)
+}
+
+private const val FLIGHT_LIMIT = 1800f
+private const val FLIGHT_STAGGER_MILLIS = 26L
+private const val FLIGHT_STAGGER_LIMIT_MILLIS = 420L
+private const val RECENT_CHANGE_MILLIS = 1500L
 
 /**
  * When a row's rank changes it is carried from its old place to its new one instead of jumping.
- * Rows that rise lift a little as they go. The list itself is not asked to move them.
+ * A row that comes into view from elsewhere starts from its old rank, so one that rose from far
+ * below flies up from the edge of the screen. Rows set off one after another, the highest first,
+ * and those that rise lift a little as they go. The list itself is not asked to move them.
  */
 @Composable
-private fun Modifier.flying(rank: Int, enabled: Boolean): Modifier {
-    val flight = remember { Flight(rank) }
+private fun Modifier.flying(rank: Int, fromRank: Int?, enabled: Boolean, places: PlaceMemory): Modifier {
+    val flight = remember { Flight(if (enabled && fromRank != null) fromRank else rank) }
     val offset = remember { Animatable(0f) }
     val lift = remember { Animatable(0f) }
-    if (enabled && rank != flight.rank && flight.pitch > 0f) {
+    if (enabled && rank != flight.rank) {
         // Starts where the row was: as many rows away as its rank has changed.
-        flight.pending = ((flight.rank - rank) * flight.pitch).coerceIn(-FLIGHT_LIMIT, FLIGHT_LIMIT)
+        val pitch = if (flight.pitch > 0f) flight.pitch else places.pitch
+        flight.pending = ((flight.rank - rank) * pitch).coerceIn(-FLIGHT_LIMIT, FLIGHT_LIMIT)
     }
     flight.rank = rank
     LaunchedEffect(rank) {
         val start = flight.pending + offset.value
-        val rises = flight.pending > 0f
+        val rises = start > 0f
         flight.pending = 0f
         if (start != 0f) {
             offset.snapTo(start)
             lift.snapTo(if (rises) 1f else 0f)
-            launch { lift.animateTo(0f, tween(640, easing = SettleEasing)) }
-            offset.animateTo(0f, spring(dampingRatio = 0.8f, stiffness = 110f))
+            delay((rank * FLIGHT_STAGGER_MILLIS).coerceAtMost(FLIGHT_STAGGER_LIMIT_MILLIS))
+            launch { lift.animateTo(0f, tween(720, easing = SettleEasing)) }
+            offset.animateTo(0f, spring(dampingRatio = 0.82f, stiffness = 90f))
         }
     }
     return this
-        .onSizeChanged { flight.pitch = it.height.toFloat() }
+        .onSizeChanged { size ->
+            flight.pitch = size.height.toFloat()
+            places.pitch = size.height.toFloat()
+        }
         .graphicsLayer {
             translationY = offset.value + flight.pending
             val scale = 1f + 0.03f * lift.value
@@ -895,7 +952,7 @@ private fun Modifier.flying(rank: Int, enabled: Boolean): Modifier {
 
 // Rows that wait for their answer rank after every answered one; the base keeps them apart.
 private const val PENDING_RANK_BASE = 1_000_000L
-private const val PENDING_UNKNOWN = 500_000L
+private const val PENDING_UNKNOWN_RANK = 100_000
 
 /** How often the order is gathered while a test runs. */
 private const val WAVE_MILLIS = 380L
