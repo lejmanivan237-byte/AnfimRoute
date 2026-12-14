@@ -1,5 +1,17 @@
 package com.v2ray.ang.ui.mobile
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import com.v2ray.ang.ui.mobile.home.AnfimIcons
+import com.v2ray.ang.ui.mobile.settings.SettingsGroup
+import com.v2ray.ang.ui.mobile.settings.SettingsPage
+import com.v2ray.ang.ui.mobile.settings.SettingsRow
+import com.v2ray.ang.ui.mobile.settings.SheetButton
+import com.v2ray.ang.ui.mobile.settings.TextSheet
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Column
@@ -103,6 +115,9 @@ class UserAssetUrlActivity : BaseComponentActivity() {
     }
 }
 
+/** The fields of a resource that are edited in a sheet of their own. */
+private enum class AssetField { NAME, URL }
+
 @Composable
 fun UserAssetUrlScreen(
     editAssetId: String,
@@ -117,66 +132,95 @@ fun UserAssetUrlScreen(
     var url by rememberSaveable(editAssetId, initialUrl) { mutableStateOf(initialUrl) }
     var isUrlError by rememberSaveable(editAssetId) { mutableStateOf(false) }
     var showDeleteConfirm by rememberSaveable(editAssetId) { mutableStateOf(false) }
+    var edit by rememberSaveable { mutableStateOf<AssetField?>(null) }
+    val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            AppTopBar(
-                title = stringResource(R.string.title_user_asset_add_url),
-                onBackClick = onBackClick,
-                actions = {
-                    if (editAssetId.isNotEmpty()) {
-                        IconButton(onClick = { showDeleteConfirm = true }) {
-                            Icon(
-                                painterResource(R.drawable.ic_delete_24dp),
-                                contentDescription = stringResource(R.string.acc_delete)
-                            )
-                        }
-                    }
-                    IconButton(onClick = {
-                        val remarksErr = remarks.isBlank()
-                        val urlErr = url.isBlank()
+    fun save() {
+        val remarksErr = remarks.isBlank()
+        val urlErr = url.isBlank()
+        isRemarksError = remarksErr
+        isUrlError = urlErr
+        if (!(remarksErr || urlErr)) {
+            onSave(remarks, url)
+        }
+    }
 
-                        isRemarksError = remarksErr
-                        isUrlError = urlErr
+    SettingsPage(
+        title = stringResource(R.string.title_user_asset_add_url),
+        backLabel = stringResource(R.string.title_user_asset_setting),
+        onBack = onBackClick,
+        bottomPadding = PaddingValues(bottom = navigationBottom + 24.dp),
+    ) {
+        SettingsGroup(
+            {
+                SettingsRow(
+                    title = stringResource(R.string.sub_setting_remarks),
+                    iconPath = AnfimIcons.TEXT,
+                    value = remarks.ifEmpty { null },
+                    onClick = { edit = AssetField.NAME },
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.title_url),
+                    iconPath = AnfimIcons.CLOUD,
+                    value = url.ifEmpty { null },
+                    onClick = { edit = AssetField.URL },
+                )
+            },
+        )
+        if (isRemarksError) ErrorNote(stringResource(R.string.anfim_subset_name_required))
+        if (isUrlError) ErrorNote(stringResource(R.string.toast_invalid_url))
 
-                        val hasError = remarksErr || urlErr
-                        if (!hasError) {
-                            onSave(remarks, url)
-                        }
-                    }) {
-                        Icon(
-                            painterResource(R.drawable.ic_fab_check),
-                            contentDescription = stringResource(R.string.acc_save)
-                        )
-                    }
-                }
+        Spacer(Modifier.height(22.dp))
+        SheetButton(
+            label = stringResource(R.string.acc_save),
+            filled = true,
+            modifier = Modifier.fillMaxWidth(),
+            onClick = ::save,
+        )
+
+        if (editAssetId.isNotEmpty()) {
+            Spacer(Modifier.height(18.dp))
+            SettingsGroup(
+                {
+                    SettingsRow(
+                        title = stringResource(R.string.acc_delete),
+                        iconPath = AnfimIcons.TRASH,
+                        danger = true,
+                        onClick = { showDeleteConfirm = true },
+                        chevron = false,
+                    )
+                },
             )
         }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding)
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(vertical = 8.dp)
-        ) {
-            FormTextField(
-                label = stringResource(R.string.sub_setting_remarks),
-                value = remarks,
-                onValueChange = { remarks = it },
-                isError = isRemarksError
-            )
-            FormTextField(
-                label = stringResource(R.string.title_url),
-                value = url,
-                onValueChange = { url = it },
-                isError = isUrlError
-            )
-            NavigationBarsSpacer()
-        }
+    }
+
+    when (edit) {
+        AssetField.NAME -> TextSheet(
+            title = stringResource(R.string.sub_setting_remarks),
+            value = remarks,
+            numeric = false,
+            plain = true,
+            onSave = {
+                remarks = it
+                isRemarksError = false
+            },
+            onDismiss = { edit = null },
+        )
+
+        AssetField.URL -> TextSheet(
+            title = stringResource(R.string.title_url),
+            value = url,
+            numeric = false,
+            onSave = {
+                url = it
+                isUrlError = false
+            },
+            onDismiss = { edit = null },
+        )
+
+        null -> Unit
     }
 
     if (showDeleteConfirm) {

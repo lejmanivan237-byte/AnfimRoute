@@ -1,5 +1,9 @@
 package com.v2ray.ang.ui.mobile
 
+import com.v2ray.ang.ui.mobile.home.AnfimIcons
+import com.v2ray.ang.ui.mobile.settings.Footnote
+import com.v2ray.ang.ui.mobile.settings.SettingsGroup
+import com.v2ray.ang.ui.mobile.settings.SwitchRow
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.annotation.StringRes
@@ -117,162 +121,57 @@ fun PerAppProxyScreen(
     onImportProxyApp: () -> Unit,
     onExportProxyApp: () -> Unit
 ) {
-    var showSearch by rememberSaveable { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
-    var showInfoDialog by rememberSaveable { mutableStateOf(false) }
-    val onInfoClick = { showInfoDialog = true }
-    val listState = rememberLazyListState()
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            AppTopBar(
-                title = stringResource(R.string.per_app_proxy_settings),
-                onBackClick = onBackClick,
-                isLoading = isLoading,
-                isSearchActive = showSearch,
-                searchQuery = searchQuery,
-                onSearchQueryChange = { query ->
-                    onSearch(query)
-                },
-                onSearchClose = {
-                    onSearch("")
-                    showSearch = false
-                },
-                searchPlaceholder = stringResource(R.string.menu_item_search),
-                actions = {
-                    if (!showSearch) {
-                        IconButton(onClick = { showSearch = true }) {
-                            Icon(
-                                painterResource(R.drawable.ic_search_24dp),
-                                contentDescription = stringResource(R.string.acc_search)
-                            )
-                        }
-                    }
-                    Box {
-                        IconButton(onClick = { showMenu = true }) {
-                            Icon(
-                                painterResource(R.drawable.ic_more_vert_24dp),
-                                contentDescription = stringResource(R.string.acc_more)
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = showMenu,
-                            onDismissRequest = { showMenu = false },
-                            containerColor = MaterialTheme.colorScheme.surface
-                        ) {
-                            AppDropdownMenuItems(PerAppMenuAction.entries, { it.labelRes }) { action ->
-                                showMenu = false
-                                when (action) {
-                                    PerAppMenuAction.SelectAll -> onSelectAll()
-                                    PerAppMenuAction.InvertSelection -> onInvertSelection()
-                                    PerAppMenuAction.SelectProxyApps -> onSelectProxyAuto()
-                                    PerAppMenuAction.ImportSelection -> onImportProxyApp()
-                                    PerAppMenuAction.ExportSelection -> onExportProxyApp()
-                                }
-                            }
-                        }
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.surface
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.per_app_proxy_settings_enable),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Switch(
-                            checked = perAppProxyEnabled,
-                            modifier = Modifier.scale(0.65f),
-                            onCheckedChange = onPerAppProxyChanged,
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = MaterialTheme.colorScheme.onSecondary,
-                                checkedTrackColor = MaterialTheme.colorScheme.secondary
-                            )
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.switch_bypass_apps_mode),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Switch(
-                            checked = bypassApps,
-                            modifier = Modifier.scale(0.65f),
-                            onCheckedChange = onBypassAppsChanged,
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = MaterialTheme.colorScheme.onSecondary,
-                                checkedTrackColor = MaterialTheme.colorScheme.secondary
-                            )
-                        )
-                    }
-                    IconButton(onClick = onInfoClick) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_about_24dp),
-                            contentDescription = stringResource(R.string.acc_per_app_proxy_information),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-            AppDivider()
-
-            LazyColumn(
-                state = listState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScrollbar(listState),
-                contentPadding = NavigationBarsBottomPadding()
-            ) {
-                items(items = apps, key = { it.packageName }) { app ->
-                    val checked = blacklist.contains(app.packageName)
-                    AppListItem(
-                        appName = app.appName,
-                        packageName = app.packageName,
-                        icon = null,
-                        checked = checked,
-                        onCheckedChange = { onToggleApp(app.packageName) }
+    AppListPage(
+        title = stringResource(R.string.per_app_proxy_settings),
+        backLabel = stringResource(R.string.title_settings),
+        onBack = onBackClick,
+        isLoading = isLoading,
+        apps = apps,
+        searchQuery = searchQuery,
+        onSearch = onSearch,
+        isChecked = { blacklist.contains(it) },
+        onToggle = onToggleApp,
+        onMenu = { showMenu = true },
+        header = {
+            SettingsGroup(
+                {
+                    SwitchRow(
+                        title = stringResource(R.string.per_app_proxy_settings_enable),
+                        checked = perAppProxyEnabled,
+                        onChange = onPerAppProxyChanged,
+                        iconPath = AnfimIcons.APPS,
                     )
-                    ItemDivider()
-                }
-            }
-        }
-    }
+                },
+                {
+                    SwitchRow(
+                        title = stringResource(R.string.switch_bypass_apps_mode),
+                        checked = bypassApps,
+                        onChange = onBypassAppsChanged,
+                        iconPath = AnfimIcons.SWAP,
+                    )
+                },
+            )
+            Footnote(stringResource(R.string.summary_pref_per_app_proxy))
+        },
+    )
 
-    if (showInfoDialog) {
-        ConfirmDialog(
-            message = stringResource(R.string.summary_pref_per_app_proxy),
-            dismissText = null,
-            onConfirm = {},
-            onDismiss = { showInfoDialog = false },
+    if (showMenu) {
+        ActionSheet(
+            title = stringResource(R.string.per_app_proxy_settings),
+            actions = PerAppMenuAction.entries.map { action ->
+                SheetAction(stringResource(action.labelRes)) {
+                    when (action) {
+                        PerAppMenuAction.SelectAll -> onSelectAll()
+                        PerAppMenuAction.InvertSelection -> onInvertSelection()
+                        PerAppMenuAction.SelectProxyApps -> onSelectProxyAuto()
+                        PerAppMenuAction.ImportSelection -> onImportProxyApp()
+                        PerAppMenuAction.ExportSelection -> onExportProxyApp()
+                    }
+                }
+            },
+            onDismiss = { showMenu = false },
         )
     }
 }

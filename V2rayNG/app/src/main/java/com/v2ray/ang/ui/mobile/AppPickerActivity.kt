@@ -121,80 +121,33 @@ fun AppPickerScreen(
     onSelectAll: () -> Unit,
     onInvertSelection: () -> Unit
 ) {
-    var showSearch by rememberSaveable { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
-    val listState = rememberLazyListState()
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            AppTopBar(
-                title = title,
-                onBackClick = onBackClick,
-                isLoading = isLoading,
-                isSearchActive = showSearch,
-                searchQuery = searchQuery,
-                onSearchQueryChange = { query ->
-                    onSearch(query)
-                },
-                onSearchClose = {
-                    onSearch("")
-                    showSearch = false
-                },
-                searchPlaceholder = stringResource(R.string.menu_item_search),
-                actions = {
-                    if (!showSearch) {
-                        IconButton(onClick = { showSearch = true }) {
-                            Icon(
-                                painterResource(R.drawable.ic_search_24dp),
-                                contentDescription = stringResource(R.string.acc_search)
-                            )
-                        }
-                    }
-                    Box {
-                        IconButton(onClick = { showMenu = true }) {
-                            Icon(
-                                painterResource(R.drawable.ic_more_vert_24dp),
-                                contentDescription = null
-                            )
-                        }
-                        DropdownMenu(
-                            expanded = showMenu,
-                            onDismissRequest = { showMenu = false },
-                            containerColor = MaterialTheme.colorScheme.surface
-                        ) {
-                            AppDropdownMenuItems(AppPickerMenuAction.entries, { it.labelRes }) { action ->
-                                showMenu = false
-                                when (action) {
-                                    AppPickerMenuAction.SelectAll -> onSelectAll()
-                                    AppPickerMenuAction.InvertSelection -> onInvertSelection()
-                                }
-                            }
-                        }
+    AppListPage(
+        title = title,
+        backLabel = stringResource(R.string.title_settings),
+        onBack = onBackClick,
+        isLoading = isLoading,
+        apps = apps,
+        searchQuery = searchQuery,
+        onSearch = onSearch,
+        isChecked = { selectedPackages.contains(it) },
+        onToggle = onToggleApp,
+        onMenu = { showMenu = true },
+    )
+
+    if (showMenu) {
+        ActionSheet(
+            title = title,
+            actions = AppPickerMenuAction.entries.map { action ->
+                SheetAction(stringResource(action.labelRes)) {
+                    when (action) {
+                        AppPickerMenuAction.SelectAll -> onSelectAll()
+                        AppPickerMenuAction.InvertSelection -> onInvertSelection()
                     }
                 }
-            )
-        }
-    ) { innerPadding ->
-        LazyColumn(
-            state = listState,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScrollbar(listState),
-            contentPadding = NavigationBarsBottomPadding()
-        ) {
-            items(items = apps, key = { it.packageName }) { app ->
-                val checked = selectedPackages.contains(app.packageName)
-                AppListItem(
-                    appName = app.appName,
-                    packageName = app.packageName,
-                    icon = null,
-                    checked = checked,
-                    onCheckedChange = { onToggleApp(app.packageName) }
-                )
-                ItemDivider()
-            }
-        }
+            },
+            onDismiss = { showMenu = false },
+        )
     }
 }

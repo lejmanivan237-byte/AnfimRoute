@@ -1,5 +1,26 @@
 package com.v2ray.ang.ui.mobile
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.v2ray.ang.ui.mobile.home.AnfimBackground
+import com.v2ray.ang.ui.mobile.home.AnfimIcons
+import com.v2ray.ang.ui.mobile.home.anfimCard
+import com.v2ray.ang.ui.mobile.home.subColor
+import com.v2ray.ang.ui.mobile.settings.BackLink
+import com.v2ray.ang.ui.mobile.settings.ChoiceSheet
+import com.v2ray.ang.ui.mobile.settings.SectionHeader
+import com.v2ray.ang.ui.mobile.settings.SettingsGroup
+import com.v2ray.ang.ui.mobile.settings.SettingsRow
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -211,85 +232,115 @@ internal fun UserAssetScreen(
     onRemoveAsset: (String, String) -> Unit
 ) {
     var showAddMenu by remember { mutableStateOf(false) }
+    var showSourceSheet by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<AssetDeleteTarget?>(null) }
     val listState = rememberLazyListState()
+    val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            AppTopBar(
-                title = stringResource(R.string.title_user_asset_setting),
-                onBackClick = onBackClick,
-                isLoading = isLoading,
-                actions = {
-                    Box(modifier = Modifier.wrapContentSize(Alignment.TopEnd)) {
-                        IconButton(onClick = { showAddMenu = true }) {
-                            Icon(painterResource(R.drawable.ic_add_24dp), contentDescription = stringResource(R.string.acc_add_asset))
-                        }
-                        DropdownMenu(
-                            expanded = showAddMenu,
-                            onDismissRequest = { showAddMenu = false },
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            offset = DpOffset(x = 0.dp, y = 0.dp),
-                            modifier = Modifier.wrapContentWidth(Alignment.End)
-                        ) {
-                            AppDropdownMenuItems(AddAssetMenuAction.entries, { it.labelRes }) { action ->
-                                showAddMenu = false
-                                when (action) {
-                                    AddAssetMenuAction.File -> onAddFileClick()
-                                    AddAssetMenuAction.Url -> onAddUrlClick()
-                                    AddAssetMenuAction.QRCode -> onAddQrcodeClick()
-                                }
-                            }
-                        }
-                    }
-                    IconButton(onClick = onDownloadClick) {
-                        Icon(painterResource(R.drawable.ic_cloud_download_24dp), contentDescription = stringResource(R.string.acc_download_file))
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
-        LazyColumn(
-            state = listState,
+    AnfimBackground(connected = false) {
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScrollbar(listState),
-            contentPadding = NavigationBarsBottomPadding()
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            item(key = "geo_source") {
-                SettingsListItem(
-                    title = stringResource(R.string.asset_geo_files_sources),
-                    entries = geoFilesSourcesList,
-                    values = geoFilesSourcesList,
-                    selectedValue = geoFilesSource,
-                    onSelected = { onGeoSourceSelected(it) }
-                )
-            }
-            item {
-                Text(
-                    text = stringResource(R.string.title_user_asset_setting),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(16.dp)
-                )
-            }
-            itemsIndexed(items = uiState.assets, key = { _, item -> item.guid }) { _, item ->
-                UserAssetItem(
-                    item = item,
-                    fileMetadata = uiState.fileMetadata[item.guid],
-                    isDownloading = uiState.downloadingItem == item.assetUrl.remarks,
-                    onEdit = { onEditAsset(item.guid) },
-                    onDeleteClick = {
-                        deleteTarget = AssetDeleteTarget(item.guid, item.assetUrl.remarks)
+            Column(
+                Modifier
+                    .widthIn(max = 480.dp)
+                    .fillMaxSize()
+            ) {
+                BackLink(stringResource(R.string.title_settings), onBackClick)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 4.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.title_user_asset_setting),
+                        style = TextStyle(fontSize = 25.6.sp, fontWeight = FontWeight(750), letterSpacing = (-0.03).em),
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    SubAction(
+                        iconPath = AnfimIcons.CLOUD,
+                        description = stringResource(R.string.acc_download_file),
+                        onClick = onDownloadClick,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    SubAction(
+                        iconPath = AnfimIcons.PLUS,
+                        description = stringResource(R.string.acc_add_asset),
+                        onClick = { showAddMenu = true },
+                    )
+                }
+                if (isLoading) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = navigationBottom + 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    item(key = "geo_source") {
+                        SettingsGroup(
+                            {
+                                SettingsRow(
+                                    title = stringResource(R.string.asset_geo_files_sources),
+                                    value = geoFilesSource.ifEmpty { null },
+                                    iconPath = AnfimIcons.GLOBE,
+                                    onClick = { showSourceSheet = true },
+                                )
+                            },
+                        )
                     }
-                )
-                ItemDivider()
+                    item(key = "assets_title") {
+                        SectionHeader(stringResource(R.string.title_user_asset_setting))
+                    }
+                    itemsIndexed(items = uiState.assets, key = { _, item -> item.guid }) { _, item ->
+                        UserAssetItem(
+                            item = item,
+                            fileMetadata = uiState.fileMetadata[item.guid],
+                            isDownloading = uiState.downloadingItem == item.assetUrl.remarks,
+                            onEdit = { onEditAsset(item.guid) },
+                            onDeleteClick = {
+                                deleteTarget = AssetDeleteTarget(item.guid, item.assetUrl.remarks)
+                            }
+                        )
+                    }
+                }
             }
         }
     }
 
-
+    if (showAddMenu) {
+        ActionSheet(
+            title = stringResource(R.string.acc_add_asset),
+            actions = AddAssetMenuAction.entries.map { action ->
+                SheetAction(stringResource(action.labelRes)) {
+                    when (action) {
+                        AddAssetMenuAction.File -> onAddFileClick()
+                        AddAssetMenuAction.Url -> onAddUrlClick()
+                        AddAssetMenuAction.QRCode -> onAddQrcodeClick()
+                    }
+                }
+            },
+            onDismiss = { showAddMenu = false },
+        )
+    }
+    if (showSourceSheet) {
+        ChoiceSheet(
+            title = stringResource(R.string.asset_geo_files_sources),
+            options = geoFilesSourcesList.map { it to it },
+            selected = geoFilesSource,
+            onPick = onGeoSourceSelected,
+            onDismiss = { showSourceSheet = false },
+        )
+    }
     deleteTarget?.let { asset ->
         DeleteConfirmDialog(
             message = stringResource(R.string.confirm_delete_asset_file),
@@ -303,6 +354,7 @@ internal fun UserAssetScreen(
     }
 }
 
+/** One resource file: its name, size and date, and the buttons to edit or remove it. */
 @Composable
 private fun UserAssetItem(
     item: AssetUrlCache,
@@ -327,51 +379,47 @@ private fun UserAssetItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp),
+            .anfimCard()
+            .padding(start = 16.dp, end = 10.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(8.dp)
-        ) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = item.assetUrl.remarks,
-                style = MaterialTheme.typography.bodyLarge,
+                style = TextStyle(fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = propertiesText,
-                style = MaterialTheme.typography.bodySmall,
+                style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp),
+                color = subColor(),
                 maxLines = 1,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                modifier = Modifier.padding(top = 3.dp),
             )
             if (isDownloading) {
-                Spacer(modifier = Modifier.height(4.dp))
                 LinearProgressIndicator(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 2.dp),
-                    color = MaterialTheme.colorScheme.secondary
+                        .padding(top = 8.dp),
                 )
             }
         }
-        if (showEditButton) {
-            IconButton(onClick = onEdit) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_edit_24dp),
-                    contentDescription = stringResource(R.string.acc_edit),
-                    modifier = Modifier.size(24.dp)
+        Spacer(Modifier.width(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (showEditButton) {
+                SubAction(
+                    iconPath = AnfimIcons.SLIDERS,
+                    description = stringResource(R.string.acc_edit),
+                    onClick = onEdit,
                 )
             }
-        }
-        IconButton(onClick = onDeleteClick) {
-            Icon(
-                painter = painterResource(R.drawable.ic_delete_24dp),
-                contentDescription = stringResource(R.string.acc_delete),
-                modifier = Modifier.size(24.dp)
+            SubAction(
+                iconPath = AnfimIcons.TRASH,
+                description = stringResource(R.string.acc_delete),
+                danger = true,
+                onClick = onDeleteClick,
             )
         }
     }

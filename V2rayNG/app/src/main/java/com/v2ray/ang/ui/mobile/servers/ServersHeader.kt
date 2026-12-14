@@ -306,7 +306,11 @@ private fun GaugeTool(running: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-internal fun ServersSearch(query: String, onQueryChange: (String) -> Unit) {
+internal fun ServersSearch(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    placeholder: String = stringResource(R.string.anfim_search_hint),
+) {
     // The field keeps its own text: the stored query comes back a frame later.
     var text by remember { mutableStateOf(query) }
     LaunchedEffect(query) { if (query != text) text = query }
@@ -317,7 +321,6 @@ internal fun ServersSearch(query: String, onQueryChange: (String) -> Unit) {
         label = "search-outline",
     )
     val focus = LocalFocusManager.current
-    val placeholder = stringResource(R.string.anfim_search_hint)
     val textStyle = TextStyle(fontSize = 15.5.sp, color = MaterialTheme.colorScheme.onSurface)
     Row(
         modifier = Modifier
