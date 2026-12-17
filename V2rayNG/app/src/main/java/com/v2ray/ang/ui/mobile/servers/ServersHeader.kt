@@ -308,8 +308,8 @@ private fun GaugeTool(running: Boolean, onClick: () -> Unit) {
 @Composable
 internal fun ServersSearch(
     query: String,
-    onQueryChange: (String) -> Unit,
     placeholder: String = stringResource(R.string.anfim_search_hint),
+    onQueryChange: (String) -> Unit,
 ) {
     // The field keeps its own text: the stored query comes back a frame later.
     var text by remember { mutableStateOf(query) }
