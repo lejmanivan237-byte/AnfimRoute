@@ -782,4 +782,5 @@
     <string name="anfim_subset_reset_hint">Название, интервал и дополнительные параметры вернутся к исходным. Ссылка останется.</string>
     <string name="anfim_subset_reset_message">Сбросить настройки этой подписки к исходным? Ссылка останется.</string>
     <string name="anfim_rule_pick_server">Выбрать из серверов</string>
+    <string name="anfim_files_count">Файлов: %1$d</string>
 </resources>

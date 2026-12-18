@@ -774,4 +774,5 @@
     <string name="anfim_subset_reset_hint">Ad, interval və əlavə seçimlər ilkin vəziyyətə qayıdır. Link qalır.</string>
     <string name="anfim_subset_reset_message">Bu abunəliyin ayarları ilkin vəziyyətə qaytarılsın? Link qalır.</string>
     <string name="anfim_rule_pick_server">Serverlərdən seç</string>
+    <string name="anfim_files_count">Fayllar: %1$d</string>
 </resources>

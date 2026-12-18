@@ -1,5 +1,40 @@
 package com.v2ray.ang.ui.mobile
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.v2ray.ang.ui.mobile.home.AnfimBackground
+import com.v2ray.ang.ui.mobile.home.AnfimIcons
+import com.v2ray.ang.ui.mobile.home.AnfimSheet
+import com.v2ray.ang.ui.mobile.home.anfimCard
+import com.v2ray.ang.ui.mobile.home.anfimCardSlice
+import com.v2ray.ang.ui.mobile.home.faintColor
+import com.v2ray.ang.ui.mobile.home.lineColor
+import com.v2ray.ang.ui.mobile.home.subColor
+import com.v2ray.ang.ui.mobile.settings.BackLink
+import com.v2ray.ang.ui.mobile.settings.SectionHeader
+import com.v2ray.ang.ui.mobile.settings.SettingsGroup
+import com.v2ray.ang.ui.mobile.settings.SettingsPage
+import com.v2ray.ang.ui.mobile.settings.SettingsRow
+import com.v2ray.ang.ui.mobile.settings.SheetButton
+import com.v2ray.ang.ui.mobile.settings.SwitchRow
+import com.v2ray.ang.ui.mobile.settings.TextSheet
 import android.content.Intent
 import android.os.Bundle
 import android.webkit.WebView
@@ -57,6 +92,38 @@ class AboutActivity : BaseComponentActivity() {
     }
 }
 
+/** The name of the app with its version, in a card. */
+@Composable
+internal fun VersionHero(versionText: String, appIdText: String? = null) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .anfimCard()
+            .padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = stringResource(R.string.app_name),
+            style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight(750), letterSpacing = (-0.02).em),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = versionText,
+            style = TextStyle(fontSize = 14.sp),
+            color = subColor(),
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        if (appIdText != null) {
+            Text(
+                text = appIdText,
+                style = TextStyle(fontSize = 12.sp),
+                color = faintColor(),
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+    }
+}
+
 @Composable
 fun AboutScreen(
     viewModel: AboutViewModel,
@@ -64,84 +131,82 @@ fun AboutScreen(
     onTranslatorsClick: () -> Unit
 ) {
     val context = LocalContext.current
-    var showOssDialog by remember { mutableStateOf(false) }
+    var showOssSheet by remember { mutableStateOf(false) }
+    val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            AppTopBar(
-                title = stringResource(R.string.title_about),
-                onBackClick = onBackClick
-            )
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-        ) {
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.ic_source_code_24dp),
-                title = stringResource(R.string.title_source_code),
-                onClick = { viewModel.openSourceCodeUrl(context) }
-            )
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.license_24px),
-                title = stringResource(R.string.title_oss_license),
-                onClick = { showOssDialog = true }
-            )
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.ic_translate_24dp),
-                title = stringResource(R.string.title_translators),
-                onClick = onTranslatorsClick
-            )
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.ic_feedback_24dp),
-                title = stringResource(R.string.title_pref_feedback),
-                onClick = { viewModel.openIssuesUrl(context) }
-            )
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.ic_telegram_24dp),
-                title = stringResource(R.string.title_tg_channel),
-                onClick = { viewModel.openTelegramChannelUrl(context) }
-            )
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.ic_privacy_24dp),
-                title = stringResource(R.string.title_privacy_policy),
-                onClick = { viewModel.openPrivacyPolicyUrl(context) }
-            )
-            VersionInfoBlock(
-                versionText = viewModel.versionText,
-                appIdText = viewModel.appIdText
-            )
-            NavigationBarsSpacer()
-        }
-    }
-
-    if (showOssDialog) {
-        AlertDialog(
-            onDismissRequest = { showOssDialog = false },
-            title = { Text(stringResource(R.string.title_oss_license)) },
-            text = {
-                AndroidView(
-                    factory = { ctx ->
-                        WebView(ctx).apply {
-                            loadUrl("file:///android_asset/open_source_licenses.html")
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 300.dp)
+    SettingsPage(
+        title = stringResource(R.string.title_about),
+        backLabel = stringResource(R.string.title_settings),
+        onBack = onBackClick,
+        bottomPadding = PaddingValues(bottom = navigationBottom + 24.dp),
+    ) {
+        VersionHero(versionText = viewModel.versionText, appIdText = viewModel.appIdText)
+        Spacer(Modifier.height(16.dp))
+        SettingsGroup(
+            {
+                SettingsRow(
+                    title = stringResource(R.string.title_source_code),
+                    iconPath = AnfimIcons.LAYERS,
+                    onClick = { viewModel.openSourceCodeUrl(context) },
+                    chevron = false,
                 )
             },
-            confirmButton = {
-                TextButton(onClick = { showOssDialog = false }) {
-                    Text(stringResource(R.string.action_ok))
-                }
+            {
+                SettingsRow(
+                    title = stringResource(R.string.title_oss_license),
+                    iconPath = AnfimIcons.FILE,
+                    onClick = { showOssSheet = true },
+                )
             },
-            containerColor = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.padding(bottom = 60.dp)
+            {
+                SettingsRow(
+                    title = stringResource(R.string.title_translators),
+                    iconPath = AnfimIcons.GLOBE,
+                    onClick = onTranslatorsClick,
+                )
+            },
         )
+        Spacer(Modifier.height(14.dp))
+        SettingsGroup(
+            {
+                SettingsRow(
+                    title = stringResource(R.string.title_pref_feedback),
+                    iconPath = AnfimIcons.HELP,
+                    onClick = { viewModel.openIssuesUrl(context) },
+                    chevron = false,
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.title_tg_channel),
+                    iconPath = AnfimIcons.UP,
+                    onClick = { viewModel.openTelegramChannelUrl(context) },
+                    chevron = false,
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.title_privacy_policy),
+                    iconPath = AnfimIcons.SHIELD,
+                    onClick = { viewModel.openPrivacyPolicyUrl(context) },
+                    chevron = false,
+                )
+            },
+        )
+    }
+
+    if (showOssSheet) {
+        AnfimSheet(title = stringResource(R.string.title_oss_license), onDismiss = { showOssSheet = false }) { _ ->
+            AndroidView(
+                factory = { ctx ->
+                    WebView(ctx).apply {
+                        loadUrl("file:///android_asset/open_source_licenses.html")
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(420.dp)
+            )
+        }
     }
 }

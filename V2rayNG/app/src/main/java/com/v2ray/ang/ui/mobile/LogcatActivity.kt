@@ -1,5 +1,47 @@
 package com.v2ray.ang.ui.mobile
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.v2ray.ang.ui.mobile.home.AnfimBackground
+import com.v2ray.ang.ui.mobile.home.AnfimIcons
+import com.v2ray.ang.ui.mobile.home.AnfimSheet
+import com.v2ray.ang.ui.mobile.home.anfimCard
+import com.v2ray.ang.ui.mobile.home.anfimCardSlice
+import com.v2ray.ang.ui.mobile.home.faintColor
+import com.v2ray.ang.ui.mobile.home.lineColor
+import com.v2ray.ang.ui.mobile.home.subColor
+import com.v2ray.ang.ui.mobile.settings.BackLink
+import com.v2ray.ang.ui.mobile.settings.SectionHeader
+import com.v2ray.ang.ui.mobile.settings.SettingsGroup
+import com.v2ray.ang.ui.mobile.settings.SettingsPage
+import com.v2ray.ang.ui.mobile.settings.SettingsRow
+import com.v2ray.ang.ui.mobile.settings.SheetButton
+import com.v2ray.ang.ui.mobile.settings.SwitchRow
+import com.v2ray.ang.ui.mobile.settings.TextSheet
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.font.FontFamily
+import com.v2ray.ang.ui.mobile.servers.ServersSearch
 import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
@@ -100,7 +142,6 @@ class LogcatActivity : BaseComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun LogcatScreen(
     viewModel: LogcatViewModel,
@@ -112,93 +153,91 @@ fun LogcatScreen(
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
 
-    var showSearch by remember { mutableStateOf(false) }
-
+    var showMenu by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
+    val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            AppTopBar(
-                title = stringResource(R.string.title_logcat),
-                onBackClick = onBackClick,
-                isLoading = isLoading,
-                isSearchActive = showSearch,
-                searchQuery = searchQuery,
-                onSearchQueryChange = {
-                    viewModel.filter(it)
-                },
-                onSearchClose = {
-                    viewModel.filter("")
-                    showSearch = false
-                },
-                searchPlaceholder = stringResource(R.string.menu_item_search),
-                actions = {
-                    if (!showSearch) {
-                        IconButton(onClick = { showSearch = true }) {
-                            Icon(
-                                painterResource(R.drawable.ic_search_24dp),
-                                contentDescription = stringResource(R.string.acc_search)
-                            )
-                        }
-                    }
-                    IconButton(onClick = { viewModel.copyLogcat() }) {
-                        Icon(
-                            painterResource(R.drawable.ic_copy),
-                            contentDescription = stringResource(R.string.acc_copy_log)
-                        )
-                    }
-                    IconButton(onClick = { onShareLogcat() }) {
-                        Icon(
-                            painterResource(R.drawable.ic_share_24dp),
-                            contentDescription = stringResource(R.string.acc_share_log)
-                        )
-                    }
-                    IconButton(onClick = { viewModel.clearLogcat() }) {
-                        Icon(
-                            painterResource(R.drawable.ic_delete_24dp),
-                            contentDescription = stringResource(R.string.acc_clear_log)
-                        )
-                    }
-                }
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { viewModel.loadLogcat() },
-                modifier = Modifier.navigationBarsPadding()
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_restore_24dp),
-                    contentDescription = stringResource(R.string.acc_refresh)
-                )
-            }
-        }
-    ) { innerPadding ->
+    AnfimBackground(connected = false) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .imePadding()
+                .padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier
+            Column(
+                Modifier
+                    .widthIn(max = 480.dp)
                     .fillMaxSize()
-                    .verticalScrollbar(listState),
-                contentPadding = NavigationBarsBottomPadding()
             ) {
-                items(items = logs, key = { it.key }) { log ->
-                    LogcatItem(log = log.text, onLongClick = { Utils.setClipboard(context, log.text) })
-                    ItemDivider()
+                BackLink(stringResource(R.string.title_settings), onBackClick)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 4.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.title_logcat),
+                        style = TextStyle(fontSize = 25.6.sp, fontWeight = FontWeight(750), letterSpacing = (-0.03).em),
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.weight(1f),
+                    )
+                    SubAction(
+                        iconPath = AnfimIcons.REFRESH,
+                        description = stringResource(R.string.acc_refresh),
+                        onClick = { viewModel.loadLogcat() },
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    SubAction(
+                        iconPath = AnfimIcons.MORE,
+                        description = stringResource(R.string.acc_more),
+                        onClick = { showMenu = true },
+                    )
+                }
+                if (isLoading) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+                ServersSearch(
+                    query = searchQuery,
+                    placeholder = stringResource(R.string.menu_item_search),
+                ) { viewModel.filter(it) }
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = navigationBottom + 24.dp),
+                ) {
+                    itemsIndexed(items = logs, key = { _, log -> log.key }) { index, log ->
+                        LogcatItem(
+                            log = log.text,
+                            first = index == 0,
+                            last = index == logs.lastIndex,
+                            onLongClick = { Utils.setClipboard(context, log.text) },
+                        )
+                    }
                 }
             }
         }
     }
+
+    if (showMenu) {
+        ActionSheet(
+            title = stringResource(R.string.title_logcat),
+            actions = listOf(
+                SheetAction(stringResource(R.string.acc_copy_log)) { viewModel.copyLogcat() },
+                SheetAction(stringResource(R.string.acc_share_log)) { onShareLogcat() },
+                SheetAction(stringResource(R.string.acc_clear_log)) { viewModel.clearLogcat() },
+            ),
+            onDismiss = { showMenu = false },
+        )
+    }
 }
 
+/** One line of the log: its tag above, its text below in a typewriter font. A long press copies it. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun LogcatItem(log: String, onLongClick: () -> Unit) {
+private fun LogcatItem(log: String, first: Boolean, last: Boolean, onLongClick: () -> Unit) {
     val (tag, content) = if (log.isEmpty()) {
         "" to ""
     } else {
@@ -207,17 +246,32 @@ private fun LogcatItem(log: String, onLongClick: () -> Unit) {
         val contentPart = if (parts.size > 1) parts.last().trim() else ""
         tagPart to contentPart
     }
+    val line = lineColor()
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .anfimCardSlice(first = first, last = last)
             .combinedClickable(onClick = {}, onLongClick = onLongClick)
-            .padding(8.dp)
+            .drawBehind {
+                if (!first) {
+                    drawLine(line, Offset(14.dp.toPx(), 0f), Offset(size.width, 0f), 1.dp.toPx())
+                }
+            }
+            .padding(horizontal = 14.dp, vertical = 10.dp)
     ) {
-        Text(text = tag, style = MaterialTheme.typography.bodySmall)
+        Text(
+            text = tag,
+            style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.primary,
+        )
         if (content.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = content, style = MaterialTheme.typography.bodySmall)
+            Text(
+                text = content,
+                style = TextStyle(fontSize = 12.sp, lineHeight = 17.sp, fontFamily = FontFamily.Monospace),
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
     }
 }

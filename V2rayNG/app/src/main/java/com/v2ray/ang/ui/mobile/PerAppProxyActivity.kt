@@ -153,7 +153,7 @@ fun PerAppProxyScreen(
                     )
                 },
             )
-            Footnote(stringResource(R.string.summary_pref_per_app_proxy))
+            CollapsibleNote(stringResource(R.string.summary_pref_per_app_proxy))
         },
     )
 

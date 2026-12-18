@@ -291,7 +291,7 @@ internal fun UserAssetScreen(
                             {
                                 SettingsRow(
                                     title = stringResource(R.string.asset_geo_files_sources),
-                                    value = geoFilesSource.ifEmpty { null },
+                                    subtitle = geoFilesSource.ifEmpty { null },
                                     iconPath = AnfimIcons.GLOBE,
                                     onClick = { showSourceSheet = true },
                                 )
@@ -299,7 +299,7 @@ internal fun UserAssetScreen(
                         )
                     }
                     item(key = "assets_title") {
-                        SectionHeader(stringResource(R.string.title_user_asset_setting))
+                        SectionHeader(stringResource(R.string.anfim_files_count, uiState.assets.size))
                     }
                     itemsIndexed(items = uiState.assets, key = { _, item -> item.guid }) { _, item ->
                         UserAssetItem(

@@ -772,4 +772,5 @@
     <string name="anfim_subset_reset_hint">নাম, ব্যবধান ও উন্নত অপশন ডিফল্টে ফিরে যাবে। লিঙ্ক থাকবে।</string>
     <string name="anfim_subset_reset_message">এই সাবস্ক্রিপশনের সেটিংস ডিফল্টে রিসেট করবেন? লিঙ্ক থাকবে।</string>
     <string name="anfim_rule_pick_server">সার্ভার থেকে বেছে নিন</string>
+    <string name="anfim_files_count">ফাইল: %1$d</string>
 </resources>

@@ -772,4 +772,5 @@
     <string name="anfim_subset_reset_hint">نام، فاصله به‌روزرسانی و گزینه‌های پیشرفته به حالت پیش‌فرض برمی‌گردند. پیوند حفظ می‌شود.</string>
     <string name="anfim_subset_reset_message">تنظیمات این اشتراک به حالت پیش‌فرض بازنشانی شوند؟ پیوند حفظ می‌شود.</string>
     <string name="anfim_rule_pick_server">انتخاب از سرورها</string>
+    <string name="anfim_files_count">فایل‌ها: %1$d</string>
 </resources>

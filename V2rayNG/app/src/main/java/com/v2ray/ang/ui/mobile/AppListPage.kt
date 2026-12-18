@@ -1,5 +1,16 @@
 package com.v2ray.ang.ui.mobile
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.rotate
+import com.v2ray.ang.ui.mobile.home.faintColor
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -230,5 +241,39 @@ private fun AppRow(
         }
         Spacer(Modifier.width(10.dp))
         AnfimSwitch(checked)
+    }
+}
+
+/** A note that shows two lines and opens fully when touched, its arrow turning as it does. */
+@Composable
+internal fun CollapsibleNote(text: String) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val arrow by animateFloatAsState(if (open) 180f else 0f, tween(260), label = "note-arrow")
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .animateContentSize()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button) { open = !open }
+            .padding(start = 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Text(
+            text = text,
+            style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp),
+            color = subColor(),
+            maxLines = if (open) Int.MAX_VALUE else 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(
+            AnfimIcons.get(AnfimIcons.CHEVRON_DOWN),
+            contentDescription = null,
+            tint = faintColor(),
+            modifier = Modifier
+                .padding(start = 8.dp, top = 2.dp)
+                .size(16.dp)
+                .rotate(arrow),
+        )
     }
 }

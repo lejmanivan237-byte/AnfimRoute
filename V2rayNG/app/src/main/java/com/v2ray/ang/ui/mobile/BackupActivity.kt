@@ -1,5 +1,18 @@
 package com.v2ray.ang.ui.mobile
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.v2ray.ang.ui.mobile.home.AnfimIcons
+import com.v2ray.ang.ui.mobile.settings.SectionHeader
+import com.v2ray.ang.ui.mobile.settings.SettingsGroup
+import com.v2ray.ang.ui.mobile.settings.SettingsPage
+import com.v2ray.ang.ui.mobile.settings.SettingsRow
+import com.v2ray.ang.ui.mobile.settings.SheetButton
+import com.v2ray.ang.ui.mobile.settings.TextSheet
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
@@ -142,6 +155,9 @@ class BackupActivity : HelperBaseComponentActivity() {
     }
 }
 
+/** The fields of the WebDAV settings that are edited in a sheet of their own. */
+private enum class DavField { URL, USER, PASSWORD, PATH }
+
 @Composable
 fun BackupScreen(
     isLoadingState: StateFlow<Boolean>,
@@ -155,83 +171,169 @@ fun BackupScreen(
 ) {
     val isLoading by isLoadingState.collectAsState()
     val currentWebDavConfig by webDavConfigState.collectAsState()
-    var showBackupDialog by remember { mutableStateOf(false) }
-    var showRestoreDialog by remember { mutableStateOf(false) }
+    var showBackupSheet by remember { mutableStateOf(false) }
+    var showRestoreSheet by remember { mutableStateOf(false) }
     var showCleanupDialog by remember { mutableStateOf(false) }
-    var showWebDavDialog by remember { mutableStateOf(false) }
+    var editField by rememberSaveable { mutableStateOf<DavField?>(null) }
 
-    val webDavSummary = currentWebDavConfig?.baseUrl
+    var url by remember(currentWebDavConfig) { mutableStateOf(currentWebDavConfig?.baseUrl ?: "") }
+    var username by remember(currentWebDavConfig) { mutableStateOf(currentWebDavConfig?.username ?: "") }
+    var password by remember(currentWebDavConfig) { mutableStateOf(currentWebDavConfig?.password ?: "") }
+    var remotePath by remember(currentWebDavConfig) { mutableStateOf(currentWebDavConfig?.remoteBasePath ?: "/") }
+    val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            AppTopBar(
-                title = stringResource(R.string.title_configuration_backup_restore),
-                onBackClick = onBackClick,
-                isLoading = isLoading
-            )
+    SettingsPage(
+        title = stringResource(R.string.title_configuration_backup_restore),
+        backLabel = stringResource(R.string.title_settings),
+        onBack = onBackClick,
+        bottomPadding = PaddingValues(bottom = navigationBottom + 24.dp),
+    ) {
+        if (isLoading) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
         }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-        ) {
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.ic_backup_24dp),
-                title = stringResource(R.string.title_configuration_backup),
-                onClick = { showBackupDialog = true }
-            )
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.ic_share_24dp),
-                title = stringResource(R.string.title_configuration_share),
-                onClick = onShareClick
-            )
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.ic_restore_24dp),
-                title = stringResource(R.string.title_configuration_restore),
-                onClick = { showRestoreDialog = true }
-            )
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.ic_delete_24dp),
-                title = stringResource(R.string.title_profile_storage_cleanup),
-                subtitle = stringResource(R.string.summary_profile_storage_cleanup),
-                onClick = { showCleanupDialog = true }
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            SettingsMenuItem(
-                icon = painterResource(R.drawable.ic_settings_24dp),
-                title = stringResource(R.string.title_webdav_config_setting),
-                subtitle = webDavSummary,
-                onClick = { showWebDavDialog = true }
-            )
-            NavigationBarsSpacer()
-        }
-    }
-
-    if (showBackupDialog) {
-        SelectListDialog(
-            title = stringResource(R.string.title_configuration_backup),
-            options = BackupLocation.entries,
-            optionText = { stringResource(it.labelRes) },
-            onSelected = { location ->
-                showBackupDialog = false
-                onBackupOptionSelected(location)
+        SettingsGroup(
+            {
+                SettingsRow(
+                    title = stringResource(R.string.title_configuration_backup),
+                    iconPath = AnfimIcons.LAYERS,
+                    onClick = { showBackupSheet = true },
+                )
             },
-            onDismiss = { showBackupDialog = false }
+            {
+                SettingsRow(
+                    title = stringResource(R.string.title_configuration_share),
+                    iconPath = AnfimIcons.UP,
+                    onClick = onShareClick,
+                    chevron = false,
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.title_configuration_restore),
+                    iconPath = AnfimIcons.REFRESH,
+                    onClick = { showRestoreSheet = true },
+                )
+            },
+        )
+        Spacer(Modifier.height(14.dp))
+        SettingsGroup(
+            {
+                SettingsRow(
+                    title = stringResource(R.string.title_profile_storage_cleanup),
+                    subtitle = stringResource(R.string.summary_profile_storage_cleanup),
+                    iconPath = AnfimIcons.TRASH,
+                    danger = true,
+                    onClick = { showCleanupDialog = true },
+                    chevron = false,
+                )
+            },
+        )
+
+        SectionHeader(stringResource(R.string.title_webdav_config_setting))
+        SettingsGroup(
+            {
+                SettingsRow(
+                    title = stringResource(R.string.title_webdav_url),
+                    subtitle = url.ifEmpty { null },
+                    iconPath = AnfimIcons.CLOUD,
+                    onClick = { editField = DavField.URL },
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.title_webdav_user),
+                    value = username.ifEmpty { null },
+                    onClick = { editField = DavField.USER },
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.title_webdav_pass),
+                    value = if (password.isEmpty()) null else "••••••",
+                    onClick = { editField = DavField.PASSWORD },
+                )
+            },
+            {
+                SettingsRow(
+                    title = stringResource(R.string.title_webdav_remote_path),
+                    subtitle = remotePath.ifEmpty { null },
+                    onClick = { editField = DavField.PATH },
+                )
+            },
+        )
+        Spacer(Modifier.height(18.dp))
+        SheetButton(
+            label = stringResource(R.string.menu_item_save_config),
+            filled = true,
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                onWebDavSave(
+                    WebDavConfig(
+                        baseUrl = url.trim(),
+                        username = username.trim().ifEmpty { null },
+                        password = password,
+                        remoteBasePath = remotePath.trim().ifEmpty { AppConfig.WEBDAV_BACKUP_DIR }
+                    )
+                )
+            },
         )
     }
-    if (showRestoreDialog) {
-        SelectListDialog(
-            title = stringResource(R.string.title_configuration_restore),
-            options = BackupLocation.entries,
-            optionText = { stringResource(it.labelRes) },
-            onSelected = { location ->
-                showRestoreDialog = false
-                onRestoreOptionSelected(location)
+
+    when (editField) {
+        DavField.URL -> TextSheet(
+            title = stringResource(R.string.title_webdav_url),
+            value = url,
+            numeric = false,
+            onSave = { url = it },
+            onDismiss = { editField = null },
+        )
+
+        DavField.USER -> TextSheet(
+            title = stringResource(R.string.title_webdav_user),
+            value = username,
+            numeric = false,
+            plain = true,
+            onSave = { username = it },
+            onDismiss = { editField = null },
+        )
+
+        DavField.PASSWORD -> TextSheet(
+            title = stringResource(R.string.title_webdav_pass),
+            value = password,
+            numeric = false,
+            plain = true,
+            onSave = { password = it },
+            onDismiss = { editField = null },
+        )
+
+        DavField.PATH -> TextSheet(
+            title = stringResource(R.string.title_webdav_remote_path),
+            value = remotePath,
+            numeric = false,
+            plain = true,
+            onSave = { remotePath = it },
+            onDismiss = { editField = null },
+        )
+
+        null -> Unit
+    }
+
+    if (showBackupSheet) {
+        ActionSheet(
+            title = stringResource(R.string.title_configuration_backup),
+            actions = BackupLocation.entries.map { location ->
+                SheetAction(stringResource(location.labelRes)) { onBackupOptionSelected(location) }
             },
-            onDismiss = { showRestoreDialog = false }
+            onDismiss = { showBackupSheet = false },
+        )
+    }
+    if (showRestoreSheet) {
+        ActionSheet(
+            title = stringResource(R.string.title_configuration_restore),
+            actions = BackupLocation.entries.map { location ->
+                SheetAction(stringResource(location.labelRes)) { onRestoreOptionSelected(location) }
+            },
+            onDismiss = { showRestoreSheet = false },
         )
     }
     if (showCleanupDialog) {
@@ -241,72 +343,4 @@ fun BackupScreen(
             onDismiss = { showCleanupDialog = false }
         )
     }
-    if (showWebDavDialog) {
-        WebDavInputDialog(
-            initialConfig = currentWebDavConfig,
-            onSave = {
-                showWebDavDialog = false
-                onWebDavSave(it)
-            },
-            onDismiss = { showWebDavDialog = false }
-        )
-    }
-}
-
-@Composable
-private fun WebDavInputDialog(
-    initialConfig: WebDavConfig?,
-    onSave: (WebDavConfig) -> Unit,
-    onDismiss: () -> Unit
-) {
-    var url by remember { mutableStateOf(initialConfig?.baseUrl ?: "") }
-    var username by remember { mutableStateOf(initialConfig?.username ?: "") }
-    var password by remember { mutableStateOf(initialConfig?.password ?: "") }
-    var remotePath by remember { mutableStateOf(initialConfig?.remoteBasePath ?: "/") }
-
-    val fields = listOf(
-        InputField(
-            label = stringResource(R.string.title_webdav_url),
-            value = url
-        ),
-        InputField(
-            label = stringResource(R.string.title_webdav_user),
-            value = username
-        ),
-        InputField(
-            label = stringResource(R.string.title_webdav_pass),
-            value = password,
-            visualTransformation = VisualTransformation.None
-        ),
-        InputField(
-            label = stringResource(R.string.title_webdav_remote_path),
-            value = remotePath
-        )
-    )
-
-    InputDialog(
-        title = stringResource(R.string.title_webdav_config_setting),
-        fields = fields,
-        onFieldChange = { index, value ->
-            when (index) {
-                0 -> url = value
-                1 -> username = value
-                2 -> password = value
-                3 -> remotePath = value
-            }
-        },
-        confirmText = stringResource(R.string.menu_item_save_config),
-        dismissText = stringResource(R.string.action_cancel),
-        onConfirm = {
-            onSave(
-                WebDavConfig(
-                    baseUrl = url.trim(),
-                    username = username.trim().ifEmpty { null },
-                    password = password,
-                    remoteBasePath = remotePath.trim().ifEmpty { AppConfig.WEBDAV_BACKUP_DIR }
-                )
-            )
-        },
-        onDismiss = onDismiss
-    )
 }
