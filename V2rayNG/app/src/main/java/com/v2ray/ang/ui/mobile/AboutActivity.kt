@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.mobile
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -146,9 +147,9 @@ fun AboutScreen(
             {
                 SettingsRow(
                     title = stringResource(R.string.title_source_code),
-                    iconPath = AnfimIcons.LAYERS,
+                    iconPath = AnfimIcons.CODE,
                     onClick = { viewModel.openSourceCodeUrl(context) },
-                    chevron = false,
+                    trailingPath = AnfimIcons.EXTERNAL,
                 )
             },
             {
@@ -173,15 +174,17 @@ fun AboutScreen(
                     title = stringResource(R.string.title_pref_feedback),
                     iconPath = AnfimIcons.HELP,
                     onClick = { viewModel.openIssuesUrl(context) },
-                    chevron = false,
+                    trailingPath = AnfimIcons.EXTERNAL,
                 )
             },
             {
                 SettingsRow(
                     title = stringResource(R.string.title_tg_channel),
-                    iconPath = AnfimIcons.UP,
+                    iconPath = AnfimIcons.TELEGRAM,
+                    iconBrand = Color(0xFF229ED9),
+                    iconFilled = true,
                     onClick = { viewModel.openTelegramChannelUrl(context) },
-                    chevron = false,
+                    trailingPath = AnfimIcons.EXTERNAL,
                 )
             },
             {
@@ -189,7 +192,7 @@ fun AboutScreen(
                     title = stringResource(R.string.title_privacy_policy),
                     iconPath = AnfimIcons.SHIELD,
                     onClick = { viewModel.openPrivacyPolicyUrl(context) },
-                    chevron = false,
+                    trailingPath = AnfimIcons.EXTERNAL,
                 )
             },
         )

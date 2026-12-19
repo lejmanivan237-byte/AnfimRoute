@@ -243,6 +243,7 @@ fun BackupScreen(
                 SettingsRow(
                     title = stringResource(R.string.title_webdav_user),
                     value = username.ifEmpty { null },
+                    iconPath = AnfimIcons.USER,
                     onClick = { editField = DavField.USER },
                 )
             },
@@ -250,6 +251,7 @@ fun BackupScreen(
                 SettingsRow(
                     title = stringResource(R.string.title_webdav_pass),
                     value = if (password.isEmpty()) null else "••••••",
+                    iconPath = AnfimIcons.LOCK,
                     onClick = { editField = DavField.PASSWORD },
                 )
             },
@@ -257,13 +259,14 @@ fun BackupScreen(
                 SettingsRow(
                     title = stringResource(R.string.title_webdav_remote_path),
                     subtitle = remotePath.ifEmpty { null },
+                    iconPath = AnfimIcons.FOLDER,
                     onClick = { editField = DavField.PATH },
                 )
             },
         )
         Spacer(Modifier.height(18.dp))
         SheetButton(
-            label = stringResource(R.string.menu_item_save_config),
+            label = stringResource(R.string.anfim_webdav_save),
             filled = true,
             modifier = Modifier.fillMaxWidth(),
             onClick = {

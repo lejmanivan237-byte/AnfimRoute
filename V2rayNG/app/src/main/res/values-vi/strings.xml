@@ -768,4 +768,5 @@
     <string name="anfim_subset_reset_message">Đặt lại cài đặt của gói đăng ký này về mặc định? Liên kết được giữ nguyên.</string>
     <string name="anfim_rule_pick_server">Chọn từ máy chủ</string>
     <string name="anfim_files_count">Tệp: %1$d</string>
+    <string name="anfim_webdav_save">Lưu cài đặt WebDAV</string>
 </resources>

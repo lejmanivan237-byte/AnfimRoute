@@ -774,4 +774,5 @@
     <string name="anfim_subset_reset_message">Reset the settings of this subscription to the defaults? The link stays.</string>
     <string name="anfim_rule_pick_server">Pick from servers</string>
     <string name="anfim_files_count">Files: %1$d</string>
+    <string name="anfim_webdav_save">Save WebDAV settings</string>
 </resources>

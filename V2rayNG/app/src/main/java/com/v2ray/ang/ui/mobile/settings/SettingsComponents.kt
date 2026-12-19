@@ -203,16 +203,26 @@ internal fun SettingsGroup(rows: List<@Composable () -> Unit>, inset: Dp = 14.dp
 }
 
 @Composable
-internal fun IconTile(iconPath: String, danger: Boolean = false) {
+internal fun IconTile(
+    iconPath: String,
+    danger: Boolean = false,
+    brand: Color? = null,
+    filled: Boolean = false,
+) {
     val tone = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
     Box(
         modifier = Modifier
             .size(34.dp)
-            .clip(RoundedCornerShape(11.dp))
-            .background(tone.copy(alpha = 0.15f)),
+            .clip(if (brand != null) CircleShape else RoundedCornerShape(11.dp))
+            .background(brand ?: tone.copy(alpha = 0.15f)),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(AnfimIcons.get(iconPath), contentDescription = null, tint = tone, modifier = Modifier.size(18.dp))
+        Icon(
+            if (filled) AnfimIcons.getFilled(iconPath) else AnfimIcons.get(iconPath),
+            contentDescription = null,
+            tint = if (brand != null) Color.White else tone,
+            modifier = Modifier.size(if (filled) 19.dp else 18.dp),
+        )
     }
 }
 
@@ -246,6 +256,9 @@ internal fun SettingsRow(
     danger: Boolean = false,
     enabled: Boolean = true,
     chevron: Boolean = onClick != null,
+    iconBrand: Color? = null,
+    iconFilled: Boolean = false,
+    trailingPath: String? = null,
 ) {
     Row(
         modifier = Modifier
@@ -257,7 +270,7 @@ internal fun SettingsRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (iconPath != null) {
-            IconTile(iconPath, danger)
+            IconTile(iconPath, danger, iconBrand, iconFilled)
             Spacer(Modifier.width(12.dp))
         }
         RowTexts(title, subtitle, danger, Modifier.weight(1f))
@@ -272,7 +285,15 @@ internal fun SettingsRow(
                 modifier = Modifier.widthIn(max = 150.dp),
             )
         }
-        if (chevron) {
+        if (trailingPath != null) {
+            Spacer(Modifier.width(6.dp))
+            Icon(
+                AnfimIcons.get(trailingPath),
+                contentDescription = null,
+                tint = faintColor(),
+                modifier = Modifier.size(15.dp),
+            )
+        } else if (chevron) {
             Spacer(Modifier.width(6.dp))
             Icon(
                 AnfimIcons.get(AnfimIcons.CHEVRON_RIGHT),

@@ -783,4 +783,5 @@
     <string name="anfim_subset_reset_message">Сбросить настройки этой подписки к исходным? Ссылка останется.</string>
     <string name="anfim_rule_pick_server">Выбрать из серверов</string>
     <string name="anfim_files_count">Файлов: %1$d</string>
+    <string name="anfim_webdav_save">Сохранить настройки WebDAV</string>
 </resources>

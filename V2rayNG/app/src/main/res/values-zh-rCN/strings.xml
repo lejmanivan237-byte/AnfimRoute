@@ -768,4 +768,5 @@
     <string name="anfim_subset_reset_message">将此订阅的设置重置为默认值？链接保持不变。</string>
     <string name="anfim_rule_pick_server">从服务器中选择</string>
     <string name="anfim_files_count">文件：%1$d</string>
+    <string name="anfim_webdav_save">保存 WebDAV 设置</string>
 </resources>

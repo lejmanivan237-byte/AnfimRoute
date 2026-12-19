@@ -1,5 +1,10 @@
 package com.v2ray.ang.ui.mobile
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -234,18 +239,30 @@ fun LogcatScreen(
     }
 }
 
-/** One line of the log: its tag above, its text below in a typewriter font. A long press copies it. */
+/** The colors of the levels of a log line: errors red, warnings amber, the rest grey. */
+@Composable
+private fun levelColor(level: Char): Color = when (level) {
+    'E', 'F' -> MaterialTheme.colorScheme.error
+    'W' -> Color(0xFFF5B942)
+    else -> subColor()
+}
+
+/**
+ * One line of the log: the level as a small colored mark, the tag, and the dimmed time, with the
+ * text below in a typewriter font. A long press copies it.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun LogcatItem(log: String, first: Boolean, last: Boolean, onLongClick: () -> Unit) {
-    val (tag, content) = if (log.isEmpty()) {
-        "" to ""
-    } else {
-        val parts = log.split("):", limit = 2)
-        val tagPart = parts.first().split("(", limit = 2).first().trim()
-        val contentPart = if (parts.size > 1) parts.last().trim() else ""
-        tagPart to contentPart
-    }
+    val parts = log.split("):", limit = 2)
+    val head = parts.first().split("(", limit = 2).first().trim()
+    val content = if (parts.size > 1) parts.last().trim() else ""
+    // "12-18 17:07:51.421 W/tag": the date and time, then the level and the tag.
+    val words = head.split(" ", limit = 3)
+    val structured = words.size == 3 && words[2].length > 2 && words[2][1] == '/'
+    val time = if (structured) words[1] else ""
+    val level = if (structured) words[2][0] else null
+    val tag = if (structured) words[2].substring(2) else head
     val line = lineColor()
 
     Column(
@@ -260,11 +277,41 @@ private fun LogcatItem(log: String, first: Boolean, last: Boolean, onLongClick: 
             }
             .padding(horizontal = 14.dp, vertical = 10.dp)
     ) {
-        Text(
-            text = tag,
-            style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold),
-            color = MaterialTheme.colorScheme.primary,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (level != null) {
+                val tone = levelColor(level)
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(tone.copy(alpha = 0.16f))
+                        .padding(horizontal = 6.dp, vertical = 1.dp),
+                ) {
+                    Text(
+                        text = level.toString(),
+                        style = TextStyle(fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold),
+                        color = tone,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(
+                text = tag,
+                style = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (time.isNotEmpty()) {
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = time,
+                    style = TextStyle(fontSize = 11.sp, lineHeight = 15.sp),
+                    color = faintColor(),
+                    maxLines = 1,
+                )
+            }
+        }
         if (content.isNotEmpty()) {
             Text(
                 text = content,

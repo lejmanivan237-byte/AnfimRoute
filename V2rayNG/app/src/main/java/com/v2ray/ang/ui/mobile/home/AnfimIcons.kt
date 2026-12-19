@@ -61,7 +61,33 @@ internal object AnfimIcons {
     const val FOLD = "M7 4l5 5 5-5M7 20l5-5 5 5"
     const val INFO = "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0zM12 11v6M12 7.500h.01"
 
+    const val USER = "M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c0-3.5 3-6 7-6s7 2.5 7 6"
+    const val LOCK = "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"
+    const val FOLDER = "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+    const val CODE = "M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"
+    const val EXTERNAL = "M8 16L16 8M9 8h7v7"
+
+    /** The paper plane of Telegram: a solid shape, drawn with [getFilled]. */
+    const val TELEGRAM = "M21 4L3 10.8l5.2 2.4 1.2 6.4 3-3.8 4.8 3.6z"
+
     private val cache = HashMap<Pair<String, Float>, ImageVector>()
+    private val filledCache = HashMap<String, ImageVector>()
+
+    /** A solid icon: the shape is filled, and its corners are rounded by a thin line of the same color. */
+    fun getFilled(path: String): ImageVector = filledCache.getOrPut(path) {
+        ImageVector.Builder(
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).addPath(
+            pathData = addPathNodes(path),
+            fill = SolidColor(Color.Black),
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 1.4f,
+            strokeLineJoin = StrokeJoin.Round,
+        ).build()
+    }
 
     fun get(path: String, stroke: Float = 1.8f): ImageVector = cache.getOrPut(path to stroke) {
         ImageVector.Builder(
