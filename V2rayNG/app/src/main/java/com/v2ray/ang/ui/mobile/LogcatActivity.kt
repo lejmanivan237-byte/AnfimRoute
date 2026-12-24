@@ -261,7 +261,14 @@ private fun LogcatItem(log: String, first: Boolean, last: Boolean, onLongClick: 
     val words = head.split(" ", limit = 3)
     val structured = words.size == 3 && words[2].length > 2 && words[2][1] == '/'
     val time = if (structured) words[1] else ""
-    val level = if (structured) words[2][0] else null
+    val prefixLevel = if (structured) words[2][0] else null
+    // The core writes its own level into the text, while Android may file the same line lower.
+    val level = when {
+        prefixLevel == 'F' -> prefixLevel
+        log.contains("[Error]") -> 'E'
+        log.contains("[Warning]") -> 'W'
+        else -> prefixLevel
+    }
     val tag = if (structured) words[2].substring(2) else head
     val line = lineColor()
 

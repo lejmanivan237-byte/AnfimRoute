@@ -774,4 +774,7 @@
     <string name="anfim_rule_pick_server">সার্ভার থেকে বেছে নিন</string>
     <string name="anfim_files_count">ফাইল: %1$d</string>
     <string name="anfim_webdav_save">WebDAV সেটিংস সংরক্ষণ করুন</string>
+    <string name="anfim_form_connection">সংযোগ</string>
+    <string name="anfim_form_transport">ট্রান্সপোর্ট</string>
+    <string name="anfim_form_security">নিরাপত্তা</string>
 </resources>

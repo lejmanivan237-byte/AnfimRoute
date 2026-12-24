@@ -6,7 +6,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.res.stringResource
 import com.v2ray.ang.R
 import com.v2ray.ang.enums.EConfigType
-import com.v2ray.ang.ui.mobile.compose.FormTextField
 
 class ServerHttpActivity : BaseServerActivity() {
 
@@ -35,12 +34,12 @@ class ServerHttpActivity : BaseServerActivity() {
 
     @Composable
     private fun HttpProtocolFields(state: ServerUiState) {
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_security4),
             state.username,
             { state.username = it }
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_id4),
             state.password,
             { state.password = it }

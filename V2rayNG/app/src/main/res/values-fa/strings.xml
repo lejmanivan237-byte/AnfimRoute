@@ -774,4 +774,7 @@
     <string name="anfim_rule_pick_server">انتخاب از سرورها</string>
     <string name="anfim_files_count">فایل‌ها: %1$d</string>
     <string name="anfim_webdav_save">ذخیره تنظیمات WebDAV</string>
+    <string name="anfim_form_connection">اتصال</string>
+    <string name="anfim_form_transport">انتقال</string>
+    <string name="anfim_form_security">امنیت</string>
 </resources>

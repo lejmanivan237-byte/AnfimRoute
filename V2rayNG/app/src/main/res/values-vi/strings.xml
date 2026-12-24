@@ -769,4 +769,7 @@
     <string name="anfim_rule_pick_server">Chọn từ máy chủ</string>
     <string name="anfim_files_count">Tệp: %1$d</string>
     <string name="anfim_webdav_save">Lưu cài đặt WebDAV</string>
+    <string name="anfim_form_connection">Kết nối</string>
+    <string name="anfim_form_transport">Truyền tải</string>
+    <string name="anfim_form_security">Bảo mật</string>
 </resources>

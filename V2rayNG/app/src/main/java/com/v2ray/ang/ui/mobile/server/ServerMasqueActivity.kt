@@ -10,8 +10,6 @@ import com.v2ray.ang.R
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.extension.toast
-import com.v2ray.ang.ui.mobile.compose.FormTextField
-import com.v2ray.ang.ui.mobile.compose.PreferenceGroupHeader
 import com.v2ray.ang.util.JsonUtil
 
 class ServerMasqueActivity : BaseServerActivity() {
@@ -40,7 +38,6 @@ class ServerMasqueActivity : BaseServerActivity() {
         ) {
             CommonBasicFields(uiState)
             MasqueProtocolFields(uiState)
-            PreferenceGroupHeader(title = stringResource(R.string.server_lab_stream_security))
             CommonStreamSecurityFields(
                 state = uiState,
                 options = options.copy(
@@ -85,22 +82,23 @@ class ServerMasqueActivity : BaseServerActivity() {
 
     @Composable
     private fun MasqueProtocolFields(state: ServerUiState) {
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_request_host_masque),
             state.host,
             { state.host = it }
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_path_masque),
             state.path,
             { state.path = it }
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.sub_setting_request_headers),
             state.headers,
-            { state.headers = it }
+            { state.headers = it },
+            multiline = true
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_remote_dns),
             state.remoteDNS,
             { state.remoteDNS = it },
@@ -109,13 +107,9 @@ class ServerMasqueActivity : BaseServerActivity() {
                 AppConfig.MASQUE_LOCAL_REMOTE_DNS
             )
         )
-        PreferenceGroupHeader(
-            title = stringResource(
-                R.string.server_lab_masque_warp_settings
-            )
-        )
+        FormHeader(stringResource(R.string.server_lab_masque_warp_settings))
         // WARP settings
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_local_address),
             state.localAddress,
             { state.localAddress = it },
@@ -124,21 +118,22 @@ class ServerMasqueActivity : BaseServerActivity() {
                 "${AppConfig.MASQUE_LOCAL_ADDRESS_V4},${AppConfig.MASQUE_LOCAL_ADDRESS_V6}"
             )
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_masque_warp_private_key),
             state.secretKey,
             { state.secretKey = it }
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_masque_warp_public_key),
             state.publicKey,
             { state.publicKey = it }
         )
         // finalmask
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_final_mask),
             state.finalMask,
-            { state.finalMask = it }
+            { state.finalMask = it },
+            multiline = true
         )
     }
 

@@ -769,4 +769,7 @@
     <string name="anfim_rule_pick_server">從伺服器中選擇</string>
     <string name="anfim_files_count">檔案：%1$d</string>
     <string name="anfim_webdav_save">儲存 WebDAV 設定</string>
+    <string name="anfim_form_connection">連線</string>
+    <string name="anfim_form_transport">傳輸</string>
+    <string name="anfim_form_security">安全性</string>
 </resources>

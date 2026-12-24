@@ -8,7 +8,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.enums.EConfigType
-import com.v2ray.ang.ui.mobile.compose.FormTextField
 
 class ServerWireguardActivity : BaseServerActivity() {
 
@@ -37,27 +36,27 @@ class ServerWireguardActivity : BaseServerActivity() {
 
     @Composable
     private fun WireguardProtocolFields(state: ServerUiState) {
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_secret_key),
             state.secretKey,
             { state.secretKey = it }
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_public_key),
             state.publicKey,
             { state.publicKey = it }
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_preshared_key),
             state.preSharedKey,
             { state.preSharedKey = it }
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_reserved),
             state.reserved,
             { state.reserved = it }
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_local_address),
             state.localAddress,
             { state.localAddress = it },
@@ -66,20 +65,21 @@ class ServerWireguardActivity : BaseServerActivity() {
                 "${AppConfig.WIREGUARD_LOCAL_ADDRESS_V4},${AppConfig.WIREGUARD_LOCAL_ADDRESS_V6}"
             )
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_local_mtu),
             state.mtu,
             { state.mtu = it },
             keyboardType = KeyboardType.Number
         )
 
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_final_mask),
             state.finalMask,
-            { state.finalMask = it }
+            { state.finalMask = it },
+            multiline = true
         )
 
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_remote_dns),
             state.remoteDNS,
             { state.remoteDNS = it },

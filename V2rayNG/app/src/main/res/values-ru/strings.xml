@@ -784,4 +784,7 @@
     <string name="anfim_rule_pick_server">Выбрать из серверов</string>
     <string name="anfim_files_count">Файлов: %1$d</string>
     <string name="anfim_webdav_save">Сохранить настройки WebDAV</string>
+    <string name="anfim_form_connection">Подключение</string>
+    <string name="anfim_form_transport">Транспорт</string>
+    <string name="anfim_form_security">Защита</string>
 </resources>

@@ -776,4 +776,7 @@
     <string name="anfim_rule_pick_server">Serverlərdən seç</string>
     <string name="anfim_files_count">Fayllar: %1$d</string>
     <string name="anfim_webdav_save">WebDAV ayarlarını saxla</string>
+    <string name="anfim_form_connection">Bağlantı</string>
+    <string name="anfim_form_transport">Nəqliyyat</string>
+    <string name="anfim_form_security">Təhlükəsizlik</string>
 </resources>

@@ -775,4 +775,7 @@
     <string name="anfim_rule_pick_server">Pick from servers</string>
     <string name="anfim_files_count">Files: %1$d</string>
     <string name="anfim_webdav_save">Save WebDAV settings</string>
+    <string name="anfim_form_connection">Connection</string>
+    <string name="anfim_form_transport">Transport</string>
+    <string name="anfim_form_security">Security</string>
 </resources>

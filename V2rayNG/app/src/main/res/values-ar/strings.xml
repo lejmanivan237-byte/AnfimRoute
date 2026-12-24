@@ -794,4 +794,7 @@
     <string name="anfim_rule_pick_server">اختيار من الخوادم</string>
     <string name="anfim_files_count">الملفات: %1$d</string>
     <string name="anfim_webdav_save">حفظ إعدادات WebDAV</string>
+    <string name="anfim_form_connection">الاتصال</string>
+    <string name="anfim_form_transport">النقل</string>
+    <string name="anfim_form_security">الأمان</string>
 </resources>

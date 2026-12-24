@@ -1,15 +1,10 @@
 package com.v2ray.ang.ui.mobile.server
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.dto.entities.ProfileItem
@@ -17,10 +12,6 @@ import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.extension.toast
 import com.v2ray.ang.extension.toastSuccess
 import com.v2ray.ang.handler.CertificateFingerprintManager
-import com.v2ray.ang.ui.mobile.compose.FormDropdownField
-import com.v2ray.ang.ui.mobile.compose.FormTextField
-import com.v2ray.ang.ui.mobile.compose.LocalEditorFocus
-import com.v2ray.ang.ui.mobile.compose.SettingsSwitchItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -64,7 +55,7 @@ class ServerHysteria2Activity : BaseServerActivity() {
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
 
-        FormTextField(
+        ServerTextField(
             label = stringResource(R.string.server_lab_id3),
             value = state.password,
             onValueChange = { state.password = it },
@@ -77,7 +68,7 @@ class ServerHysteria2Activity : BaseServerActivity() {
             state.obfsPassword.isNotBlank() && !state.obfs.equals("none", ignoreCase = true) -> "salamander"
             else -> "none"
         }
-        FormDropdownField(
+        ServerChoiceField(
             label = stringResource(R.string.server_obfs_type),
             value = selectedObfs,
             options = obfsOptions,
@@ -91,84 +82,88 @@ class ServerHysteria2Activity : BaseServerActivity() {
             }
         )
         if (selectedObfs != "none") {
-            FormTextField(
+            ServerTextField(
                 stringResource(R.string.server_obfs_password),
                 state.obfsPassword,
                 { state.obfsPassword = it }
             )
             if (selectedObfs == "gecko") {
-                FormTextField(
+                ServerTextField(
                     stringResource(R.string.server_lab_min_packet_size),
                     state.minPacketSize,
                     { state.minPacketSize = it }
                 )
-                FormTextField(
+                ServerTextField(
                     stringResource(R.string.server_lab_max_packet_size),
                     state.maxPacketSize,
                     { state.maxPacketSize = it }
                 )
             }
         }
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_port_hop),
             state.portHopping,
             { state.portHopping = it }
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_port_hop_interval),
             state.portHoppingInterval,
             { state.portHoppingInterval = it }
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_bandwidth_down),
             state.bandwidthDown,
             { state.bandwidthDown = it }
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_bandwidth_up),
             state.bandwidthUp,
             { state.bandwidthUp = it }
         )
 
-        SettingsSwitchItem(
+        FormHeader(stringResource(R.string.anfim_form_security))
+        ServerSwitch(
             title = stringResource(R.string.server_lab_allow_insecure),
             checked = state.allowInsecure,
             onCheckedChange = { state.allowInsecure = it }
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_sni),
             state.sni,
             { state.sni = it }
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_ech_config_list),
             state.echConfigList,
-            { state.echConfigList = it }
+            { state.echConfigList = it },
+            multiline = true
         )
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_pinned_ca256),
             state.pinnedCA256,
             { state.pinnedCA256 = it }
         )
 
-        FormTextField(
+        ServerTextField(
             stringResource(R.string.server_lab_final_mask),
             state.finalMask,
-            { state.finalMask = it }
+            { state.finalMask = it },
+            multiline = true
         )
 
-        Button(
+        FormAction(
+            label = stringResource(R.string.pinned_ca256_action_fetch),
             onClick = {
                 if (state.address.isBlank()) {
                     context.toast(R.string.server_lab_address)
-                    return@Button
+                    return@FormAction
                 }
                 if (
                     state.configType != EConfigType.HYSTERIA2 &&
                     (state.port.toIntOrNull() ?: 0) <= 0
                 ) {
                     context.toast(R.string.server_lab_port)
-                    return@Button
+                    return@FormAction
                 }
                 val temp = state.toProfileItem(initialConfig)
                 scope.launch {
@@ -188,11 +183,8 @@ class ServerHysteria2Activity : BaseServerActivity() {
                     }
                 }
             },
-            enabled = !state.isFetchingCert,
-            modifier = Modifier.padding(start = 16.dp).then(LocalEditorFocus.current?.target() ?: Modifier)
-        ) {
-            Text(stringResource(R.string.pinned_ca256_action_fetch))
-        }
+            enabled = !state.isFetchingCert
+        )
     }
 }
 

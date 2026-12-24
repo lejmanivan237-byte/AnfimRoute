@@ -8,8 +8,6 @@ import androidx.compose.ui.res.stringResource
 import com.v2ray.ang.R
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.enums.EConfigType
-import com.v2ray.ang.ui.mobile.compose.FormDropdownField
-import com.v2ray.ang.ui.mobile.compose.FormTextField
 
 class ServerShadowsocksActivity : BaseServerActivity() {
 
@@ -51,13 +49,13 @@ class ServerShadowsocksActivity : BaseServerActivity() {
         state: ServerUiState,
         methodOptions: List<String>
     ) {
-        FormTextField(
+        ServerTextField(
             label = stringResource(R.string.server_lab_id3),
             value = state.password,
             onValueChange = { state.password = it },
             isError = state.isPasswordError
         )
-        FormDropdownField(
+        ServerChoiceField(
             stringResource(R.string.server_lab_security),
             state.method,
             methodOptions,

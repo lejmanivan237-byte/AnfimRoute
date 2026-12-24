@@ -1,31 +1,42 @@
 package com.v2ray.ang.ui.mobile.server
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.v2ray.ang.ui.mobile.SubAction
+import com.v2ray.ang.ui.mobile.home.AnfimBackground
+import com.v2ray.ang.ui.mobile.home.AnfimIcons
+import com.v2ray.ang.ui.mobile.settings.BackLink
 import android.os.Bundle
 import android.view.WindowManager.LayoutParams
 import androidx.activity.viewModels
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -38,15 +49,7 @@ import com.v2ray.ang.enums.EConfigType
 import com.v2ray.ang.enums.NetworkType
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.ui.mobile.base.BaseComponentActivity
-import com.v2ray.ang.ui.mobile.compose.AppTopBar
 import com.v2ray.ang.ui.mobile.compose.DeleteConfirmDialog
-import com.v2ray.ang.ui.mobile.compose.FormDropdownField
-import com.v2ray.ang.ui.mobile.compose.FormTextField
-import com.v2ray.ang.ui.mobile.compose.LocalEditorFocus
-import com.v2ray.ang.ui.mobile.compose.NavigationBarsSpacer
-import com.v2ray.ang.ui.mobile.compose.SettingsSwitchItem
-import com.v2ray.ang.ui.mobile.compose.rememberEditorFocus
-import com.v2ray.ang.ui.mobile.compose.verticalScrollbar
 import com.v2ray.ang.ui.mobile.server.ProfileEditorResult.finishDeleted
 import com.v2ray.ang.ui.mobile.server.ProfileEditorResult.finishSaved
 import com.v2ray.ang.vm.ServerViewModel
@@ -109,20 +112,21 @@ abstract class BaseServerActivity : BaseComponentActivity() {
     protected fun CommonBasicFields(
         state: ServerUiState
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            FormTextField(
+        Column {
+            FormHeader(stringResource(R.string.anfim_form_connection))
+            ServerTextField(
                 label = stringResource(R.string.server_lab_remarks),
                 value = state.remarks,
                 onValueChange = { state.remarks = it },
                 isError = state.isRemarksError
             )
-            FormTextField(
+            ServerTextField(
                 label = stringResource(R.string.server_lab_address),
                 value = state.address,
                 onValueChange = { state.address = it },
                 isError = state.isAddressError
             )
-            FormTextField(
+            ServerTextField(
                 label = stringResource(R.string.server_lab_port),
                 value = state.port,
                 onValueChange = { state.port = it },
@@ -137,8 +141,9 @@ abstract class BaseServerActivity : BaseComponentActivity() {
         state: ServerUiState,
         options: FieldOptions
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            FormDropdownField(
+        Column {
+            FormHeader(stringResource(R.string.anfim_form_transport))
+            ServerChoiceField(
                 stringResource(R.string.server_lab_network),
                 state.network,
                 options.networkOptions,
@@ -154,7 +159,7 @@ abstract class BaseServerActivity : BaseComponentActivity() {
                 else -> listOf("---")
             }
             if (headerOptions.size > 1) {
-                FormDropdownField(
+                ServerChoiceField(
                     stringResource(
                         when (state.network) {
                             NetworkType.GRPC.type -> R.string.server_lab_mode_type
@@ -183,7 +188,7 @@ abstract class BaseServerActivity : BaseComponentActivity() {
 
             // xdrive reaches a storage service, not an HTTP host, so it has no host field.
             if (state.network != NetworkType.XDRIVE.type) {
-                FormTextField(
+                ServerTextField(
                     stringResource(
                         when (state.network) {
                             NetworkType.TCP.type,
@@ -202,7 +207,7 @@ abstract class BaseServerActivity : BaseComponentActivity() {
             }
 
             if (state.network != NetworkType.KCP.type) {
-                FormTextField(
+                ServerTextField(
                     stringResource(
                         when (state.network) {
                             NetworkType.WS.type -> R.string.server_lab_path_ws
@@ -220,50 +225,54 @@ abstract class BaseServerActivity : BaseComponentActivity() {
             }
 
             if (state.network == NetworkType.XHTTP.type) {
-                FormTextField(
+                ServerTextField(
                     stringResource(R.string.server_lab_xhttp_extra),
                     state.xhttpExtra,
-                    { state.xhttpExtra = it }
+                    { state.xhttpExtra = it },
+                    multiline = true
                 )
             }
             if (state.network == NetworkType.XDRIVE.type) {
-                FormTextField(
+                ServerTextField(
                     stringResource(R.string.server_lab_xdrive_secrets),
                     state.xdriveSecrets,
-                    { state.xdriveSecrets = it }
+                    { state.xdriveSecrets = it },
+                    multiline = true
                 )
-                FormTextField(
+                ServerTextField(
                     stringResource(R.string.server_lab_xdrive_extra),
                     state.xdriveExtra,
-                    { state.xdriveExtra = it }
+                    { state.xdriveExtra = it },
+                    multiline = true
                 )
             }
             if (state.network == NetworkType.KCP.type) {
-                FormTextField(
+                ServerTextField(
                     stringResource(R.string.server_lab_path_kcp),
                     state.seed,
                     { state.seed = it }
                 )
-                FormTextField(
+                ServerTextField(
                     stringResource(R.string.server_lab_kcp_mtu),
                     state.kcpMtu,
                     { state.kcpMtu = it },
                     keyboardType = KeyboardType.Number
                 )
-                FormTextField(
+                ServerTextField(
                     stringResource(R.string.server_lab_kcp_tti),
                     state.kcpTti,
                     { state.kcpTti = it },
                     keyboardType = KeyboardType.Number
                 )
             }
-            FormTextField(
+            ServerTextField(
                 stringResource(R.string.server_lab_final_mask),
                 state.finalMask,
-                { state.finalMask = it }
+                { state.finalMask = it },
+                multiline = true
             )
             if (state.network == NetworkType.WS.type || state.network == NetworkType.XHTTP.type) {
-                FormDropdownField(
+                ServerChoiceField(
                     stringResource(R.string.server_lab_browser_dialer),
                     state.browserDialerMode,
                     options.browserDialerOptions,
@@ -284,9 +293,10 @@ abstract class BaseServerActivity : BaseComponentActivity() {
         showAllowInsecure: Boolean = true,
         showEchConfigList: Boolean = true
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column {
+            FormHeader(stringResource(R.string.anfim_form_security))
             if (showSecuritySelector) {
-                FormDropdownField(
+                ServerChoiceField(
                     stringResource(R.string.server_lab_stream_security),
                     state.streamSecurity,
                     options.streamSecurityOptions,
@@ -298,13 +308,13 @@ abstract class BaseServerActivity : BaseComponentActivity() {
                 return@Column
             }
 
-            FormTextField(
+            ServerTextField(
                 stringResource(R.string.server_lab_sni),
                 state.sni,
                 { state.sni = it }
             )
             if (showFingerprint) {
-                FormDropdownField(
+                ServerChoiceField(
                     stringResource(R.string.server_lab_stream_fingerprint),
                     state.fingerPrint,
                     options.uTlsOptions,
@@ -314,59 +324,58 @@ abstract class BaseServerActivity : BaseComponentActivity() {
 
             if (state.streamSecurity == TLS) {
                 if (showAllowInsecure) {
-                    SettingsSwitchItem(
+                    ServerSwitch(
                         title = stringResource(R.string.server_lab_allow_insecure),
                         checked = state.allowInsecure,
                         onCheckedChange = { state.allowInsecure = it }
                     )
                 }
-                FormDropdownField(
+                ServerChoiceField(
                     stringResource(R.string.server_lab_stream_alpn),
                     state.alpn,
                     options.alpnOptions,
                     { state.alpn = it }
                 )
                 if (showEchConfigList) {
-                    FormTextField(
+                    ServerTextField(
                         stringResource(R.string.server_lab_ech_config_list),
                         state.echConfigList,
-                        { state.echConfigList = it }
+                        { state.echConfigList = it },
+                        multiline = true
                     )
                 }
-                FormTextField(
+                ServerTextField(
                     stringResource(R.string.server_lab_verify_peer_cert_by_name),
                     state.verifyPeerCertByName,
                     { state.verifyPeerCertByName = it }
                 )
-                FormTextField(
+                ServerTextField(
                     stringResource(R.string.server_lab_pinned_ca256),
                     state.pinnedCA256,
                     { state.pinnedCA256 = it }
                 )
-                Button(
+                FormAction(
+                    label = stringResource(R.string.pinned_ca256_action_fetch),
                     onClick = { viewModel.fetchCertificateFingerprint(buildProfileItem(), state) },
-                    enabled = !state.isFetchingCert,
-                    modifier = Modifier.padding(start = 16.dp).then(LocalEditorFocus.current?.target() ?: Modifier)
-                ) {
-                    Text(stringResource(R.string.pinned_ca256_action_fetch))
-                }
+                    enabled = !state.isFetchingCert
+                )
             } else if (state.streamSecurity == REALITY) {
-                FormTextField(
+                ServerTextField(
                     stringResource(R.string.server_lab_public_key),
                     state.publicKeyReality,
                     { state.publicKeyReality = it }
                 )
-                FormTextField(
+                ServerTextField(
                     stringResource(R.string.server_lab_short_id),
                     state.shortId,
                     { state.shortId = it }
                 )
-                FormTextField(
+                ServerTextField(
                     stringResource(R.string.server_lab_spider_x),
                     state.spiderX,
                     { state.spiderX = it }
                 )
-                FormTextField(
+                ServerTextField(
                     stringResource(R.string.server_lab_mldsa65_verify),
                     state.mldsa65Verify,
                     { state.mldsa65Verify = it }
@@ -406,51 +415,53 @@ abstract class BaseServerActivity : BaseComponentActivity() {
         content: @Composable ColumnScope.() -> Unit
     ) {
         var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
-        val scrollState = rememberScrollState()
-        val focus = rememberEditorFocus()
-        Scaffold(
-            contentWindowInsets = WindowInsets(0),
-            topBar = {
-                AppTopBar(
-                    title = title,
-                    onBackClick = { finish() },
-                    navigationIcon = {
-                        IconButton(onClick = ::finish, modifier = focus.target()) {
-                            Icon(painterResource(R.drawable.ic_arrow_back_24dp), stringResource(R.string.acc_back))
-                        }
-                    },
-                    actions = {
-                        if (editGuid.isNotEmpty() && !isRunning) {
-                            IconButton(onClick = { showDeleteDialog = true }, modifier = focus.target()) {
-                                Icon(
-                                    painterResource(R.drawable.ic_delete_24dp),
-                                    stringResource(R.string.acc_delete)
-                                )
-                            }
-                        }
-                        IconButton(onClick = onSaveClick, modifier = focus.target()) {
-                            Icon(
-                                painterResource(R.drawable.ic_fab_check),
-                                stringResource(R.string.acc_save)
-                            )
-                        }
-                    }
-                )
-            }
-        ) { innerPadding ->
+        val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        AnfimBackground(connected = false) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
-                    .consumeWindowInsets(innerPadding)
+                    .windowInsetsPadding(WindowInsets.statusBars)
                     .imePadding()
-                    .verticalScroll(scrollState)
-                    .verticalScrollbar(scrollState)
-                    .padding(bottom = 36.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = navigationBottom + 24.dp)
+                    .padding(horizontal = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                CompositionLocalProvider(LocalEditorFocus provides focus) { content() }
-                NavigationBarsSpacer()
+                Column(
+                    Modifier
+                        .widthIn(max = 480.dp)
+                        .fillMaxWidth()
+                ) {
+                    BackLink(stringResource(R.string.anfim_tab_servers), ::finish)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 4.dp, bottom = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = title,
+                            style = TextStyle(fontSize = 25.6.sp, fontWeight = FontWeight(750), letterSpacing = (-0.03).em),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (editGuid.isNotEmpty() && !isRunning) {
+                            SubAction(
+                                iconPath = AnfimIcons.TRASH,
+                                description = stringResource(R.string.acc_delete),
+                                onClick = { showDeleteDialog = true },
+                                danger = true
+                            )
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        SubAction(
+                            iconPath = AnfimIcons.CHECK,
+                            description = stringResource(R.string.acc_save),
+                            onClick = onSaveClick
+                        )
+                    }
+                    ServerCard(content)
+                }
             }
         }
         if (showDeleteDialog) {

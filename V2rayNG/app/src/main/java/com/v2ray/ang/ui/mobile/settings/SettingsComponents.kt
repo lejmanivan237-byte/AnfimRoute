@@ -290,8 +290,8 @@ internal fun SettingsRow(
             Icon(
                 AnfimIcons.get(trailingPath),
                 contentDescription = null,
-                tint = faintColor(),
-                modifier = Modifier.size(15.dp),
+                tint = subColor(),
+                modifier = Modifier.size(19.dp),
             )
         } else if (chevron) {
             Spacer(Modifier.width(6.dp))
