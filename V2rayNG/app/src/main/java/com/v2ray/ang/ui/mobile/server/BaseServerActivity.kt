@@ -1,46 +1,18 @@
 package com.v2ray.ang.ui.mobile.server
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
-import com.v2ray.ang.ui.mobile.SubAction
-import com.v2ray.ang.ui.mobile.home.AnfimBackground
-import com.v2ray.ang.ui.mobile.home.AnfimIcons
-import com.v2ray.ang.ui.mobile.settings.BackLink
 import android.os.Bundle
 import android.view.WindowManager.LayoutParams
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import com.v2ray.ang.AppConfig.REALITY
 import com.v2ray.ang.AppConfig.TLS
 import com.v2ray.ang.R
@@ -118,20 +90,23 @@ abstract class BaseServerActivity : BaseComponentActivity() {
                 label = stringResource(R.string.server_lab_remarks),
                 value = state.remarks,
                 onValueChange = { state.remarks = it },
-                isError = state.isRemarksError
+                isError = state.isRemarksError,
+                errorText = stringResource(R.string.anfim_error_name)
             )
             ServerTextField(
                 label = stringResource(R.string.server_lab_address),
                 value = state.address,
                 onValueChange = { state.address = it },
-                isError = state.isAddressError
+                isError = state.isAddressError,
+                errorText = stringResource(R.string.anfim_error_address)
             )
             ServerTextField(
                 label = stringResource(R.string.server_lab_port),
                 value = state.port,
                 onValueChange = { state.port = it },
                 keyboardType = KeyboardType.Number,
-                isError = state.isPortError
+                isError = state.isPortError,
+                errorText = stringResource(R.string.anfim_error_port)
             )
         }
     }
@@ -415,54 +390,17 @@ abstract class BaseServerActivity : BaseComponentActivity() {
         content: @Composable ColumnScope.() -> Unit
     ) {
         var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
-        val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        AnfimBackground(connected = false) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.statusBars)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(bottom = navigationBottom + 24.dp)
-                    .padding(horizontal = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Column(
-                    Modifier
-                        .widthIn(max = 480.dp)
-                        .fillMaxWidth()
-                ) {
-                    BackLink(stringResource(R.string.anfim_tab_servers), ::finish)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 4.dp, bottom = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = title,
-                            style = TextStyle(fontSize = 25.6.sp, fontWeight = FontWeight(750), letterSpacing = (-0.03).em),
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.weight(1f)
-                        )
-                        if (editGuid.isNotEmpty() && !isRunning) {
-                            SubAction(
-                                iconPath = AnfimIcons.TRASH,
-                                description = stringResource(R.string.acc_delete),
-                                onClick = { showDeleteDialog = true },
-                                danger = true
-                            )
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        SubAction(
-                            iconPath = AnfimIcons.CHECK,
-                            description = stringResource(R.string.acc_save),
-                            onClick = onSaveClick
-                        )
-                    }
-                    ServerCard(content)
-                }
-            }
+        EditorPage(
+            title = title,
+            onBack = ::finish,
+            onDelete = if (editGuid.isNotEmpty() && !isRunning) {
+                { showDeleteDialog = true }
+            } else {
+                null
+            },
+            onSave = onSaveClick
+        ) {
+            ServerCard(content)
         }
         if (showDeleteDialog) {
             DeleteConfirmDialog(

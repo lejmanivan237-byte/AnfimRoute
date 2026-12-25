@@ -1,5 +1,8 @@
 package com.v2ray.ang.ui.mobile.server
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -8,20 +11,32 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -29,12 +44,17 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.v2ray.ang.R
 import com.v2ray.ang.ui.mobile.home.AnfimIcons
+import com.v2ray.ang.ui.mobile.home.AnfimSheet
 import com.v2ray.ang.ui.mobile.home.anfimCard
 import com.v2ray.ang.ui.mobile.home.faintColor
+import com.v2ray.ang.ui.mobile.home.innerShape
 import com.v2ray.ang.ui.mobile.home.lineColor
 import com.v2ray.ang.ui.mobile.home.subColor
+import com.v2ray.ang.ui.mobile.home.wellColor
 import com.v2ray.ang.ui.mobile.settings.ChoiceSheet
+import com.v2ray.ang.ui.mobile.settings.RadioMark
 import com.v2ray.ang.ui.mobile.settings.SettingsRow
 import com.v2ray.ang.ui.mobile.settings.SwitchRow
 import com.v2ray.ang.ui.mobile.settings.TextSheet
@@ -44,6 +64,36 @@ import com.v2ray.ang.ui.mobile.settings.TextSheet
  * arguments as the older fields, so a form changes over without touching its logic. A form is one
  * card; every field draws a thin line above itself, and the card hides the one over its first row.
  */
+
+/** Counts the presses of save, so that a field still in error draws attention every time. */
+internal val LocalSaveAttempt = compositionLocalOf { 0 }
+
+/** The sideways shift, in dp, of a field that was found wrong by the latest press of save. */
+@Composable
+private fun rememberShake(isError: Boolean): Animatable<Float, AnimationVector1D> {
+    val attempt = LocalSaveAttempt.current
+    val shift = remember { Animatable(0f) }
+    val seen = remember { intArrayOf(attempt) }
+    LaunchedEffect(attempt) {
+        if (attempt != seen[0]) {
+            seen[0] = attempt
+            if (isError) {
+                shift.animateTo(
+                    targetValue = 0f,
+                    animationSpec = keyframes {
+                        durationMillis = 420
+                        (-10f) at 60
+                        9f at 130
+                        (-7f) at 200
+                        5f at 270
+                        (-2f) at 340
+                    },
+                )
+            }
+        }
+    }
+    return shift
+}
 
 /** The card that holds the fields of a form. */
 @Composable
@@ -90,8 +140,10 @@ private fun FormCell(
     enabled: Boolean,
     chevron: Boolean,
     onClick: () -> Unit,
+    errorText: String? = null,
 ) {
     val error = MaterialTheme.colorScheme.error
+    val shake = rememberShake(isError)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -100,7 +152,11 @@ private fun FormCell(
             .padding(horizontal = 14.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .graphicsLayer { translationX = shake.value.dp.toPx() }
+        ) {
             Text(
                 text = label,
                 style = TextStyle(fontSize = 12.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
@@ -118,6 +174,14 @@ private fun FormCell(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 2.dp),
             )
+            if (isError && errorText != null) {
+                Text(
+                    text = errorText,
+                    style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
+                    color = error,
+                    modifier = Modifier.padding(top = 3.dp),
+                )
+            }
             if (supportingText != null) {
                 Text(
                     text = supportingText,
@@ -154,17 +218,21 @@ internal fun ServerTextField(
     isError: Boolean = false,
     supportingText: String? = null,
     multiline: Boolean = false,
+    errorText: String? = null,
 ) {
+    // The flag stays up until the next save, so the mark goes as soon as the value is filled in.
+    val invalid = isError && (value.isBlank() || keyboardType == KeyboardType.Number && (value.toIntOrNull() ?: 0) <= 0)
     var open by rememberSaveable { mutableStateOf(false) }
     FormLine()
     FormCell(
         label = label,
         value = value.ifEmpty { placeholder },
-        isError = isError,
+        isError = invalid,
         supportingText = supportingText,
         enabled = enabled,
         chevron = false,
         onClick = { open = true },
+        errorText = errorText ?: stringResource(R.string.anfim_error_required),
     )
     if (open) {
         TextSheet(
@@ -240,4 +308,104 @@ internal fun FormAction(
         onClick = onClick,
         chevron = false,
     )
+}
+
+/** A choice from a long list, found by typing. The empty option clears the value. */
+@Composable
+internal fun ServerPickerField(
+    label: String,
+    value: String,
+    options: List<String>,
+    onValueChange: (String) -> Unit,
+    placeholder: String? = null,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    FormLine()
+    FormCell(
+        label = label,
+        value = value.ifEmpty { placeholder },
+        isError = false,
+        supportingText = null,
+        enabled = true,
+        chevron = true,
+        onClick = { open = true },
+    )
+    if (open) {
+        ServerPickerSheet(
+            title = label,
+            options = listOf("") + options,
+            selected = value,
+            onPick = onValueChange,
+            onDismiss = { open = false },
+        )
+    }
+}
+
+@Composable
+internal fun ServerPickerSheet(
+    title: String,
+    options: List<String>,
+    selected: String,
+    onPick: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AnfimSheet(title = title, onDismiss = onDismiss) { close ->
+        var query by rememberSaveable { mutableStateOf("") }
+        val found = remember(options, query) {
+            options.filter { query.isBlank() || it.contains(query.trim(), ignoreCase = true) }
+        }
+        val searchLabel = stringResource(R.string.menu_item_search)
+        BasicTextField(
+            value = query,
+            onValueChange = { query = it },
+            singleLine = true,
+            textStyle = TextStyle(fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 10.dp),
+            decorationBox = { field ->
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(innerShape())
+                        .background(wellColor())
+                        .padding(horizontal = 14.dp, vertical = 14.dp)
+                ) {
+                    if (query.isEmpty()) {
+                        Text(searchLabel, style = TextStyle(fontSize = 16.sp), color = faintColor())
+                    }
+                    field()
+                }
+            },
+        )
+        LazyColumn(
+            Modifier
+                .padding(bottom = 10.dp)
+                .fillMaxWidth()
+                .heightIn(max = 360.dp)
+                .anfimCard()
+        ) {
+            itemsIndexed(found) { index, option ->
+                if (index > 0) FormLine()
+                val chosen = option == selected
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectable(selected = chosen, role = Role.RadioButton) { close { onPick(option) } }
+                        .heightIn(min = 54.dp)
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = option.ifEmpty { "—" },
+                        style = TextStyle(fontSize = 16.sp),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
+                    RadioMark(chosen)
+                }
+            }
+        }
+    }
 }

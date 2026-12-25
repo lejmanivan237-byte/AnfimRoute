@@ -1,42 +1,47 @@
 package com.v2ray.ang.ui.mobile.server
 
 import android.os.Bundle
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 import com.v2ray.ang.dto.entities.ProfileItem
 import com.v2ray.ang.enums.EConfigType
@@ -47,16 +52,17 @@ import com.v2ray.ang.extension.toastSuccess
 import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.SettingsManager
 import com.v2ray.ang.ui.mobile.base.BaseComponentActivity
-import com.v2ray.ang.ui.mobile.compose.AppTopBar
 import com.v2ray.ang.ui.mobile.compose.DeleteConfirmDialog
-import com.v2ray.ang.ui.mobile.compose.FormTextField
-import com.v2ray.ang.ui.mobile.compose.NavigationBarsBottomPadding
-import com.v2ray.ang.ui.mobile.compose.ServerSelectListDialog
 import com.v2ray.ang.ui.mobile.compose.reorderableDragHandle
-import com.v2ray.ang.ui.mobile.compose.verticalScrollbar
+import com.v2ray.ang.ui.mobile.home.AnfimBackground
+import com.v2ray.ang.ui.mobile.home.AnfimIcons
+import com.v2ray.ang.ui.mobile.home.anfimCard
+import com.v2ray.ang.ui.mobile.home.faintColor
+import com.v2ray.ang.ui.mobile.home.subColor
+import com.v2ray.ang.ui.mobile.settings.SettingsRow
+import java.util.UUID
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
-import java.util.UUID
 
 class ServerProxyChainActivity : BaseComponentActivity() {
 
@@ -228,142 +234,135 @@ fun ProxyChainScreen(
         }
     }
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            AppTopBar(
-                title = EConfigType.PROXYCHAIN.toString(),
-                onBackClick = onBackClick,
-                actions = {
-                    if (showDelete) {
-                        IconButton(onClick = { showProfileDeleteConfirm = true }) {
-                            Icon(painterResource(R.drawable.ic_delete_24dp), contentDescription = stringResource(R.string.acc_delete))
-                        }
-                    }
-                    IconButton(onClick = {
-                        val remarksErr = remarks.isBlank()
-                        isRemarksError = remarksErr
+    var saveAttempt by remember { mutableIntStateOf(0) }
+    val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val cell = Modifier
+        .widthIn(max = 480.dp)
+        .fillMaxWidth()
 
-                        val hasError = remarksErr
-                        if (!hasError) {
-                            onSave(remarks, members)
-                        }
-                    }) {
-                        Icon(painterResource(R.drawable.ic_fab_check), contentDescription = stringResource(R.string.acc_save))
+    AnfimBackground(connected = false) {
+        CompositionLocalProvider(LocalSaveAttempt provides saveAttempt) {
+            LazyColumn(
+                state = lazyListState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .imePadding()
+                    .padding(horizontal = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                contentPadding = PaddingValues(bottom = navigationBottom + 24.dp)
+            ) {
+                item(key = "header") {
+                    Box(cell) {
+                        EditorHeader(
+                            title = EConfigType.PROXYCHAIN.toString(),
+                            onBack = onBackClick,
+                            onDelete = if (showDelete) {
+                                { showProfileDeleteConfirm = true }
+                            } else {
+                                null
+                            },
+                            onSave = {
+                                isRemarksError = remarks.isBlank()
+                                saveAttempt++
+                                if (!isRemarksError) onSave(remarks, members)
+                            }
+                        )
                     }
                 }
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = {
-                    members = members + ""
-                    memberKeys = memberKeys + UUID.randomUUID().toString()
-                },
-                modifier = Modifier
-                    .offset(y = -20.dp)
-                    .navigationBarsPadding()
-            ) {
-                Icon(painterResource(R.drawable.ic_add_24dp), contentDescription = stringResource(R.string.acc_add_member))
-            }
-        }
-    ) { innerPadding ->
-        LazyColumn(
-            state = lazyListState,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding)
-                .imePadding()
-                .verticalScrollbar(lazyListState),
-            contentPadding = NavigationBarsBottomPadding()
-        ) {
-            item(key = "remarks_field") {
-                FormTextField(
-                    label = stringResource(R.string.server_lab_remarks),
-                    value = remarks,
-                    onValueChange = { remarks = it },
-                    isError = isRemarksError
-                )
-            }
 
-            item {
-                Text(
-                    text = stringResource(R.string.server_proxy_chain_members),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp)
-                )
-            }
+                item(key = "remarks_field") {
+                    Box(cell) {
+                        ServerCard {
+                            ServerTextField(
+                                label = stringResource(R.string.server_lab_remarks),
+                                value = remarks,
+                                onValueChange = { remarks = it },
+                                isError = isRemarksError,
+                                errorText = stringResource(R.string.anfim_error_name)
+                            )
+                        }
+                    }
+                }
 
-            itemsIndexed(items = members, key = { index, _ -> memberKeys[index] }) { index, member ->
-                val memberKey = memberKeys[index]
-                ReorderableItem(reorderableState, key = memberKey) { isDragging ->
-                    val elevation by animateDpAsState(if (isDragging) 4.dp else 0.dp)
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shadowElevation = elevation
-                    ) {
+                item(key = "members_title") {
+                    Box(cell) {
+                        FormHeader(stringResource(R.string.server_proxy_chain_members))
+                    }
+                }
+
+                itemsIndexed(items = members, key = { index, _ -> memberKeys[index] }) { index, member ->
+                    val memberKey = memberKeys[index]
+                    ReorderableItem(reorderableState, key = memberKey) { _ ->
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 8.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                            modifier = cell
+                                .padding(bottom = 8.dp)
+                                .anfimCard()
+                                .heightIn(min = 56.dp)
+                                .padding(horizontal = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
                                 modifier = Modifier
                                     .then(with(this@ReorderableItem) { reorderableDragHandle() })
-                                    .padding(4.dp)
+                                    .size(44.dp),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     painter = painterResource(R.drawable.ic_menu_24dp),
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Surface(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clickable { editingMemberKey = memberKey },
-                                shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                            ) {
-                                Text(
-                                    text = member.ifBlank { stringResource(R.string.server_proxy_chain_member_unselected) },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = if (member.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                                    else MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = if (member.isBlank()) FontWeight.Normal else FontWeight.Medium,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                                )
-                            }
-                            IconButton(
-                                onClick = {
-                                    if (member.isBlank()) {
-                                        val (remainingMembers, remainingKeys) = withoutProxyChainMember(members, memberKeys, memberKey)
-                                        members = remainingMembers
-                                        memberKeys = remainingKeys
-                                    } else {
-                                        memberToDeleteKey = memberKey
-                                    }
-                                },
-                                modifier = Modifier
-                                    .padding(start = 4.dp)
-                                    .size(36.dp)
-                            ) {
-                                Icon(
-                                    painterResource(R.drawable.ic_delete_24dp),
-                                    contentDescription = stringResource(R.string.acc_remove),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = faintColor(),
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
+                            Text(
+                                text = member.ifBlank { stringResource(R.string.server_proxy_chain_member_unselected) },
+                                style = TextStyle(fontSize = 15.5.sp, lineHeight = 21.sp),
+                                color = if (member.isBlank()) faintColor() else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable(role = Role.Button) { editingMemberKey = memberKey }
+                                    .padding(horizontal = 6.dp, vertical = 14.dp)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(CircleShape)
+                                    .clickable(role = Role.Button) {
+                                        if (member.isBlank()) {
+                                            val (remainingMembers, remainingKeys) = withoutProxyChainMember(members, memberKeys, memberKey)
+                                            members = remainingMembers
+                                            memberKeys = remainingKeys
+                                        } else {
+                                            memberToDeleteKey = memberKey
+                                        }
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    AnfimIcons.get(AnfimIcons.CLOSE),
+                                    contentDescription = stringResource(R.string.acc_remove),
+                                    tint = subColor(),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
                         }
+                    }
+                }
+
+                item(key = "add_member") {
+                    Box(cell.anfimCard()) {
+                        SettingsRow(
+                            title = stringResource(R.string.acc_add_member),
+                            iconPath = AnfimIcons.PLUS,
+                            chevron = false,
+                            onClick = {
+                                members = members + ""
+                                memberKeys = memberKeys + UUID.randomUUID().toString()
+                            }
+                        )
                     }
                 }
             }
@@ -394,11 +393,11 @@ fun ProxyChainScreen(
     editingMemberKey?.let { memberKey ->
         val currentIndex = memberKeys.indexOf(memberKey)
         if (currentIndex != -1) {
-            ServerSelectListDialog(
-                title = stringResource(R.string.server_proxy_chain_pick_members),
+            ServerPickerSheet(
+                title = stringResource(R.string.server_proxy_chain_members),
                 options = allRemarks,
-                selectedOption = members.getOrNull(currentIndex),
-                onSelected = { selectedRemark ->
+                selected = members.getOrNull(currentIndex).orEmpty(),
+                onPick = { selectedRemark ->
                     members = members.toMutableList().also { it[currentIndex] = selectedRemark }
                     editingMemberKey = null
                 },

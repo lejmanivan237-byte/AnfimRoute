@@ -797,4 +797,8 @@
     <string name="anfim_form_connection">الاتصال</string>
     <string name="anfim_form_transport">النقل</string>
     <string name="anfim_form_security">الأمان</string>
+    <string name="anfim_error_required">املأ هذا الحقل</string>
+    <string name="anfim_error_name">أدخل الاسم</string>
+    <string name="anfim_error_address">أدخل العنوان</string>
+    <string name="anfim_error_port">أدخل المنفذ</string>
 </resources>

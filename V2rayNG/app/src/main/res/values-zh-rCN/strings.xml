@@ -772,4 +772,8 @@
     <string name="anfim_form_connection">连接</string>
     <string name="anfim_form_transport">传输</string>
     <string name="anfim_form_security">安全</string>
+    <string name="anfim_error_required">请填写此项</string>
+    <string name="anfim_error_name">请输入名称</string>
+    <string name="anfim_error_address">请输入地址</string>
+    <string name="anfim_error_port">请输入端口</string>
 </resources>

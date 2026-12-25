@@ -772,4 +772,8 @@
     <string name="anfim_form_connection">Kết nối</string>
     <string name="anfim_form_transport">Truyền tải</string>
     <string name="anfim_form_security">Bảo mật</string>
+    <string name="anfim_error_required">Hãy điền vào ô này</string>
+    <string name="anfim_error_name">Nhập tên</string>
+    <string name="anfim_error_address">Nhập địa chỉ</string>
+    <string name="anfim_error_port">Nhập cổng</string>
 </resources>

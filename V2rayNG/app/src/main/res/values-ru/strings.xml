@@ -787,4 +787,8 @@
     <string name="anfim_form_connection">Подключение</string>
     <string name="anfim_form_transport">Транспорт</string>
     <string name="anfim_form_security">Защита</string>
+    <string name="anfim_error_required">Заполните это поле</string>
+    <string name="anfim_error_name">Введите название</string>
+    <string name="anfim_error_address">Введите адрес</string>
+    <string name="anfim_error_port">Укажите порт</string>
 </resources>

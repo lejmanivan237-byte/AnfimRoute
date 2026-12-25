@@ -778,4 +778,8 @@
     <string name="anfim_form_connection">Connection</string>
     <string name="anfim_form_transport">Transport</string>
     <string name="anfim_form_security">Security</string>
+    <string name="anfim_error_required">Fill in this field</string>
+    <string name="anfim_error_name">Enter a name</string>
+    <string name="anfim_error_address">Enter an address</string>
+    <string name="anfim_error_port">Enter a port</string>
 </resources>

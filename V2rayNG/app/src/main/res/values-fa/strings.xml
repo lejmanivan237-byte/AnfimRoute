@@ -777,4 +777,8 @@
     <string name="anfim_form_connection">اتصال</string>
     <string name="anfim_form_transport">انتقال</string>
     <string name="anfim_form_security">امنیت</string>
+    <string name="anfim_error_required">این قسمت را پر کنید</string>
+    <string name="anfim_error_name">نام را وارد کنید</string>
+    <string name="anfim_error_address">آدرس را وارد کنید</string>
+    <string name="anfim_error_port">پورت را وارد کنید</string>
 </resources>

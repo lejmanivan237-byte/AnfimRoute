@@ -779,4 +779,8 @@
     <string name="anfim_form_connection">Bağlantı</string>
     <string name="anfim_form_transport">Nəqliyyat</string>
     <string name="anfim_form_security">Təhlükəsizlik</string>
+    <string name="anfim_error_required">Bu sahəni doldurun</string>
+    <string name="anfim_error_name">Ad daxil edin</string>
+    <string name="anfim_error_address">Ünvan daxil edin</string>
+    <string name="anfim_error_port">Port daxil edin</string>
 </resources>
