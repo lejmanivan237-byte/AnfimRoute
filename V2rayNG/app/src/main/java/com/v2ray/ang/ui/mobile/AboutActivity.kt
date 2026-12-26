@@ -98,6 +98,7 @@ class AboutActivity : BaseComponentActivity() {
 internal fun VersionHero(versionText: String, appIdText: String? = null) {
     Column(
         modifier = Modifier
+            .padding(top = 8.dp)
             .fillMaxWidth()
             .anfimCard()
             .padding(20.dp),

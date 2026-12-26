@@ -188,24 +188,18 @@ fun QRCodeDialog(
     onDismiss: () -> Unit
 ) {
     if (bitmap == null) return
-    AnfimSheet(title = stringResource(R.string.acc_qr_code), onDismiss = onDismiss) { close ->
+    AnfimSheet(title = stringResource(R.string.acc_qr_code), onDismiss = onDismiss) { _ ->
         Image(
             bitmap = bitmap.asImageBitmap(),
             contentDescription = stringResource(R.string.acc_qr_code),
             modifier = Modifier
+                .padding(bottom = 12.dp)
                 .fillMaxWidth()
                 .clip(innerShape())
                 .background(Color.White)
                 .padding(10.dp)
                 .aspectRatio(1f)
         )
-        SheetButton(
-            label = stringResource(R.string.action_close),
-            filled = false,
-            modifier = Modifier
-                .padding(top = 12.dp, bottom = 4.dp)
-                .fillMaxWidth()
-        ) { close {} }
     }
 }
 

@@ -1,8 +1,16 @@
 package com.v2ray.ang.ui.mobile.server
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -47,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
 import com.v2ray.ang.ui.mobile.home.AnfimIcons
 import com.v2ray.ang.ui.mobile.home.AnfimSheet
+import com.v2ray.ang.ui.mobile.home.SettleEasing
 import com.v2ray.ang.ui.mobile.home.anfimCard
 import com.v2ray.ang.ui.mobile.home.faintColor
 import com.v2ray.ang.ui.mobile.home.innerShape
@@ -95,12 +104,30 @@ private fun rememberShake(isError: Boolean): Animatable<Float, AnimationVector1D
     return shift
 }
 
+/** The content of an editor comes up into place once, as the screen opens. */
+@Composable
+internal fun Modifier.riseIn(): Modifier {
+    var shown by rememberSaveable { mutableStateOf(false) }
+    val progress = remember { Animatable(if (shown) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        shown = true
+        progress.animateTo(1f, tween(durationMillis = 320, easing = SettleEasing))
+    }
+    return graphicsLayer {
+        alpha = progress.value
+        translationY = (1f - progress.value) * 18.dp.toPx()
+    }
+}
+
 /** The card that holds the fields of a form. */
 @Composable
 internal fun ServerCard(content: @Composable ColumnScope.() -> Unit) {
     Box(
         Modifier
+            .riseIn()
             .fillMaxWidth()
+            // Fields that come and go with the transport or security type move the card smoothly.
+            .animateContentSize(spring(dampingRatio = 0.85f, stiffness = 400f))
             .anfimCard()
     ) {
         // Moved up by the thickness of the line over the first row, which the card clips.
@@ -174,9 +201,13 @@ private fun FormCell(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 2.dp),
             )
-            if (isError && errorText != null) {
+            AnimatedVisibility(
+                visible = isError && errorText != null,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
                 Text(
-                    text = errorText,
+                    text = errorText.orEmpty(),
                     style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
                     color = error,
                     modifier = Modifier.padding(top = 3.dp),

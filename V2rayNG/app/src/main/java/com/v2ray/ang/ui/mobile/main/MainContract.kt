@@ -34,7 +34,7 @@ data class MainUiState(
     val status: MainStatus = MainStatus.Disconnected,
     val searchQuery: String = "",
     val locateTarget: LocateTarget? = null,
-    val confirmRemove: Boolean = false,
+    val confirmRemove: Boolean = true,
     val doubleColumnDisplay: Boolean = false,
     /** Order of the servers screen; favorites lead in every order. */
     val serverSort: ServerSort = ServerSort.SUBSCRIPTION,

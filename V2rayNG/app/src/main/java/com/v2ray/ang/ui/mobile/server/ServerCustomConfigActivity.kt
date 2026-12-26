@@ -386,6 +386,7 @@ fun ServerCustomConfigScreen(
                 Box(
                     modifier = Modifier
                         .weight(1f)
+                        .riseIn()
                         .fillMaxWidth()
                         .anfimCard()
                         .padding(horizontal = 4.dp, vertical = 12.dp)

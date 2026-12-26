@@ -18,6 +18,12 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.viewfinder.compose.MutableCoordinateTransformer
 import androidx.camera.viewfinder.core.ImplementationMode
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -50,9 +56,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -305,6 +313,15 @@ fun ScannerOverlay() {
     val cornerLength = 24.dp
     val cornerWidth = 3.dp
     val cornerColor = Color(0xFF4CAF50)
+    val sweep = rememberInfiniteTransition(label = "scan").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "line"
+    )
 
     Box(modifier = Modifier.fillMaxSize()) {
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -326,6 +343,27 @@ fun ScannerOverlay() {
                 .size(scanBoxSize)
                 .align(Alignment.Center)
         ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val inset = 10.dp.toPx()
+                val glow = 18.dp.toPx()
+                // Read while drawing, so that the line moves without recomposing the overlay.
+                val y = inset + glow + sweep.value * (size.height - 2f * (inset + glow))
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(Color.Transparent, cornerColor.copy(alpha = 0.3f), Color.Transparent),
+                        startY = y - glow,
+                        endY = y + glow
+                    ),
+                    topLeft = Offset(inset, y - glow),
+                    size = Size(size.width - 2f * inset, 2f * glow)
+                )
+                drawRoundRect(
+                    color = cornerColor,
+                    topLeft = Offset(inset, y - 1.dp.toPx()),
+                    size = Size(size.width - 2f * inset, 2.dp.toPx()),
+                    cornerRadius = CornerRadius(1.dp.toPx())
+                )
+            }
             listOf(
                 Alignment.TopStart,
                 Alignment.TopEnd,

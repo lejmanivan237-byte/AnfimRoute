@@ -146,7 +146,7 @@ fun SubEditScreen(
     var showResetConfirm by rememberSaveable { mutableStateOf(false) }
     var showPrevProfileDialog by rememberSaveable { mutableStateOf(false) }
     var showNextProfileDialog by rememberSaveable { mutableStateOf(false) }
-    val confirmRemove = MmkvManager.decodeSettingsBool(AppConfig.PREF_CONFIRM_REMOVE, false)
+    val confirmRemove = MmkvManager.decodeSettingsBool(AppConfig.PREF_CONFIRM_REMOVE, true)
     // The list shows the provider's title in place of the importer's placeholder; so does this page.
     val providerTitle = initial.usageInfo?.title
     val shownName = HomeLogic.displayName(remarks, providerTitle)

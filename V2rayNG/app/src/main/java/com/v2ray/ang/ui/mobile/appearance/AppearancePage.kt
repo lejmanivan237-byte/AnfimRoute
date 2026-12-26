@@ -267,7 +267,7 @@ internal fun AppearancePage(
             },
             { StoredSwitch(R.string.title_pref_double_column_display, AppConfig.PREF_DOUBLE_COLUMN_DISPLAY, false, onChanged = onUiSettingsChanged) },
             { StoredSwitch(R.string.title_pref_group_all_display, AppConfig.PREF_GROUP_ALL_DISPLAY, false, onChanged = onUiSettingsChanged) },
-            { StoredSwitch(R.string.title_pref_confirm_remove, AppConfig.PREF_CONFIRM_REMOVE, false, onChanged = onUiSettingsChanged) },
+            { StoredSwitch(R.string.title_pref_confirm_remove, AppConfig.PREF_CONFIRM_REMOVE, true, onChanged = onUiSettingsChanged) },
         )
 
         SectionHeader(stringResource(R.string.anfim_home_screen))

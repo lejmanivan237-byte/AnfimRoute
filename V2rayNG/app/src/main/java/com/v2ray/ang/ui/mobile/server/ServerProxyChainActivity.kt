@@ -1,6 +1,8 @@
 package com.v2ray.ang.ui.mobile.server
 
 import android.os.Bundle
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -293,11 +296,23 @@ fun ProxyChainScreen(
 
                 itemsIndexed(items = members, key = { index, _ -> memberKeys[index] }) { index, member ->
                     val memberKey = memberKeys[index]
-                    ReorderableItem(reorderableState, key = memberKey) { _ ->
+                    ReorderableItem(reorderableState, key = memberKey) { isDragging ->
+                        val lift by animateFloatAsState(if (isDragging) 1.03f else 1f, label = "lift")
                         Row(
                             modifier = cell
                                 .padding(bottom = 8.dp)
+                                .graphicsLayer {
+                                    scaleX = lift
+                                    scaleY = lift
+                                }
                                 .anfimCard()
+                                .then(
+                                    if (isDragging) {
+                                        Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
+                                    } else {
+                                        Modifier
+                                    }
+                                )
                                 .heightIn(min = 56.dp)
                                 .padding(horizontal = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -353,7 +368,12 @@ fun ProxyChainScreen(
                 }
 
                 item(key = "add_member") {
-                    Box(cell.anfimCard()) {
+                    Box(
+                        Modifier
+                            .animateItem()
+                            .then(cell)
+                            .anfimCard()
+                    ) {
                         SettingsRow(
                             title = stringResource(R.string.anfim_add_member),
                             iconPath = AnfimIcons.PLUS,
