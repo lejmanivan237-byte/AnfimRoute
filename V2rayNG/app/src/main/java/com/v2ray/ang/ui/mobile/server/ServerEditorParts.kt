@@ -110,10 +110,15 @@ internal fun EditorPage(
                     .widthIn(max = 480.dp)
                     .fillMaxWidth()
             ) {
-                EditorHeader(title, onBack, onDelete) {
-                    onSave()
-                    attempt++
-                }
+                EditorHeader(
+                    title = title,
+                    onBack = onBack,
+                    onDelete = onDelete,
+                    onSave = {
+                        onSave()
+                        attempt++
+                    }
+                )
                 CompositionLocalProvider(LocalSaveAttempt provides attempt) {
                     content()
                 }
