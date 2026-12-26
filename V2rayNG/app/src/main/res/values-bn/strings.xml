@@ -781,4 +781,10 @@
     <string name="anfim_error_name">একটি নাম লিখুন</string>
     <string name="anfim_error_address">ঠিকানা লিখুন</string>
     <string name="anfim_error_port">পোর্ট লিখুন</string>
+    <string name="anfim_title_custom">কাস্টম কনফিগ</string>
+    <string name="anfim_title_group">গ্রুপ</string>
+    <string name="anfim_title_chain">প্রক্সি চেইন</string>
+    <string name="anfim_add_member">সদস্য যোগ করুন</string>
+    <string name="anfim_confirm_title">নিশ্চিত করুন</string>
+    <string name="anfim_back">পেছনে</string>
 </resources>

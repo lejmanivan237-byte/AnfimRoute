@@ -781,4 +781,10 @@
     <string name="anfim_error_name">نام را وارد کنید</string>
     <string name="anfim_error_address">آدرس را وارد کنید</string>
     <string name="anfim_error_port">پورت را وارد کنید</string>
+    <string name="anfim_title_custom">پیکربندی سفارشی</string>
+    <string name="anfim_title_group">گروه</string>
+    <string name="anfim_title_chain">زنجیره پروکسی</string>
+    <string name="anfim_add_member">افزودن عضو</string>
+    <string name="anfim_confirm_title">تأیید</string>
+    <string name="anfim_back">بازگشت</string>
 </resources>

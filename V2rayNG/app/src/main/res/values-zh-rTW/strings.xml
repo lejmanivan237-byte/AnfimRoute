@@ -776,4 +776,10 @@
     <string name="anfim_error_name">請輸入名稱</string>
     <string name="anfim_error_address">請輸入位址</string>
     <string name="anfim_error_port">請輸入連接埠</string>
+    <string name="anfim_title_custom">自訂設定</string>
+    <string name="anfim_title_group">策略群組</string>
+    <string name="anfim_title_chain">代理鏈</string>
+    <string name="anfim_add_member">新增成員</string>
+    <string name="anfim_confirm_title">確認</string>
+    <string name="anfim_back">返回</string>
 </resources>

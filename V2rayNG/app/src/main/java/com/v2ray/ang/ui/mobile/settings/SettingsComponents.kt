@@ -641,19 +641,35 @@ internal fun TextSheet(
 }
 
 @Composable
-internal fun SheetButton(label: String, filled: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun SheetButton(
+    label: String,
+    filled: Boolean,
+    modifier: Modifier = Modifier,
+    danger: Boolean = false,
+    onClick: () -> Unit,
+) {
     Box(
         modifier = modifier
             .heightIn(min = 48.dp)
             .clip(innerShape())
-            .background(if (filled) MaterialTheme.colorScheme.primary else wellColor())
+            .background(
+                when {
+                    filled && danger -> MaterialTheme.colorScheme.error
+                    filled -> MaterialTheme.colorScheme.primary
+                    else -> wellColor()
+                }
+            )
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = label,
             style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
-            color = if (filled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+            color = when {
+                filled && danger -> MaterialTheme.colorScheme.onError
+                filled -> MaterialTheme.colorScheme.onPrimary
+                else -> MaterialTheme.colorScheme.onSurface
+            },
         )
     }
 }

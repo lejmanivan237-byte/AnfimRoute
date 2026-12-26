@@ -776,4 +776,10 @@
     <string name="anfim_error_name">Nhập tên</string>
     <string name="anfim_error_address">Nhập địa chỉ</string>
     <string name="anfim_error_port">Nhập cổng</string>
+    <string name="anfim_title_custom">Cấu hình tùy chỉnh</string>
+    <string name="anfim_title_group">Nhóm</string>
+    <string name="anfim_title_chain">Chuỗi proxy</string>
+    <string name="anfim_add_member">Thêm thành viên</string>
+    <string name="anfim_confirm_title">Xác nhận</string>
+    <string name="anfim_back">Quay lại</string>
 </resources>

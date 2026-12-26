@@ -67,6 +67,13 @@ internal object AnfimIcons {
     const val CODE = "M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"
     const val EXTERNAL = "M8 16L16 8M9 8h7v7"
 
+    const val SCAN =
+        "M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"
+    const val STOP = "M7 7h10v10H7z"
+    const val FLASH = "M13 3L5 14h6l-1 7 8-11h-6z"
+    const val FLASH_OFF = "M13 3L5 14h6l-1 7 8-11h-6zM4 4l16 16"
+    const val IMAGE = "M5 5h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 16l5-5 4 4 3-3 4 4M15 9h.01"
+
     /** The paper plane of Telegram: a solid shape, drawn with [getFilled]. */
     const val TELEGRAM = "M21 4L3 10.8l5.2 2.4 1.2 6.4 3-3.8 4.8 3.6z"
 

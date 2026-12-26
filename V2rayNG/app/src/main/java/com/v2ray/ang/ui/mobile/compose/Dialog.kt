@@ -2,6 +2,7 @@ package com.v2ray.ang.ui.mobile.compose
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,14 +11,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -27,72 +26,86 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.v2ray.ang.R
+import com.v2ray.ang.ui.mobile.home.AnfimSheet
+import com.v2ray.ang.ui.mobile.home.innerShape
+import com.v2ray.ang.ui.mobile.settings.SheetButton
 
+/** A question in a sheet. Confirming calls [onConfirm] and then [onDismiss]. */
 @Composable
 fun ConfirmDialog(
     title: String? = null,
     message: String,
     confirmText: String = stringResource(R.string.action_ok),
     dismissText: String? = stringResource(R.string.action_cancel),
-    confirmIcon: @Composable (() -> Unit)? = null,
     messageTextAlign: TextAlign = TextAlign.Start,
+    danger: Boolean = false,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val confirmFocusRequester = remember { FocusRequester() }
-    val dismissFocusRequester = remember { FocusRequester() }
-
-    LaunchedEffect(dismissText) {
-        if (dismissText != null) dismissFocusRequester.requestFocus()
-        else confirmFocusRequester.requestFocus()
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = title?.let { { Text(it) } },
-        text = {
-            Text(
-                text = message,
-                modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = messageTextAlign
-            )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onConfirm(); onDismiss() },
-                modifier = Modifier.focusRequester(confirmFocusRequester)
+    AnfimSheet(title = title ?: stringResource(R.string.anfim_confirm_title), onDismiss = onDismiss) { close ->
+        // A remote or a keyboard starts on the answer that changes nothing.
+        val safeFocus = remember { FocusRequester() }
+        LaunchedEffect(Unit) {
+            withFrameNanos { }
+            safeFocus.requestFocus()
+        }
+        Text(
+            text = message,
+            style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp),
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = messageTextAlign,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 2.dp)
+        )
+        Row(
+            modifier = Modifier
+                .padding(top = 18.dp, bottom = 4.dp)
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (dismissText != null) {
+                SheetButton(
+                    label = dismissText,
+                    filled = false,
+                    modifier = Modifier
+                        .weight(1f)
+                        .focusRequester(safeFocus)
+                ) { close {} }
+            }
+            SheetButton(
+                label = confirmText,
+                filled = true,
+                modifier = if (dismissText == null) {
+                    Modifier
+                        .weight(1f)
+                        .focusRequester(safeFocus)
+                } else {
+                    Modifier.weight(1f)
+                },
+                danger = danger
             ) {
-                confirmIcon?.invoke()
-                if (confirmIcon != null) Spacer(Modifier.width(8.dp))
-                Text(confirmText)
+                onConfirm()
+                onDismiss()
             }
-        },
-        dismissButton = dismissText?.let { text ->
-            {
-                TextButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.focusRequester(dismissFocusRequester)
-                ) {
-                    Text(text)
-                }
-            }
-        },
-        containerColor = MaterialTheme.colorScheme.surface
-    )
+        }
+    }
 }
 
 @Composable
@@ -103,16 +116,10 @@ fun DeleteConfirmDialog(
     itemName: String? = null,
 ) {
     ConfirmDialog(
+        title = stringResource(R.string.action_delete),
         message = if (itemName.isNullOrBlank()) message else "$message\n\n$itemName",
-        messageTextAlign = TextAlign.Center,
         confirmText = stringResource(R.string.action_delete),
-        confirmIcon = {
-            Icon(
-                painter = painterResource(R.drawable.ic_delete_24dp),
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-        },
+        danger = true,
         onConfirm = onConfirm,
         onDismiss = onDismiss
     )
@@ -181,22 +188,25 @@ fun QRCodeDialog(
     onDismiss: () -> Unit
 ) {
     if (bitmap == null) return
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        text = {
-            Image(
-                bitmap = bitmap.asImageBitmap(),
-                contentDescription = stringResource(R.string.acc_qr_code),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
-        },
-        containerColor = MaterialTheme.colorScheme.surface
-    )
+    AnfimSheet(title = stringResource(R.string.acc_qr_code), onDismiss = onDismiss) { close ->
+        Image(
+            bitmap = bitmap.asImageBitmap(),
+            contentDescription = stringResource(R.string.acc_qr_code),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(innerShape())
+                .background(Color.White)
+                .padding(10.dp)
+                .aspectRatio(1f)
+        )
+        SheetButton(
+            label = stringResource(R.string.action_close),
+            filled = false,
+            modifier = Modifier
+                .padding(top = 12.dp, bottom = 4.dp)
+                .fillMaxWidth()
+        ) { close {} }
+    }
 }
 
 /**

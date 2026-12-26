@@ -47,9 +47,10 @@ internal fun EditorHeader(
     onBack: () -> Unit,
     onDelete: (() -> Unit)?,
     onSave: () -> Unit,
+    backLabel: String = stringResource(R.string.anfim_tab_servers),
 ) {
     Column(Modifier.fillMaxWidth()) {
-        BackLink(stringResource(R.string.anfim_tab_servers), onBack)
+        BackLink(backLabel, onBack)
         Row(
             modifier = Modifier
                 .fillMaxWidth()

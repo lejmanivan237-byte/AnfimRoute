@@ -255,7 +255,7 @@ fun ProxyChainScreen(
                 item(key = "header") {
                     Box(cell) {
                         EditorHeader(
-                            title = EConfigType.PROXYCHAIN.toString(),
+                            title = stringResource(R.string.anfim_title_chain),
                             onBack = onBackClick,
                             onDelete = if (showDelete) {
                                 { showProfileDeleteConfirm = true }
@@ -355,7 +355,7 @@ fun ProxyChainScreen(
                 item(key = "add_member") {
                     Box(cell.anfimCard()) {
                         SettingsRow(
-                            title = stringResource(R.string.acc_add_member),
+                            title = stringResource(R.string.anfim_add_member),
                             iconPath = AnfimIcons.PLUS,
                             chevron = false,
                             onClick = {

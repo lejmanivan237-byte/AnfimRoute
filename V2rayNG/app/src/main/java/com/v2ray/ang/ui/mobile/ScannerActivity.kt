@@ -2,6 +2,7 @@ package com.v2ray.ang.ui.mobile
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Size as TargetSize
 import androidx.activity.viewModels
 import androidx.camera.compose.CameraXViewfinder
 import androidx.camera.core.Camera
@@ -19,21 +20,26 @@ import androidx.camera.viewfinder.compose.MutableCoordinateTransformer
 import androidx.camera.viewfinder.core.ImplementationMode
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -48,11 +54,16 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -69,14 +80,17 @@ import com.v2ray.ang.AppConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.enums.PermissionType
 import com.v2ray.ang.ui.mobile.base.HelperBaseComponentActivity
-import com.v2ray.ang.ui.mobile.compose.AppTopBar
+import com.v2ray.ang.ui.mobile.home.AnfimBackground
+import com.v2ray.ang.ui.mobile.home.AnfimIcons
+import com.v2ray.ang.ui.mobile.home.anfimCard
+import com.v2ray.ang.ui.mobile.home.subColor
+import com.v2ray.ang.ui.mobile.settings.BackLink
 import com.v2ray.ang.util.LogUtil
 import com.v2ray.ang.vm.ScannerViewModel
-import kotlinx.coroutines.launch
 import java.nio.ByteBuffer
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
-import android.util.Size as TargetSize
+import kotlinx.coroutines.launch
 
 private val qrReader = MultiFormatReader()
 
@@ -158,14 +172,35 @@ fun ScannerScreen(
     var hasTorch by remember { mutableStateOf(false) }
     var torchEnabled by rememberSaveable { mutableStateOf(false) }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets,
-        topBar = {
-            AppTopBar(
-                title = stringResource(R.string.menu_item_import_config_qrcode),
-                onBackClick = onBackClick,
-                actions = {
-                    IconButton(
+    AnfimBackground(connected = false) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .navigationBarsPadding()
+        ) {
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                BackLink(stringResource(R.string.anfim_back), onBackClick)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 4.dp, bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.acc_qr_code),
+                        style = TextStyle(fontSize = 25.6.sp, fontWeight = FontWeight(750), letterSpacing = (-0.03).em),
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    SubAction(
+                        iconPath = if (isScanning) AnfimIcons.STOP else AnfimIcons.SCAN,
+                        description = stringResource(
+                            if (isScanning) R.string.acc_stop_scanner else R.string.acc_start_scanner
+                        ),
                         onClick = {
                             if (isScanning) {
                                 if (torchEnabled) {
@@ -177,65 +212,46 @@ fun ScannerScreen(
                                 onStartScan()
                             }
                         }
-                    ) {
-                        Icon(
-                            painterResource(
-                                if (isScanning) R.drawable.ic_stop_24dp
-                                else R.drawable.ic_scan_24dp
-                            ),
-                            contentDescription = stringResource(
-                                if (isScanning) R.string.acc_stop_scanner else R.string.acc_start_scanner
-                            )
-                        )
-                    }
+                    )
                     if (isScanning && hasTorch) {
-                        IconButton(
+                        SubAction(
+                            iconPath = if (torchEnabled) AnfimIcons.FLASH else AnfimIcons.FLASH_OFF,
+                            description = stringResource(
+                                if (torchEnabled) R.string.acc_turn_torch_off else R.string.acc_turn_torch_on
+                            ),
                             onClick = {
                                 torchEnabled = !torchEnabled
                                 cameraControl?.enableTorch(torchEnabled)
                             }
-                        ) {
-                            Icon(
-                                painterResource(
-                                    if (torchEnabled) R.drawable.ic_flash_on_24dp
-                                    else R.drawable.ic_flash_off_24dp
-                                ),
-                                contentDescription = stringResource(
-                                    if (torchEnabled) R.string.acc_turn_torch_off
-                                    else R.string.acc_turn_torch_on
-                                )
-                            )
-                        }
-                    }
-                    IconButton(onClick = onSelectPhoto) {
-                        Icon(
-                            painterResource(R.drawable.ic_image_24dp),
-                            contentDescription = stringResource(R.string.acc_select_image)
                         )
                     }
-                }
-            )
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            when (uiState) {
-                ScannerUiState.IDLE -> ScannerIdlePlaceholder(onStartClick = onStartScan)
-                ScannerUiState.ACTIVE -> {
-                    CameraXPreview(
-                        onScanResult = onScanResult,
-                        onCameraReady = { control, info ->
-                            cameraControl = control
-                            hasTorch = info.hasFlashUnit()
-                            if (torchEnabled && hasTorch) {
-                                control.enableTorch(true)
-                            }
-                        }
+                    SubAction(
+                        iconPath = AnfimIcons.IMAGE,
+                        description = stringResource(R.string.acc_select_image),
+                        onClick = onSelectPhoto
                     )
-                    ScannerOverlay()
+                }
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                when (uiState) {
+                    ScannerUiState.IDLE -> ScannerIdlePlaceholder(onStartClick = onStartScan)
+                    ScannerUiState.ACTIVE -> {
+                        CameraXPreview(
+                            onScanResult = onScanResult,
+                            onCameraReady = { control, info ->
+                                cameraControl = control
+                                hasTorch = info.hasFlashUnit()
+                                if (torchEnabled && hasTorch) {
+                                    control.enableTorch(true)
+                                }
+                            }
+                        )
+                        ScannerOverlay()
+                    }
                 }
             }
         }
@@ -247,28 +263,37 @@ private fun ScannerIdlePlaceholder(onStartClick: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface)
-            .pointerInput(Unit) { detectTapGestures { onStartClick() } },
+            .padding(16.dp),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 480.dp)
+                .fillMaxWidth()
+                .anfimCard()
+                .clickable(role = Role.Button, onClick = onStartClick)
+                .padding(horizontal = 20.dp, vertical = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Icon(
-                painter = painterResource(R.drawable.ic_scan_24dp),
+                AnfimIcons.get(AnfimIcons.SCAN),
                 contentDescription = stringResource(R.string.acc_start_scanner),
-                modifier = Modifier.size(80.dp),
+                modifier = Modifier.size(64.dp),
                 tint = MaterialTheme.colorScheme.primary
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
             Text(
                 text = stringResource(R.string.menu_item_scan_qrcode),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = stringResource(R.string.summary_scan_qrcode),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = TextStyle(fontSize = 14.sp, lineHeight = 19.sp),
+                color = subColor(),
+                textAlign = TextAlign.Center
             )
         }
     }

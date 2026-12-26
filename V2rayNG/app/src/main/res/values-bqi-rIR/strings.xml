@@ -781,4 +781,10 @@
     <string name="anfim_error_name">نوم ن بزنین</string>
     <string name="anfim_error_address">آدرس ن بزنین</string>
     <string name="anfim_error_port">پورت ن بزنین</string>
+    <string name="anfim_title_custom">کانفیگ دلخا</string>
+    <string name="anfim_title_group">گرۊ</string>
+    <string name="anfim_title_chain">زنجیره پروکسی</string>
+    <string name="anfim_add_member">ٱووردن عضو</string>
+    <string name="anfim_confirm_title">تأیید</string>
+    <string name="anfim_back">وورگشتن</string>
 </resources>

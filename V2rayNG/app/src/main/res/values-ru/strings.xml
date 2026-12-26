@@ -791,4 +791,10 @@
     <string name="anfim_error_name">Введите название</string>
     <string name="anfim_error_address">Введите адрес</string>
     <string name="anfim_error_port">Укажите порт</string>
+    <string name="anfim_title_custom">Свой конфиг</string>
+    <string name="anfim_title_group">Группа</string>
+    <string name="anfim_title_chain">Цепочка прокси</string>
+    <string name="anfim_add_member">Добавить участника</string>
+    <string name="anfim_confirm_title">Подтверждение</string>
+    <string name="anfim_back">Назад</string>
 </resources>

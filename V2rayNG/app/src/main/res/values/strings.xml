@@ -782,4 +782,10 @@
     <string name="anfim_error_name">Enter a name</string>
     <string name="anfim_error_address">Enter an address</string>
     <string name="anfim_error_port">Enter a port</string>
+    <string name="anfim_title_custom">Custom config</string>
+    <string name="anfim_title_group">Group</string>
+    <string name="anfim_title_chain">Proxy chain</string>
+    <string name="anfim_add_member">Add member</string>
+    <string name="anfim_confirm_title">Confirm</string>
+    <string name="anfim_back">Back</string>
 </resources>

@@ -392,7 +392,10 @@ internal fun ServerPickerSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .selectable(selected = chosen, role = Role.RadioButton) { close { onPick(option) } }
+                        .selectable(selected = chosen, role = Role.RadioButton) {
+                            onPick(option)
+                            close {}
+                        }
                         .heightIn(min = 54.dp)
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,

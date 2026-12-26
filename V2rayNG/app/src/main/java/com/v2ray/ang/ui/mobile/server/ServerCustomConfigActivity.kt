@@ -355,7 +355,7 @@ fun ServerCustomConfigScreen(
                     .fillMaxSize()
             ) {
                 EditorHeader(
-                    title = EConfigType.CUSTOM.toString(),
+                    title = stringResource(R.string.anfim_title_custom),
                     onBack = onBackClick,
                     onDelete = if (showDelete) {
                         { showDeleteConfirm = true }
@@ -393,6 +393,8 @@ fun ServerCustomConfigScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
+                            // The text ends above the horizontal scrollbar instead of running under it.
+                            .padding(bottom = 10.dp)
                             .verticalScroll(verticalScroll)
                     ) {
                         val lineNumberColor =

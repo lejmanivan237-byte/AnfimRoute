@@ -783,4 +783,10 @@
     <string name="anfim_error_name">Ad daxil edin</string>
     <string name="anfim_error_address">Ünvan daxil edin</string>
     <string name="anfim_error_port">Port daxil edin</string>
+    <string name="anfim_title_custom">Xüsusi konfiq</string>
+    <string name="anfim_title_group">Qrup</string>
+    <string name="anfim_title_chain">Proksi zənciri</string>
+    <string name="anfim_add_member">Üzv əlavə et</string>
+    <string name="anfim_confirm_title">Təsdiq</string>
+    <string name="anfim_back">Geri</string>
 </resources>

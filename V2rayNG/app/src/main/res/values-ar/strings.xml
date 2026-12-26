@@ -801,4 +801,10 @@
     <string name="anfim_error_name">أدخل الاسم</string>
     <string name="anfim_error_address">أدخل العنوان</string>
     <string name="anfim_error_port">أدخل المنفذ</string>
+    <string name="anfim_title_custom">إعداد مخصص</string>
+    <string name="anfim_title_group">مجموعة</string>
+    <string name="anfim_title_chain">سلسلة الوكلاء</string>
+    <string name="anfim_add_member">إضافة عضو</string>
+    <string name="anfim_confirm_title">تأكيد</string>
+    <string name="anfim_back">رجوع</string>
 </resources>

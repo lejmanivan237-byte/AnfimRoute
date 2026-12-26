@@ -223,7 +223,7 @@ fun ServerGroupScreen(
     val supportsObservatory = BalancerStrategyType.from(selectedType).supportsObservatory
 
     EditorPage(
-        title = EConfigType.POLICYGROUP.toString(),
+        title = stringResource(R.string.anfim_title_group),
         onBack = onBackClick,
         onDelete = if (showDelete) {
             { showDeleteConfirm = true }
