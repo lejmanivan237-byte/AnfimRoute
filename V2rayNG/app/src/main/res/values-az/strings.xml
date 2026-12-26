@@ -790,4 +790,5 @@
     <string name="anfim_confirm_title">Təsdiq</string>
     <string name="anfim_back">Geri</string>
     <string name="anfim_share">Paylaş</string>
+    <string name="anfim_no_servers">Uyğun server yoxdur</string>
 </resources>

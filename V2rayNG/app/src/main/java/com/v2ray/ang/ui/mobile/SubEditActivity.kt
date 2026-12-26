@@ -458,6 +458,7 @@ fun SubEditScreen(
             title = stringResource(R.string.sub_setting_pre_profile),
             options = profileSuggestions,
             selectedOption = prevProfile,
+            clearable = true,
             onSelected = {
                 prevProfile = it
                 showPrevProfileDialog = false
@@ -470,6 +471,7 @@ fun SubEditScreen(
             title = stringResource(R.string.sub_setting_next_profile),
             options = profileSuggestions,
             selectedOption = nextProfile,
+            clearable = true,
             onSelected = {
                 nextProfile = it
                 showNextProfileDialog = false

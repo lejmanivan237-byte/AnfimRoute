@@ -188,14 +188,6 @@ fun AboutScreen(
                     trailingPath = AnfimIcons.EXTERNAL,
                 )
             },
-            {
-                SettingsRow(
-                    title = stringResource(R.string.title_privacy_policy),
-                    iconPath = AnfimIcons.SHIELD,
-                    onClick = { viewModel.openPrivacyPolicyUrl(context) },
-                    trailingPath = AnfimIcons.EXTERNAL,
-                )
-            },
         )
     }
 

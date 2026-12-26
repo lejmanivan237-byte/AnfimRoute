@@ -11,10 +11,11 @@ fun ServerSelectListDialog(
     onDismiss: () -> Unit,
     title: String,
     selectedOption: String? = null,
+    clearable: Boolean = false,
 ) {
     ServerPickerSheet(
         title = title,
-        options = options,
+        options = if (clearable && !selectedOption.isNullOrEmpty()) listOf("") + options else options,
         selected = selectedOption.orEmpty(),
         onPick = onSelected,
         onDismiss = onDismiss,

@@ -11,7 +11,7 @@ class AboutViewModel(application: Application) : BaseViewModel(application) {
 
     val versionText: String by lazy {
         val libVersion = CoreNativeManager.getLibVersion()
-        "v${BuildConfig.VERSION_NAME} ($libVersion)"
+        "v${BuildConfig.ANFIM_VERSION} ($libVersion)"
     }
 
     val appIdText: String = BuildConfig.APPLICATION_ID
@@ -26,9 +26,5 @@ class AboutViewModel(application: Application) : BaseViewModel(application) {
 
     fun openTelegramChannelUrl(context: Context) {
         Utils.openUri(context, AppConfig.TG_CHANNEL_URL)
-    }
-
-    fun openPrivacyPolicyUrl(context: Context) {
-        Utils.openUri(context, AppConfig.APP_PRIVACY_POLICY)
     }
 }

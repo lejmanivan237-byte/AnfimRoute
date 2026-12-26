@@ -410,7 +410,16 @@ internal fun ServerPickerSheet(
                 }
             },
         )
-        LazyColumn(
+        // The empty row only clears the choice, so it does not count as a server.
+        if (found.none { it.isNotEmpty() }) {
+            Text(
+                text = stringResource(R.string.anfim_no_servers),
+                style = TextStyle(fontSize = 14.sp, lineHeight = 19.sp),
+                color = subColor(),
+                modifier = Modifier.padding(start = 2.dp, bottom = 12.dp),
+            )
+        }
+        if (found.isNotEmpty()) LazyColumn(
             Modifier
                 .padding(bottom = 10.dp)
                 .fillMaxWidth()

@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -266,7 +267,16 @@ private fun RootSections(
 
     SectionHeader(stringResource(R.string.anfim_group_app))
     SettingsGroup(
-        { SettingsRow(stringResource(R.string.title_pref_promotion), { onNavigate(MainDestination.Promotion) }, AnfimIcons.STAR) },
+        {
+            SettingsRow(
+                title = stringResource(R.string.title_tg_channel),
+                iconPath = AnfimIcons.TELEGRAM,
+                iconBrand = Color(0xFF229ED9),
+                iconFilled = true,
+                onClick = { onNavigate(MainDestination.TelegramChannel) },
+                trailingPath = AnfimIcons.EXTERNAL,
+            )
+        },
         { SettingsRow(stringResource(R.string.update_check_for_update), { onNavigate(MainDestination.CheckUpdate) }, AnfimIcons.UP) },
         { SettingsRow(stringResource(R.string.title_about), { onNavigate(MainDestination.About) }, AnfimIcons.INFO) },
         inset = 60.dp,
