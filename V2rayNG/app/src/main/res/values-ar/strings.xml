@@ -808,5 +808,5 @@
     <string name="anfim_confirm_title">تأكيد</string>
     <string name="anfim_back">رجوع</string>
     <string name="anfim_share">مشاركة</string>
-    <string name="anfim_no_servers">لا توجد خوادم مناسبة</string>
+    <string name="anfim_no_suitable_servers">لا توجد خوادم مناسبة</string>
 </resources>

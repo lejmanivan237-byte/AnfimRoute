@@ -783,5 +783,5 @@
     <string name="anfim_confirm_title">確認</string>
     <string name="anfim_back">返回</string>
     <string name="anfim_share">分享</string>
-    <string name="anfim_no_servers">沒有合適的伺服器</string>
+    <string name="anfim_no_suitable_servers">沒有合適的伺服器</string>
 </resources>
