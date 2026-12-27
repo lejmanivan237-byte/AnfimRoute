@@ -811,4 +811,6 @@
     <string name="anfim_no_suitable_servers">لا توجد خوادم مناسبة</string>
     <string name="anfim_shortcut_toggle">تشغيل / إيقاف</string>
     <string name="anfim_notification_restart">إعادة التشغيل</string>
+    <string name="anfim_custom_config_note">لهذا الخادم إعداد خاص: التوجيه وDNS والتجزئة وMux تُؤخذ منه وليس من هنا.</string>
+    <string name="anfim_sharing_needs_password">عيّن اسم مستخدم وكلمة مرور للوكيل أولاً</string>
 </resources>

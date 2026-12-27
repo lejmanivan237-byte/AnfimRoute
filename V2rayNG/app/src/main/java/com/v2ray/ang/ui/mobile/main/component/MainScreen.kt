@@ -252,7 +252,12 @@ fun MainScreen(
 
     val homeAction: (MainAction) -> Unit = { action ->
         if (action is MainAction.TestGroup) testedGroupId = action.groupId
-        onAction(action)
+        if (action == MainAction.ToggleService && !isRunning && selectedGuid.isNullOrEmpty()) {
+            // Without servers the first-launch screen adds them; otherwise one has to be picked.
+            if (homeData?.totalServers == 0) welcomeRequested = true else selectTab(MainTab.Servers)
+        } else {
+            onAction(action)
+        }
     }
 
     val isBulkTesting = uiState.isTesting &&

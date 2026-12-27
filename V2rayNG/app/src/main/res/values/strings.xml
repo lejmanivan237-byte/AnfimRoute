@@ -792,4 +792,6 @@
     <string name="anfim_no_suitable_servers">No suitable servers</string>
     <string name="anfim_shortcut_toggle">On / off</string>
     <string name="anfim_notification_restart">Restart</string>
+    <string name="anfim_custom_config_note">This server has its own config: routing, DNS, fragment and Mux come from it, not from here.</string>
+    <string name="anfim_sharing_needs_password">Set a proxy username and password first</string>
 </resources>

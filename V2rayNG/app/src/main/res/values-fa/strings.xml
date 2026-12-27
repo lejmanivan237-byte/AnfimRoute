@@ -791,4 +791,6 @@
     <string name="anfim_no_suitable_servers">سرور مناسبی وجود ندارد</string>
     <string name="anfim_shortcut_toggle">روشن / خاموش</string>
     <string name="anfim_notification_restart">راه‌اندازی مجدد</string>
+    <string name="anfim_custom_config_note">این سرور پیکربندی خودش را دارد: مسیریابی، DNS، تکه‌تکه‌سازی و Mux از آن گرفته می‌شوند، نه از اینجا.</string>
+    <string name="anfim_sharing_needs_password">ابتدا نام کاربری و گذرواژه پروکسی را تعیین کنید</string>
 </resources>

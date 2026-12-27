@@ -791,4 +791,6 @@
     <string name="anfim_no_suitable_servers">سرور مناسبی نؽ</string>
     <string name="anfim_shortcut_toggle">ره وندن / واداشتن</string>
     <string name="anfim_notification_restart">دووارته ره وندن</string>
+    <string name="anfim_custom_config_note">ای سرور کانفیگ خوس داره: مسیریابی، DNS، تکه‌تکه کردن و Mux ز هونو گرته ابۊن، نه ز ایچو.</string>
+    <string name="anfim_sharing_needs_password">اول نوم منتور و رزم پروکسی ن بنین</string>
 </resources>

@@ -786,4 +786,6 @@
     <string name="anfim_no_suitable_servers">没有合适的服务器</string>
     <string name="anfim_shortcut_toggle">开 / 关</string>
     <string name="anfim_notification_restart">重启</string>
+    <string name="anfim_custom_config_note">该服务器使用自己的配置：路由、DNS、分片和 Mux 以它为准，而非此处设置。</string>
+    <string name="anfim_sharing_needs_password">请先设置代理用户名和密码</string>
 </resources>

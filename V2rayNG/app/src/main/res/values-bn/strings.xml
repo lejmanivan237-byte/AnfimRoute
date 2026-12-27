@@ -791,4 +791,6 @@
     <string name="anfim_no_suitable_servers">কোনো উপযুক্ত সার্ভার নেই</string>
     <string name="anfim_shortcut_toggle">চালু / বন্ধ</string>
     <string name="anfim_notification_restart">পুনরায় চালু</string>
+    <string name="anfim_custom_config_note">এই সার্ভারের নিজস্ব কনফিগ আছে: রাউটিং, DNS, ফ্র্যাগমেন্ট ও Mux এখান থেকে নয়, সেখান থেকে নেওয়া হয়।</string>
+    <string name="anfim_sharing_needs_password">আগে প্রক্সির ব্যবহারকারীর নাম ও পাসওয়ার্ড দিন</string>
 </resources>

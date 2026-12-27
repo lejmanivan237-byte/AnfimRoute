@@ -1,5 +1,10 @@
 package com.v2ray.ang.ui.mobile
 
+import com.v2ray.ang.ui.mobile.settings.isCustomConfigSelected
+import com.v2ray.ang.ui.mobile.settings.CustomConfigNote
+import com.v2ray.ang.handler.SettingsChangeManager
+import com.v2ray.ang.handler.MmkvManager
+import com.v2ray.ang.AppConfig
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -107,8 +112,31 @@ private enum class RoutingPreset(val type: RoutingType, @StringRes val labelRes:
 class RoutingSettingActivity : HelperBaseComponentActivity() {
     private val viewModel: RoutingSettingsViewModel by viewModels()
 
+    private var routingOnOpen = ""
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        routingOnOpen = savedInstanceState?.getString(STATE_ROUTING) ?: storedRouting()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_ROUTING, routingOnOpen)
+    }
+
+    /** The core reads the rules on start only, so a running connection has to be started again. */
+    override fun onPause() {
+        // Compared as stored, which covers editing, deleting, moving and importing alike.
+        if (isFinishing && storedRouting() != routingOnOpen) SettingsChangeManager.makeRestartService()
+        super.onPause()
+    }
+
+    private fun storedRouting(): String =
+        MmkvManager.decodeSettingsString(AppConfig.PREF_ROUTING_RULESET).orEmpty() + "|" +
+            MmkvManager.decodeSettingsString(AppConfig.PREF_ROUTING_DOMAIN_STRATEGY).orEmpty()
+
+    private companion object {
+        const val STATE_ROUTING = "routing_on_open"
     }
 
     @Composable
@@ -160,6 +188,7 @@ fun RoutingSettingScreen(
     var showMenu by remember { mutableStateOf(false) }
     var showPresetSheet by remember { mutableStateOf(false) }
     var showStrategySheet by remember { mutableStateOf(false) }
+    val customConfig = remember { isCustomConfigSelected() }
 
     val domainStrategies = stringArrayResource(R.array.routing_domain_strategy).toList()
     val lazyListState = rememberLazyListState()
@@ -218,6 +247,9 @@ fun RoutingSettingScreen(
                     contentPadding = PaddingValues(bottom = navigationBottom + 24.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    if (customConfig) {
+                        item(key = "custom_note") { CustomConfigNote() }
+                    }
                     item(key = "domain_strategy") {
                         SettingsGroup(
                             {

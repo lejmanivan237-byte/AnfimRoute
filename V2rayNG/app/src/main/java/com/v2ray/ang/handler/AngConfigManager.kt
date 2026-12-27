@@ -588,6 +588,11 @@ object AngConfigManager {
      */
     fun removeInvalidServer(subId: String) {
         val serverList = MmkvManager.decodeServerList(subId)
+        // Without a single answer the test says more about the connection than about the servers.
+        val anyAnswered = serverList.any {
+            (MmkvManager.decodeServerAffiliationInfo(it)?.testDelayMillis ?: 0L) > 0L
+        }
+        if (!anyAnswered) return
         val invalidServers = serverList.filter {
             val aff = MmkvManager.decodeServerAffiliationInfo(it)
             aff != null && aff.testDelayMillis < 0L

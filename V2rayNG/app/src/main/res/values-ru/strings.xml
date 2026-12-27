@@ -801,4 +801,6 @@
     <string name="anfim_no_suitable_servers">Нет подходящих серверов</string>
     <string name="anfim_shortcut_toggle">Вкл / выкл</string>
     <string name="anfim_notification_restart">Перезапустить</string>
+    <string name="anfim_custom_config_note">У выбранного сервера свой конфиг: маршрутизация, DNS, фрагментация и Mux берутся из него, а не отсюда.</string>
+    <string name="anfim_sharing_needs_password">Сначала задайте имя пользователя и пароль прокси</string>
 </resources>
