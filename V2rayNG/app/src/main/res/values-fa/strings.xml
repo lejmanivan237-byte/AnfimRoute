@@ -789,4 +789,6 @@
     <string name="anfim_back">بازگشت</string>
     <string name="anfim_share">اشتراک‌گذاری</string>
     <string name="anfim_no_suitable_servers">سرور مناسبی وجود ندارد</string>
+    <string name="anfim_shortcut_toggle">روشن / خاموش</string>
+    <string name="anfim_notification_restart">راه‌اندازی مجدد</string>
 </resources>

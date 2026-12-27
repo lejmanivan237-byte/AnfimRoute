@@ -112,7 +112,7 @@ object NotificationManager {
             )
             .addAction(
                 R.drawable.ic_restore_24dp,
-                service.getString(R.string.title_service_restart),
+                service.getString(R.string.anfim_notification_restart),
                 restartV2RayPendingIntent
             )
 

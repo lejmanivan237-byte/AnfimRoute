@@ -809,4 +809,6 @@
     <string name="anfim_back">رجوع</string>
     <string name="anfim_share">مشاركة</string>
     <string name="anfim_no_suitable_servers">لا توجد خوادم مناسبة</string>
+    <string name="anfim_shortcut_toggle">تشغيل / إيقاف</string>
+    <string name="anfim_notification_restart">إعادة التشغيل</string>
 </resources>

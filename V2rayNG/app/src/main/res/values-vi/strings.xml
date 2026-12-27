@@ -784,4 +784,6 @@
     <string name="anfim_back">Quay lại</string>
     <string name="anfim_share">Chia sẻ</string>
     <string name="anfim_no_suitable_servers">Không có máy chủ phù hợp</string>
+    <string name="anfim_shortcut_toggle">Bật / tắt</string>
+    <string name="anfim_notification_restart">Khởi động lại</string>
 </resources>

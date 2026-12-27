@@ -799,4 +799,6 @@
     <string name="anfim_back">Назад</string>
     <string name="anfim_share">Поделиться</string>
     <string name="anfim_no_suitable_servers">Нет подходящих серверов</string>
+    <string name="anfim_shortcut_toggle">Вкл / выкл</string>
+    <string name="anfim_notification_restart">Перезапустить</string>
 </resources>

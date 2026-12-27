@@ -791,4 +791,6 @@
     <string name="anfim_back">Geri</string>
     <string name="anfim_share">Paylaş</string>
     <string name="anfim_no_suitable_servers">Uyğun server yoxdur</string>
+    <string name="anfim_shortcut_toggle">Aç / bağla</string>
+    <string name="anfim_notification_restart">Yenidən başlat</string>
 </resources>

@@ -784,4 +784,6 @@
     <string name="anfim_back">返回</string>
     <string name="anfim_share">分享</string>
     <string name="anfim_no_suitable_servers">沒有合適的伺服器</string>
+    <string name="anfim_shortcut_toggle">開 / 關</string>
+    <string name="anfim_notification_restart">重新啟動</string>
 </resources>

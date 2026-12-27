@@ -790,4 +790,6 @@
     <string name="anfim_back">Back</string>
     <string name="anfim_share">Share</string>
     <string name="anfim_no_suitable_servers">No suitable servers</string>
+    <string name="anfim_shortcut_toggle">On / off</string>
+    <string name="anfim_notification_restart">Restart</string>
 </resources>

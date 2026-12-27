@@ -789,4 +789,6 @@
     <string name="anfim_back">وورگشتن</string>
     <string name="anfim_share">همرسۊوی</string>
     <string name="anfim_no_suitable_servers">سرور مناسبی نؽ</string>
+    <string name="anfim_shortcut_toggle">ره وندن / واداشتن</string>
+    <string name="anfim_notification_restart">دووارته ره وندن</string>
 </resources>

@@ -789,4 +789,6 @@
     <string name="anfim_back">পেছনে</string>
     <string name="anfim_share">শেয়ার করুন</string>
     <string name="anfim_no_suitable_servers">কোনো উপযুক্ত সার্ভার নেই</string>
+    <string name="anfim_shortcut_toggle">চালু / বন্ধ</string>
+    <string name="anfim_notification_restart">পুনরায় চালু</string>
 </resources>
