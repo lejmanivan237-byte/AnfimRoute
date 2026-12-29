@@ -131,7 +131,8 @@ fun RoutingEditScreen(
     val processSelectTitle = stringResource(R.string.routing_settings_process_select)
     val scrollState = rememberScrollState()
 
-    var remarks by rememberSaveable { mutableStateOf(initial?.remarks ?: "") }
+    val initialName = ruleTitle(initial?.remarks)
+    var remarks by rememberSaveable { mutableStateOf(initialName) }
     var isRemarksError by rememberSaveable { mutableStateOf(false) }
     var locked by rememberSaveable { mutableStateOf(initial?.locked == true) }
     var domain by rememberSaveable { mutableStateOf(initial?.domain?.joinToString(",") ?: "") }
@@ -428,7 +429,7 @@ fun RoutingEditScreen(
     if (showDeleteConfirm) {
         DeleteConfirmDialog(
             message = stringResource(R.string.confirm_delete_routing_rule),
-            itemName = initial?.remarks.orEmpty(),
+            itemName = initialName,
             onConfirm = onDelete,
             onDismiss = { showDeleteConfirm = false }
         )

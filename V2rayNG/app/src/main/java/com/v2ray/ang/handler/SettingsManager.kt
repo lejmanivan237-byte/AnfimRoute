@@ -36,6 +36,8 @@ import kotlin.random.Random
 
 object SettingsManager {
 
+    private const val DNS_DIRECT_RUSSIA = "77.88.8.8"
+
     @Volatile
     private var runtimeSocksPort: Int? = null
 
@@ -55,8 +57,13 @@ object SettingsManager {
     private fun initRoutingRulesets(context: Context) {
         val exist = MmkvManager.decodeRoutingRulesets()
         if (exist.isNullOrEmpty()) {
-            val rulesetList = getPresetRoutingRulesets(context)
+            // Russian sites go directly, the rest through the server.
+            val rulesetList = getPresetRoutingRulesets(context, RoutingType.WHITE_RUSSIA)
             MmkvManager.encodeRoutingRulesets(rulesetList)
+            // Direct domains are resolved by the direct DNS, so it should be a close one.
+            if (MmkvManager.decodeSettingsString(AppConfig.PREF_DOMESTIC_DNS) == AppConfig.DNS_DIRECT) {
+                MmkvManager.encodeSettings(AppConfig.PREF_DOMESTIC_DNS, DNS_DIRECT_RUSSIA)
+            }
         }
     }
 

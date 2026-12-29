@@ -107,6 +107,64 @@ private class Section(val titleRes: Int, val iconPath: String, val open: () -> U
 
 private class Searchable(val titleRes: Int, val iconPath: String, val page: SettingsPageId)
 
+/** Settings of the other screens, so that the search leads to the screen that has them. */
+private val ADVANCED_TITLES = listOf(
+    R.string.title_pref_ipv6_enabled,
+    R.string.title_pref_prefer_ipv6,
+    R.string.title_pref_local_dns_enabled,
+    R.string.title_pref_fake_dns_enabled,
+    R.string.title_pref_vpn_dns,
+    R.string.title_pref_append_http_proxy,
+    R.string.title_pref_vpn_bypass_lan,
+    R.string.title_pref_vpn_interface_address,
+    R.string.title_pref_vpn_mtu,
+    R.string.title_pref_use_hev_tunnel,
+    R.string.title_pref_hev_tunnel_loglevel,
+    R.string.title_pref_hev_tunnel_rw_timeout,
+    R.string.title_pref_sniffing_enabled,
+    R.string.title_pref_route_only_enabled,
+    R.string.title_pref_enable_local_proxy,
+    R.string.title_pref_proxy_sharing_enabled,
+    R.string.title_pref_dynamic_socks_port,
+    R.string.title_pref_socks_port,
+    R.string.title_pref_socks_username,
+    R.string.title_pref_socks_password,
+    R.string.title_pref_socks_enable_udp,
+    R.string.title_pref_remote_dns,
+    R.string.title_pref_domestic_dns,
+    R.string.title_dns_parallel_query,
+    R.string.title_dns_serve_stale,
+    R.string.title_pref_dns_validate_region,
+    R.string.title_pref_dns_hosts,
+    R.string.title_core_loglevel,
+    R.string.title_outbound_domain_resolve_method,
+    R.string.title_pref_hysteria_port_hopping_interval,
+    R.string.title_pref_mux_enabled,
+    R.string.title_pref_mux_concurrency,
+    R.string.title_pref_mux_xudp_concurrency,
+    R.string.title_pref_mux_xudp_quic,
+    R.string.title_pref_observatory_least_ping_interval,
+    R.string.title_pref_observatory_least_load_interval,
+    R.string.title_pref_observatory_least_load_method,
+    R.string.title_pref_observatory_least_load_sampling,
+    R.string.title_pref_observatory_least_load_timeout,
+    R.string.title_system_vpn_settings,
+    R.string.title_pref_ip_api_url,
+)
+
+private val FRAGMENT_TITLES = listOf(
+    R.string.title_pref_fragment_enabled,
+    R.string.title_pref_fragment_packets,
+    R.string.title_pref_fragment_length,
+    R.string.title_pref_fragment_interval,
+    R.string.title_pref_fragment_maxsplit,
+)
+
+private val MODE_TITLES = listOf(
+    R.string.title_root_mode_enabled,
+    R.string.title_root_lan_sharing,
+)
+
 private val SEARCHABLE = listOf(
     Searchable(R.string.anfim_theme, AnfimIcons.PALETTE, SettingsPageId.APPEARANCE),
     Searchable(R.string.anfim_accent, AnfimIcons.PALETTE, SettingsPageId.APPEARANCE),
@@ -233,11 +291,10 @@ private fun RootSections(
     SettingsGroup(
         { SettingsRow(stringResource(R.string.per_app_proxy_settings), { onNavigate(MainDestination.PerAppProxy) }, AnfimIcons.APPS) },
         { SettingsRow(stringResource(R.string.routing_settings_title), { onNavigate(MainDestination.Routing) }, AnfimIcons.ROUTE) },
-        { SettingsRow(stringResource(R.string.title_fragment_settings), { onNavigate(MainDestination.SettingsFragment) }, AnfimIcons.CUT) },
         inset = 60.dp,
     )
 
-    SectionHeader(stringResource(R.string.title_sub_setting))
+    SectionHeader(stringResource(R.string.anfim_tab_servers))
     SettingsGroup(
         { SettingsRow(stringResource(R.string.title_sub_setting), { onNavigate(MainDestination.Subscriptions) }, AnfimIcons.CLOUD) },
         { SettingsRow(stringResource(R.string.anfim_add_subscription), onAddSubscription, AnfimIcons.PLUS) },
@@ -253,15 +310,17 @@ private fun RootSections(
     )
 
     SectionHeader(stringResource(R.string.anfim_group_expert))
-    SettingsGroup({
-        SettingsRow(stringResource(R.string.title_advanced), { onNavigate(MainDestination.SettingsAdvanced) }, AnfimIcons.SLIDERS)
-    })
+    SettingsGroup(
+        { SettingsRow(stringResource(R.string.title_advanced), { onNavigate(MainDestination.SettingsAdvanced) }, AnfimIcons.SLIDERS) },
+        { SettingsRow(stringResource(R.string.title_fragment_settings), { onNavigate(MainDestination.SettingsFragment) }, AnfimIcons.CUT) },
+        inset = 60.dp,
+    )
 
     SectionHeader(stringResource(R.string.anfim_group_data))
     SettingsGroup(
         { SettingsRow(stringResource(R.string.title_configuration_backup_restore), { onNavigate(MainDestination.BackupRestore) }, AnfimIcons.LAYERS) },
         { SettingsRow(stringResource(R.string.title_user_asset_setting), { onNavigate(MainDestination.UserAssets) }, AnfimIcons.FILE) },
-        { SettingsRow(stringResource(R.string.title_logcat), { onNavigate(MainDestination.Logcat) }, AnfimIcons.TEXT) },
+        { SettingsRow(stringResource(R.string.anfim_logs), { onNavigate(MainDestination.Logcat) }, AnfimIcons.TEXT) },
         inset = 60.dp,
     )
 
@@ -356,10 +415,16 @@ private fun SearchResults(
         Section(R.string.title_advanced, AnfimIcons.SLIDERS) { onNavigate(MainDestination.SettingsAdvanced) },
         Section(R.string.title_configuration_backup_restore, AnfimIcons.LAYERS) { onNavigate(MainDestination.BackupRestore) },
         Section(R.string.title_user_asset_setting, AnfimIcons.FILE) { onNavigate(MainDestination.UserAssets) },
-        Section(R.string.title_logcat, AnfimIcons.TEXT) { onNavigate(MainDestination.Logcat) },
+        Section(R.string.anfim_logs, AnfimIcons.TEXT) { onNavigate(MainDestination.Logcat) },
         Section(R.string.title_about, AnfimIcons.INFO) { onNavigate(MainDestination.About) },
         Section(R.string.anfim_appearance, AnfimIcons.PALETTE) { onOpen(SettingsPageId.APPEARANCE) },
-    )
+    ) + ADVANCED_TITLES.map { title ->
+        Section(title, AnfimIcons.SLIDERS) { onNavigate(MainDestination.SettingsAdvanced) }
+    } + FRAGMENT_TITLES.map { title ->
+        Section(title, AnfimIcons.CUT) { onNavigate(MainDestination.SettingsFragment) }
+    } + MODE_TITLES.map { title ->
+        Section(title, AnfimIcons.SWAP) { onNavigate(MainDestination.SettingsMode) }
+    }
     val rows = buildList<@Composable () -> Unit> {
         sections.forEach { section ->
             val name = stringResource(section.titleRes)

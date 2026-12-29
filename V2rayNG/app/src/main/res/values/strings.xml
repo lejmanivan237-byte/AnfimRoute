@@ -282,9 +282,9 @@
     <string name="summary_pref_socks_port">Local proxy port</string>
     <string name="title_pref_dynamic_socks_port">Enable dynamic local proxy port</string>
     <string name="summary_pref_dynamic_socks_port">Use a random local proxy port for each inbound</string>
-    <string name="title_pref_socks_username">Local proxy username (optional)</string>
+    <string name="title_pref_socks_username">Local proxy username</string>
     <string name="summary_pref_socks_username">Username</string>
-    <string name="title_pref_socks_password">Local proxy password (optional)</string>
+    <string name="title_pref_socks_password">Local proxy password</string>
     <string name="summary_pref_socks_password">Password</string>
 
     <string name="title_pref_local_dns_port">Local DNS port</string>
@@ -794,4 +794,28 @@
     <string name="anfim_notification_restart">Restart</string>
     <string name="anfim_custom_config_note">This server has its own config: routing, DNS, fragment and Mux come from it, not from here.</string>
     <string name="anfim_sharing_needs_password">Set a proxy username and password first</string>
+    <string name="anfim_logs">Log</string>
+    <string name="anfim_sharing_login_required">A proxy username and password are required.</string>
+    <string name="anfim_menu_test">Testing</string>
+    <string name="anfim_menu_list">List</string>
+    <string name="anfim_menu_delete">Removing</string>
+    <string name="anfim_rule_bittorrent">BitTorrent direct</string>
+    <string name="anfim_rule_udp443">Block UDP 443</string>
+    <string name="anfim_rule_google">Google via proxy</string>
+    <string name="anfim_rule_lan_ip">Local network IPs direct</string>
+    <string name="anfim_rule_lan_domain">Local domains direct</string>
+    <string name="anfim_rule_foreign_dns_ip">Foreign DNS addresses via proxy</string>
+    <string name="anfim_rule_foreign_dns_domain">Foreign DNS domains via proxy</string>
+    <string name="anfim_rule_proxy_ip">Listed addresses via proxy</string>
+    <string name="anfim_rule_gfw">Sites blocked in China via proxy</string>
+    <string name="anfim_rule_final_direct">Everything else direct</string>
+    <string name="anfim_rule_final_proxy">Everything else via proxy</string>
+    <string name="anfim_rule_cn_dns_ip">Chinese DNS addresses direct</string>
+    <string name="anfim_rule_cn_dns_domain">Chinese DNS domains direct</string>
+    <string name="anfim_rule_cn_ip">Chinese addresses direct</string>
+    <string name="anfim_rule_cn_domain">Chinese sites direct</string>
+    <string name="anfim_rule_iran_domain">Iranian sites direct</string>
+    <string name="anfim_rule_iran_ip">Iranian addresses direct</string>
+    <string name="anfim_rule_russia_domain">Russian sites direct</string>
+    <string name="anfim_rule_russia_ip">Russian addresses direct</string>
 </resources>

@@ -793,4 +793,9 @@
     <string name="anfim_notification_restart">راه‌اندازی مجدد</string>
     <string name="anfim_custom_config_note">این سرور پیکربندی خودش را دارد: مسیریابی، DNS، تکه‌تکه‌سازی و Mux از آن گرفته می‌شوند، نه از اینجا.</string>
     <string name="anfim_sharing_needs_password">ابتدا نام کاربری و گذرواژه پروکسی را تعیین کنید</string>
+    <string name="anfim_logs">گزارش</string>
+    <string name="anfim_sharing_login_required">نام کاربری و گذرواژه پروکسی لازم است.</string>
+    <string name="anfim_menu_test">آزمایش</string>
+    <string name="anfim_menu_list">فهرست</string>
+    <string name="anfim_menu_delete">حذف</string>
 </resources>

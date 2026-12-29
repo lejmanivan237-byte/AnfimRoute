@@ -788,4 +788,9 @@
     <string name="anfim_notification_restart">Khởi động lại</string>
     <string name="anfim_custom_config_note">Máy chủ này có cấu hình riêng: định tuyến, DNS, phân mảnh và Mux lấy từ đó, không phải từ đây.</string>
     <string name="anfim_sharing_needs_password">Hãy đặt tên người dùng và mật khẩu proxy trước</string>
+    <string name="anfim_logs">Nhật ký</string>
+    <string name="anfim_sharing_login_required">Cần có tên người dùng và mật khẩu proxy.</string>
+    <string name="anfim_menu_test">Kiểm tra</string>
+    <string name="anfim_menu_list">Danh sách</string>
+    <string name="anfim_menu_delete">Xóa</string>
 </resources>

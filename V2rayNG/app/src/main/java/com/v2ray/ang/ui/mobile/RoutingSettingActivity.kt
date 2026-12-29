@@ -361,7 +361,7 @@ private fun RuleCard(
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = ruleset.remarks ?: "",
+                    text = ruleTitle(ruleset.remarks),
                     style = TextStyle(fontSize = 16.2.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,

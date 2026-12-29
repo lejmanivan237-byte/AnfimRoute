@@ -1176,7 +1176,10 @@ class MainViewModel(
     private fun onTestsFinished(requestId: String) {
         if (testRequests.completeBulk(requestId) == null) return
         resetTestStatus()
+        val autoPicked = autoPickedGuid
+        autoPickedGuid = null
         viewModelScope.launch(ioDispatcher) {
+            if (autoPicked != null) pickFastestServer(autoPicked)
             cacheMutex.withLock { groupDataCache.clear() }
             reloadAllGroups(_uiState.value.groups.map { it.id })
         }
@@ -1376,6 +1379,9 @@ class MainViewModel(
     }
 
     // ---------- First launch ----------
+    /** The server chosen by the first import, to be replaced by the fastest once tested. */
+    private var autoPickedGuid: String? = null
+
     private fun importFromWelcome(text: String) {
         val link = text.trim()
         welcomeJob?.cancel()
@@ -1390,9 +1396,10 @@ class MainViewModel(
                     val result = runWelcomeImport(link)
                     ensureActive()
                     if (result is WelcomeState.Done) {
-                        selectFirstServerIfNone()
+                        val autoPicked = selectFirstServerIfNone()
                         keep = true
-                        setupGroupTab(forceRefresh = true)
+                        val shown = setupGroupTab(forceRefresh = true)
+                        if (autoPicked != null) testAndPickFastest(autoPicked, shown)
                     }
                     _welcomeState.value = result
                 } catch (cancelled: CancellationException) {
@@ -1433,11 +1440,35 @@ class MainViewModel(
         }
     }
 
-    private fun selectFirstServerIfNone() {
+    /** @return the server picked here, or null when the person already had one. */
+    private fun selectFirstServerIfNone(): String? {
         val selected = getSelectServer()
-        if (selected != null && decodeServerConfig(selected) != null) return
-        val first = MmkvManager.decodeAllServerList().firstOrNull() ?: return
+        if (selected != null && decodeServerConfig(selected) != null) return null
+        val first = MmkvManager.decodeAllServerList().firstOrNull() ?: return null
         setSelectServer(first)
+        return first
+    }
+
+    /** The first server of a list is often slow or dead, so the fresh list is tested once. */
+    private fun testAndPickFastest(autoPicked: String, shown: Job) {
+        viewModelScope.launch {
+            shown.join()
+            autoPickedGuid = autoPicked
+            testAllRealPing()
+        }
+    }
+
+    /** Leaves alone a choice the person has made meanwhile, and a connection already running. */
+    private fun pickFastestServer(autoPicked: String) {
+        if (uiState.value.isRunning || getSelectServer() != autoPicked) return
+        val fastest = MmkvManager.decodeAllServerList()
+            .mapNotNull { guid ->
+                val delay = decodeAffiliationInfo(guid)?.testDelayMillis ?: 0L
+                if (delay > 0L) guid to delay else null
+            }
+            .minByOrNull { it.second }
+            ?.first ?: return
+        updateSelectedGuid(fastest)
     }
 
     /** Drops what a failed or cancelled attempt added, so the same link can be tried again. */

@@ -168,6 +168,11 @@ object NotificationManager {
     private fun createNotificationChannel(): String {
         val channelId = AppConfig.RAY_NG_CHANNEL_ID
         val service = getService() ?: return channelId
+        // Fails while something still shows in the old channel; the next start tries again.
+        runCatching {
+            (service.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+                .deleteNotificationChannel(AppConfig.RAY_NG_CHANNEL_ID_OLD)
+        }
         NotificationHelper.ensureNotificationChannel(
             context = service,
             channelId = channelId,
@@ -177,6 +182,7 @@ object NotificationManager {
         ) {
             lightColor = Color.DKGRAY
             lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+            setShowBadge(false)
         }
         return channelId
     }

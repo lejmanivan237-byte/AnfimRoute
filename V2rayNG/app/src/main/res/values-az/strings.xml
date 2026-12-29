@@ -795,4 +795,9 @@
     <string name="anfim_notification_restart">Yenidən başlat</string>
     <string name="anfim_custom_config_note">Bu serverin öz konfiqi var: marşrutlaşdırma, DNS, fraqmentasiya və Mux buradan yox, ondan götürülür.</string>
     <string name="anfim_sharing_needs_password">Əvvəlcə proksi üçün istifadəçi adı və parol təyin edin</string>
+    <string name="anfim_logs">Jurnal</string>
+    <string name="anfim_sharing_login_required">Proksi üçün istifadəçi adı və parol lazımdır.</string>
+    <string name="anfim_menu_test">Yoxlama</string>
+    <string name="anfim_menu_list">Siyahı</string>
+    <string name="anfim_menu_delete">Silmə</string>
 </resources>

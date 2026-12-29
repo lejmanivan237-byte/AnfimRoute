@@ -813,4 +813,9 @@
     <string name="anfim_notification_restart">إعادة التشغيل</string>
     <string name="anfim_custom_config_note">لهذا الخادم إعداد خاص: التوجيه وDNS والتجزئة وMux تُؤخذ منه وليس من هنا.</string>
     <string name="anfim_sharing_needs_password">عيّن اسم مستخدم وكلمة مرور للوكيل أولاً</string>
+    <string name="anfim_logs">السجل</string>
+    <string name="anfim_sharing_login_required">يلزم اسم مستخدم وكلمة مرور للوكيل.</string>
+    <string name="anfim_menu_test">الاختبار</string>
+    <string name="anfim_menu_list">القائمة</string>
+    <string name="anfim_menu_delete">الحذف</string>
 </resources>

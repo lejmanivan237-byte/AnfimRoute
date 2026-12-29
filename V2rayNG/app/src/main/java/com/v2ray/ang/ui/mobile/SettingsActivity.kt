@@ -451,7 +451,8 @@ fun SettingsScreen(
                     )
                     PrefSwitch(
                         title = stringResource(R.string.title_pref_proxy_sharing_enabled),
-                        summary = stringResource(R.string.summary_pref_proxy_sharing_enabled),
+                        summary = stringResource(R.string.summary_pref_proxy_sharing_enabled) + "\n" +
+                            stringResource(R.string.anfim_sharing_login_required),
                         checked = proxySharing,
                         enabled = effectiveLocalProxy,
                         onCheckedChange = { share ->

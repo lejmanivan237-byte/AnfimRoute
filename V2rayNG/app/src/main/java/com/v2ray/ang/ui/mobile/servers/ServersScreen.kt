@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.mobile.servers
 
+import com.v2ray.ang.ui.mobile.settings.SectionHeader
 import androidx.compose.runtime.mutableFloatStateOf
 import android.os.SystemClock
 import kotlinx.coroutines.delay
@@ -858,8 +859,11 @@ private fun ServersMenu(
         row(MainMoreMenuAction.DeleteAll, AnfimIcons.TRASH, danger = true),
     )
     AnfimSheet(title = stringResource(R.string.anfim_tab_servers), onDismiss = onDismiss) { close ->
+        SectionHeader(stringResource(R.string.anfim_menu_test))
         SheetGroup(first) { close(it.onClick) }
+        SectionHeader(stringResource(R.string.anfim_menu_list))
         SheetGroup(second) { close(it.onClick) }
+        SectionHeader(stringResource(R.string.anfim_menu_delete))
         SheetGroup(destructive) { close(it.onClick) }
     }
 }

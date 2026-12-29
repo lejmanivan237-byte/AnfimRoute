@@ -184,7 +184,7 @@ fun LogcatScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = stringResource(R.string.title_logcat),
+                        text = stringResource(R.string.anfim_logs),
                         style = TextStyle(fontSize = 25.6.sp, fontWeight = FontWeight(750), letterSpacing = (-0.03).em),
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.weight(1f),
@@ -228,7 +228,7 @@ fun LogcatScreen(
 
     if (showMenu) {
         ActionSheet(
-            title = stringResource(R.string.title_logcat),
+            title = stringResource(R.string.anfim_logs),
             actions = listOf(
                 SheetAction(stringResource(R.string.acc_copy_log)) { viewModel.copyLogcat() },
                 SheetAction(stringResource(R.string.acc_share_log)) { onShareLogcat() },

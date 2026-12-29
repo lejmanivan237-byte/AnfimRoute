@@ -30,7 +30,10 @@
     "remarks": "Bypass Russia domains",
     "outboundTag": "direct",
     "domain": [
-      "geosite:category-ru"
+      "geosite:category-ru",
+      "domain:ru",
+      "domain:su",
+      "domain:xn--p1ai"
     ]
   },
   {

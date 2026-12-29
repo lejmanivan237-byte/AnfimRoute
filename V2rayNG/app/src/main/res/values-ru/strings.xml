@@ -3,7 +3,7 @@
     <string name="app_name" translatable="false">AnfimRoute</string>
     <string name="app_widget_name">AnfimRoute</string>
     <string name="app_tile_name">AnfimRoute</string>
-    <string name="app_tile_first_use">Добавьте профиль в приложении перед использованием этой функции.</string>
+    <string name="app_tile_first_use">Добавьте сервер в приложении перед использованием этой функции.</string>
     <string name="navigation_drawer_open">Открыть панель навигации</string>
     <string name="navigation_drawer_close">Закрыть панель навигации</string>
     <string name="migration_success">Данные успешно перенесены!</string>
@@ -27,11 +27,11 @@
     <string name="toast_services_failure">Сбой при запуске служб</string>
 
     <!--ServerActivity-->
-    <string name="title_server">Профиль</string>
-    <string name="menu_item_add_config">Добавить профиль</string>
-    <string name="menu_item_save_config">Сохранить профиль</string>
-    <string name="menu_item_edit_config">Изменить профиль</string>
-    <string name="menu_item_del_config">Удалить профиль</string>
+    <string name="title_server">Сервер</string>
+    <string name="menu_item_add_config">Добавить сервер</string>
+    <string name="menu_item_save_config">Сохранить сервер</string>
+    <string name="menu_item_edit_config">Изменить сервер</string>
+    <string name="menu_item_del_config">Удалить сервер</string>
     <string name="menu_item_import_config_qrcode">Импорт из QR-кода</string>
     <string name="menu_item_import_config_clipboard">Импорт из буфера обмена</string>
     <string name="menu_item_import_config_local">Импорт из файла</string>
@@ -46,10 +46,10 @@
     <string name="menu_item_import_config_manually_wireguard">Добавить WireGuard</string>
     <string name="menu_item_import_config_manually_hysteria2">Добавить Hysteria2</string>
     <string name="menu_item_import_config_manually_masque">Добавить MASQUE</string>
-    <string name="confirm_delete_visible_profiles">Удалить все отображаемые профили?</string>
-    <string name="confirm_delete_duplicate_profiles">Удалить все отображаемые дубликаты профилей?</string>
-    <string name="confirm_delete_invalid_profiles">Выполните проверку перед удалением! Удалить все отображаемые нерабочие профили?</string>
-    <string name="confirm_delete_profile">Удалить этот профиль?</string>
+    <string name="confirm_delete_visible_profiles">Удалить все отображаемые серверы?</string>
+    <string name="confirm_delete_duplicate_profiles">Удалить все отображаемые дубликаты серверов?</string>
+    <string name="confirm_delete_invalid_profiles">Выполните проверку перед удалением! Удалить все отображаемые нерабочие серверы?</string>
+    <string name="confirm_delete_profile">Удалить этот сервер?</string>
     <string name="confirm_delete_policy_group">Удалить эту политику группы?</string>
     <string name="confirm_delete_proxy_chain_member">Удалить этого участника цепочки прокси?</string>
     <string name="confirm_delete_routing_rule">Удалить это правило маршрутизации?</string>
@@ -119,16 +119,16 @@
     <string name="toast_none_data">Ничего нет</string>
     <string name="toast_incorrect_protocol">Неправильный протокол</string>
     <string name="toast_decoding_failed">Невозможно декодировать</string>
-    <string name="title_file_chooser">Выберите профиль</string>
+    <string name="title_file_chooser">Выберите сервер</string>
     <string name="toast_require_file_manager">Установите файловый менеджер</string>
-    <string name="server_customize_config">Изменить профиль</string>
-    <string name="toast_config_file_invalid">Неправильный профиль</string>
+    <string name="server_customize_config">Изменить сервер</string>
+    <string name="toast_config_file_invalid">Неправильный конфиг</string>
     <string name="server_lab_content">Данные</string>
     <string name="toast_none_data_clipboard">В буфере обмена нет данных</string>
     <string name="toast_invalid_url">Неправильный URL</string>
     <string name="toast_insecure_url_protocol">Не используйте небезопасный HTTP-протокол в адресе подписки</string>
     <string name="server_lab_need_inbound">Убедитесь, что входящий порт соответствует настройкам</string>
-    <string name="toast_malformed_json">Профиль повреждён</string>
+    <string name="toast_malformed_json">Конфиг повреждён</string>
     <string name="server_lab_request_host6">Узел (SNI) (необязательно)</string>
     <string name="toast_action_not_allowed">Это действие запрещено</string>
     <string name="server_obfs_password">Пароль obfs</string>
@@ -201,10 +201,10 @@
     <string name="subscription_updater_job_tips">Задача будет выполняться в фоновом режиме, информация о ходе выполнения будет отображаться в уведомлении.</string>
     <string name="title_pref_auto_test_after_update_subscription">Автопроверка после обновления подписки</string>
     <string name="summary_pref_auto_test_after_update_subscription">Автоматическая проверка занимает много времени. Если включено, задача выполняется в фоновом режиме; иначе — для текущей вкладки.</string>
-    <string name="title_pref_auto_remove_invalid_after_test">Автоудаление нерабочих профилей после проверки</string>
-    <string name="summary_pref_auto_remove_invalid_after_test">Результаты проверки могут быть неточными, восстановление удалённых профилей невозможно</string>
-    <string name="title_pref_auto_sort_after_test">Автосортировка профилей</string>
-    <string name="summary_pref_auto_sort_after_test">Автоматическая сортировка профилей после проверки (результаты проверки могут быть неточными)</string>
+    <string name="title_pref_auto_remove_invalid_after_test">Автоудаление нерабочих серверов после проверки</string>
+    <string name="summary_pref_auto_remove_invalid_after_test">Результаты проверки могут быть неточными, восстановление удалённых серверов невозможно</string>
+    <string name="title_pref_auto_sort_after_test">Автосортировка серверов</string>
+    <string name="summary_pref_auto_sort_after_test">Автоматическая сортировка серверов после проверки (результаты проверки могут быть неточными)</string>
 
     <string name="title_mux_settings">Настройки мультиплексирования</string>
     <string name="title_pref_mux_enabled">Использовать мультиплексирование</string>
@@ -282,26 +282,26 @@
     <string name="summary_pref_socks_port">Порт локального прокси</string>
     <string name="title_pref_dynamic_socks_port">Динамически менять порт локального прокси</string>
     <string name="summary_pref_dynamic_socks_port">Использовать случайный порт локального прокси для каждого входящего подключения</string>
-    <string name="title_pref_socks_username">Пользователь локального прокси (необязательно)</string>
+    <string name="title_pref_socks_username">Пользователь локального прокси</string>
     <string name="summary_pref_socks_username">Имя пользователя</string>
-    <string name="title_pref_socks_password">Пароль локального прокси (необязательно)</string>
+    <string name="title_pref_socks_password">Пароль локального прокси</string>
     <string name="summary_pref_socks_password">Пароль</string>
 
     <string name="title_pref_local_dns_port">Порт локального сервера DNS</string>
     <string name="summary_pref_local_dns_port">Порт локального сервера DNS</string>
 
-    <string name="title_pref_confirm_remove">Подтверждать удаление профиля</string>
-    <string name="summary_pref_confirm_remove">Обязательное подтверждение удаления профиля</string>
+    <string name="title_pref_confirm_remove">Подтверждать удаление сервера</string>
+    <string name="summary_pref_confirm_remove">Обязательное подтверждение удаления сервера</string>
 
 
     <string name="title_pref_append_http_proxy">Дополнительный HTTP-прокси</string>
     <string name="summary_pref_append_http_proxy">Браузеры и поддерживаемые приложения смогут использовать HTTP-прокси напрямую, минуя виртуальный сетевой адаптер (Android 10+)</string>
 
-    <string name="title_pref_double_column_display">Профили в два столбца</string>
-    <string name="summary_pref_double_column_display">Список профилей отображается двумя столбцами, что позволяет показать больше информации на экране</string>
+    <string name="title_pref_double_column_display">Серверы в два столбца</string>
+    <string name="summary_pref_double_column_display">Список серверов отображается двумя столбцами, что позволяет показать больше информации на экране</string>
 
     <string name="title_pref_group_all_display">Показывать вкладку «Все»</string>
-    <string name="summary_pref_group_all_display">Вкладка, объединяющая профили из всех групп</string>
+    <string name="summary_pref_group_all_display">Вкладка, объединяющая серверы из всех групп</string>
 
     <!-- AboutActivity -->
     <string name="title_pref_feedback">Обратная связь</string>
@@ -347,10 +347,10 @@
     <string name="logcat_clear">Очистить</string>
     <string name="logcat_share">Поделиться журналом</string>
     <string name="title_service_restart">Перезапуск службы</string>
-    <string name="title_del_all_config">Удалить профили</string>
-    <string name="title_del_duplicate_config">Удалить дубликаты профилей</string>
-    <string name="title_del_invalid_config">Удалить нерабочие профили</string>
-    <string name="title_export_all">Экспорт профилей в буфер обмена</string>
+    <string name="title_del_all_config">Удалить серверы</string>
+    <string name="title_del_duplicate_config">Удалить дубликаты серверов</string>
+    <string name="title_del_invalid_config">Удалить нерабочие серверы</string>
+    <string name="title_export_all">Экспорт серверов в буфер обмена</string>
     <string name="title_sub_setting">Подписки</string>
     <string name="sub_setting_remarks">Название</string>
     <string name="sub_setting_url">URL (необязательно)</string>
@@ -362,27 +362,27 @@
     <string name="sub_allow_insecure_url">Разрешать незащищённые HTTP-адреса</string>
     <string name="sub_setting_pre_profile">Входной прокси</string>
     <string name="sub_setting_next_profile">Выходной прокси</string>
-    <string name="sub_setting_pre_profile_tip">Убедитесь, что профиль с таким названием существует и его название уникально.</string>
-    <string name="sub_setting_entry_proxy_tip">Выбранный прокси добавляется перед каждым профилем подписки и становится входным участником цепочки прокси для этого профиля.</string>
-    <string name="sub_setting_exit_proxy_tip">Выбранный прокси добавляется после каждого профиля подписки и становится выходным участником цепочки прокси для этого профиля.</string>
+    <string name="sub_setting_pre_profile_tip">Убедитесь, что сервер с таким названием существует и его название уникально.</string>
+    <string name="sub_setting_entry_proxy_tip">Выбранный прокси добавляется перед каждым сервером подписки и становится входным участником цепочки прокси для этого сервера.</string>
+    <string name="sub_setting_exit_proxy_tip">Выбранный прокси добавляется после каждого сервера подписки и становится выходным участником цепочки прокси для этого сервера.</string>
     <string name="toast_invalid_update_interval">Неправильный интервал обновления. Минимум 15 минут.</string>
     <string name="title_sub_update">Обновить подписку</string>
     <string name="title_ping_all_server">Проверить TCP-задержку</string>
     <string name="title_real_ping_all_server">Проверить реальную задержку</string>
     <string name="title_user_asset_setting">Файлы ресурсов</string>
     <string name="title_sort_by_test_results">Сортировать по результатам теста</string>
-    <string name="title_filter_config">Фильтр профилей</string>
+    <string name="title_filter_config">Фильтр серверов</string>
     <string name="filter_config_all">Все</string>
     <string name="summary_scan_qrcode">Нажмите на экран, чтобы открыть камеру для сканирования</string>
-    <string name="title_del_duplicate_config_count">Удалено дубликатов профилей: %d</string>
-    <string name="title_del_config_count">Удалено профилей: %d</string>
-    <string name="title_import_config_count">Импортировано профилей: %d</string>
-    <string name="title_export_config_count">Экспортировано профилей: %d</string>
+    <string name="title_del_duplicate_config_count">Удалено дубликатов серверов: %d</string>
+    <string name="title_del_config_count">Удалено серверов: %d</string>
+    <string name="title_import_config_count">Импортировано серверов: %d</string>
+    <string name="title_export_config_count">Экспортировано серверов: %d</string>
     <plurals name="title_update_config_count">
-        <item quantity="one">Обновлён %1$d профиль</item>
-        <item quantity="few">Обновлено %1$d профиля</item>
-        <item quantity="many">Обновлено %1$d профилей</item>
-        <item quantity="other">Обновлено %1$d профиля</item>
+        <item quantity="one">Обновлён %1$d сервер</item>
+        <item quantity="few">Обновлено %1$d сервера</item>
+        <item quantity="many">Обновлено %1$d серверов</item>
+        <item quantity="other">Обновлено %1$d сервера</item>
     </plurals>
     <plurals name="title_update_asset_count">
         <item quantity="one">Обновлён %1$d файл ресурсов</item>
@@ -390,10 +390,10 @@
         <item quantity="many">Обновлено %1$d файлов ресурсов</item>
         <item quantity="other">Обновлено %1$d файла ресурсов</item>
     </plurals>
-    <string name="title_update_subscription_result">Обновлено профилей: %1$d (успешно: %2$d, ошибки: %3$d, пропущено: %4$d)</string>
+    <string name="title_update_subscription_result">Обновлено серверов: %1$d (успешно: %2$d, ошибки: %3$d, пропущено: %4$d)</string>
     <string name="title_update_subscription_no_subscription">Нет подписок</string>
-    <string name="toast_server_not_found_in_group">Выбранный профиль не найден в текущей группе</string>
-    <string name="title_locate_selected_config">Найти выбранный профиль</string>
+    <string name="toast_server_not_found_in_group">Выбранный сервер не найден в текущей группе</string>
+    <string name="title_locate_selected_config">Найти выбранный сервер</string>
 
     <string name="tasker_start_service">Запуск службы</string>
     <string name="tasker_setting_confirm">Подтвердить</string>
@@ -426,7 +426,7 @@
 
     <string name="connection_test_pending">Проверить соединение</string>
     <string name="connection_test_testing">Проверка…</string>
-    <string name="connection_test_testing_count">Проверка профилей (%d)…</string>
+    <string name="connection_test_testing_count">Проверка серверов (%d)…</string>
     <string name="connection_test_available">Соединение установлено за %1$s</string>
     <string name="server_test_delay_value">%1$d мс</string>
     <string name="connection_test_error">Ошибка проверки соединения: %s</string>
@@ -478,11 +478,11 @@
     <string name="title_configuration_backup_restore">Резервирование и восстановление</string>
     <string name="title_configuration_backup">Резервирование конфигурации</string>
     <string name="title_configuration_restore">Восстановление конфигурации</string>
-    <string name="title_profile_storage_cleanup">Исправить хранилище профилей</string>
-    <string name="summary_profile_storage_cleanup">Удалить данные неиспользуемых профилей</string>
-    <string name="message_profile_storage_cleanup">Удалить данные профилей, которые больше не используются ни в одной группе? Выбранный профиль и данные, которые нельзя с уверенностью отнести к неиспользуемым, будут сохранены.</string>
-    <string name="toast_profile_storage_cleanup">Удалено неиспользуемых профилей: %1$d</string>
-    <string name="toast_profile_storage_cleanup_skipped">Не удалось достоверно определить неиспользуемые данные профилей. Ничего не удалено.</string>
+    <string name="title_profile_storage_cleanup">Исправить хранилище серверов</string>
+    <string name="summary_profile_storage_cleanup">Удалить данные неиспользуемых серверов</string>
+    <string name="message_profile_storage_cleanup">Удалить данные серверов, которые больше не используются ни в одной группе? Выбранный сервер и данные, которые нельзя с уверенностью отнести к неиспользуемым, будут сохранены.</string>
+    <string name="toast_profile_storage_cleanup">Удалено неиспользуемых серверов: %1$d</string>
+    <string name="toast_profile_storage_cleanup_skipped">Не удалось достоверно определить неиспользуемые данные серверов. Ничего не удалено.</string>
     <string name="title_configuration_share">Поделиться конфигурацией</string>
     <string name="title_webdav_config_setting">Настройки WebDAV</string>
     <string name="title_webdav_config_setting_unknown">Необходимо настроить WebDAV</string>
@@ -492,7 +492,7 @@
     <string name="title_webdav_remote_path">Удалённый путь (необязательно)</string>
 
     <string name="share_method_qrcode">QR-код</string>
-    <string name="share_method_clipboard">Копировать ссылку профиля</string>
+    <string name="share_method_clipboard">Копировать ссылку сервера</string>
     <string name="share_method_full_content">Копировать полную конфигурацию</string>
     <string name="action_edit">Изменить</string>
     <string name="action_delete">Удалить</string>
@@ -525,7 +525,7 @@
     <string name="routing_preset_russia_whitelist">Белый список России</string>
 
     <string-array name="vpn_bypass_lan">
-        <item>Как в профиле</item>
+        <item>Как в настройках сервера</item>
         <item>Обходит</item>
         <item>Не обходит</item>
     </string-array>
@@ -560,7 +560,7 @@
     <string name="acc_stop">Остановить службу</string>
     <string name="acc_back">Назад</string>
     <string name="acc_search">Поиск</string>
-    <string name="acc_add">Добавить профиль</string>
+    <string name="acc_add">Добавить сервер</string>
     <string name="acc_more">Дополнительные параметры</string>
     <string name="acc_selected_server">Выбран</string>
     <string name="acc_share_subscription">Поделиться ссылкой на подписку</string>
@@ -601,9 +601,9 @@
     <!-- AnfimRoute home and first launch -->
     <string name="anfim_status_connected">Подключено</string>
     <string name="anfim_status_connecting">Подключение…</string>
-    <string name="anfim_hint_connect">Нажми кнопку, чтобы подключиться</string>
+    <string name="anfim_hint_connect">Нажмите кнопку, чтобы подключиться</string>
     <string name="anfim_hint_connecting">Устанавливаем соединение</string>
-    <string name="anfim_hint_no_server">Добавь подписку и выбери сервер</string>
+    <string name="anfim_hint_no_server">Добавьте подписку и выберите сервер</string>
     <string name="anfim_check_connection">Проверить соединение</string>
     <string name="anfim_no_server">Сервер не выбран</string>
     <string name="anfim_expand">Развернуть</string>
@@ -678,7 +678,7 @@
     <string name="anfim_joined">%1$s, %2$s</string>
     <string name="anfim_updated">Обновлено</string>
     <string name="anfim_show_more">Показать ещё %1$d из %2$d</string>
-    <string name="anfim_no_favorites">В избранном пусто. Открой меню «⋯» у сервера и добавь его.</string>
+    <string name="anfim_no_favorites">В избранном пусто. Откройте меню «⋯» у сервера и добавьте его.</string>
     <string name="anfim_nothing_found">Серверы не найдены. Измени поиск или фильтры.</string>
     <string name="anfim_no_servers">Здесь пока нет серверов</string>
     <string name="anfim_show_all">Показать все серверы</string>
@@ -691,7 +691,7 @@
         <item quantity="other">%1$d группы</item>
     </plurals>
     <string name="anfim_settings_search">Найти настройку</string>
-    <string name="anfim_settings_nothing">Ничего не нашлось. Попробуй другое слово.</string>
+    <string name="anfim_settings_nothing">Ничего не нашлось. Попробуйте другое слово.</string>
     <string name="anfim_group_connection">Подключение</string>
     <string name="anfim_group_traffic">Трафик</string>
     <string name="anfim_group_expert">Для опытных</string>
@@ -803,4 +803,28 @@
     <string name="anfim_notification_restart">Перезапустить</string>
     <string name="anfim_custom_config_note">У выбранного сервера свой конфиг: маршрутизация, DNS, фрагментация и Mux берутся из него, а не отсюда.</string>
     <string name="anfim_sharing_needs_password">Сначала задайте имя пользователя и пароль прокси</string>
+    <string name="anfim_logs">Журнал</string>
+    <string name="anfim_sharing_login_required">Нужны имя пользователя и пароль прокси.</string>
+    <string name="anfim_menu_test">Проверка</string>
+    <string name="anfim_menu_list">Список</string>
+    <string name="anfim_menu_delete">Удаление</string>
+    <string name="anfim_rule_bittorrent">BitTorrent напрямую</string>
+    <string name="anfim_rule_udp443">Блокировать UDP 443</string>
+    <string name="anfim_rule_google">Google через прокси</string>
+    <string name="anfim_rule_lan_ip">Локальные адреса напрямую</string>
+    <string name="anfim_rule_lan_domain">Локальные домены напрямую</string>
+    <string name="anfim_rule_foreign_dns_ip">Зарубежные DNS (адреса) через прокси</string>
+    <string name="anfim_rule_foreign_dns_domain">Зарубежные DNS (домены) через прокси</string>
+    <string name="anfim_rule_proxy_ip">Адреса из списка через прокси</string>
+    <string name="anfim_rule_gfw">Заблокированное в Китае через прокси</string>
+    <string name="anfim_rule_final_direct">Всё остальное напрямую</string>
+    <string name="anfim_rule_final_proxy">Всё остальное через прокси</string>
+    <string name="anfim_rule_cn_dns_ip">Китайские DNS (адреса) напрямую</string>
+    <string name="anfim_rule_cn_dns_domain">Китайские DNS (домены) напрямую</string>
+    <string name="anfim_rule_cn_ip">Китайские адреса напрямую</string>
+    <string name="anfim_rule_cn_domain">Китайские сайты напрямую</string>
+    <string name="anfim_rule_iran_domain">Иранские сайты напрямую</string>
+    <string name="anfim_rule_iran_ip">Иранские адреса напрямую</string>
+    <string name="anfim_rule_russia_domain">Российские сайты напрямую</string>
+    <string name="anfim_rule_russia_ip">Российские адреса напрямую</string>
 </resources>
