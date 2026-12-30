@@ -364,7 +364,7 @@ private fun RuleCard(
                     text = ruleTitle(ruleset.remarks),
                     style = TextStyle(fontSize = 16.2.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )

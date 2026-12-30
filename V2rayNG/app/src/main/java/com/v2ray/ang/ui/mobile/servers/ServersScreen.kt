@@ -850,7 +850,6 @@ private fun ServersMenu(
             onClick = onFoldAll,
         ),
         row(MainMoreMenuAction.UpdateSubscriptions, AnfimIcons.REFRESH),
-        row(MainMoreMenuAction.RestartService, AnfimIcons.POWER),
         row(MainMoreMenuAction.ExportAll, AnfimIcons.UP),
     )
     val destructive = listOf(

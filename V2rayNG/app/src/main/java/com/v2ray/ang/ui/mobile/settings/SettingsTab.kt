@@ -395,6 +395,15 @@ private fun HeroRow(title: String, summary: String, onClick: () -> Unit) {
     }
 }
 
+/** A Russian word matches its other endings too: "маршрутизацию" finds "Маршрутизация". */
+private fun matchesSearch(name: String, needle: String): Boolean =
+    name.contains(needle, ignoreCase = true) ||
+        needle.split(' ').filter { it.isNotEmpty() }.all { word ->
+            val russian = word.all { it.lowercaseChar() in 'а'..'я' || it.lowercaseChar() == 'ё' }
+            val stem = if (russian && word.length >= 5) word.dropLast(2) else word
+            name.contains(stem, ignoreCase = true)
+        }
+
 /** Matches by name: the sections of the list above and the settings that live on the inner pages. */
 @Composable
 private fun SearchResults(
@@ -428,11 +437,11 @@ private fun SearchResults(
     val rows = buildList<@Composable () -> Unit> {
         sections.forEach { section ->
             val name = stringResource(section.titleRes)
-            if (name.contains(needle, ignoreCase = true)) add { SettingsRow(name, section.open, section.iconPath) }
+            if (matchesSearch(name, needle)) add { SettingsRow(name, section.open, section.iconPath) }
         }
         SEARCHABLE.forEach { item ->
             val name = stringResource(item.titleRes)
-            if (name.contains(needle, ignoreCase = true)) add { SettingsRow(name, { onOpen(item.page) }, item.iconPath) }
+            if (matchesSearch(name, needle)) add { SettingsRow(name, { onOpen(item.page) }, item.iconPath) }
         }
     }
     if (rows.isEmpty()) {
