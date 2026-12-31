@@ -6,18 +6,24 @@ data class GitHubRelease(
     @SerializedName("tag_name")
     val tagName: String,
     @SerializedName("body")
-    val body: String,
+    val body: String? = null,
     @SerializedName("assets")
     val assets: List<Asset>,
     @SerializedName("prerelease")
     val prerelease: Boolean = false,
+    @SerializedName("draft")
+    val draft: Boolean = false,
     @SerializedName("published_at")
-    val publishedAt: String = ""
+    val publishedAt: String? = null,
+    @SerializedName("html_url")
+    val htmlUrl: String? = null
 ) {
     data class Asset(
         @SerializedName("name")
         val name: String,
         @SerializedName("browser_download_url")
-        val browserDownloadUrl: String
+        val browserDownloadUrl: String,
+        @SerializedName("size")
+        val size: Long = 0
     )
 }

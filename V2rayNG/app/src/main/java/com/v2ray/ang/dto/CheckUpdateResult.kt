@@ -5,6 +5,6 @@ data class CheckUpdateResult(
     val latestVersion: String? = null,
     val releaseNotes: String? = null,
     val downloadUrl: String? = null,
-    val error: String? = null,
-    val isPreRelease: Boolean = false
+    val publishedAt: String? = null,
+    val size: Long = 0
 )

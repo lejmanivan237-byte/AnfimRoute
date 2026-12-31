@@ -818,4 +818,8 @@
     <string name="anfim_rule_iran_ip">Iranian addresses direct</string>
     <string name="anfim_rule_russia_domain">Russian sites direct</string>
     <string name="anfim_rule_russia_ip">Russian addresses direct</string>
+    <string name="anfim_update_title">Update available</string>
+    <string name="anfim_update_whats_new">What’s new</string>
+    <string name="anfim_update_download">Download</string>
+    <string name="anfim_update_no_notes">No description</string>
 </resources>

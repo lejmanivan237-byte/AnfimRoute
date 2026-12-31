@@ -798,4 +798,8 @@
     <string name="anfim_menu_test">পরীক্ষা</string>
     <string name="anfim_menu_list">তালিকা</string>
     <string name="anfim_menu_delete">মুছে ফেলা</string>
+    <string name="anfim_update_title">নতুন আপডেট এসেছে</string>
+    <string name="anfim_update_whats_new">নতুন কী</string>
+    <string name="anfim_update_download">ডাউনলোড</string>
+    <string name="anfim_update_no_notes">কোনো বিবরণ নেই</string>
 </resources>

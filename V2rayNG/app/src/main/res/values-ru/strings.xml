@@ -827,4 +827,8 @@
     <string name="anfim_rule_iran_ip">Иранские адреса напрямую</string>
     <string name="anfim_rule_russia_domain">Российские сайты напрямую</string>
     <string name="anfim_rule_russia_ip">Российские адреса напрямую</string>
+    <string name="anfim_update_title">Вышло обновление!</string>
+    <string name="anfim_update_whats_new">Что нового</string>
+    <string name="anfim_update_download">Скачать</string>
+    <string name="anfim_update_no_notes">Описания нет</string>
 </resources>

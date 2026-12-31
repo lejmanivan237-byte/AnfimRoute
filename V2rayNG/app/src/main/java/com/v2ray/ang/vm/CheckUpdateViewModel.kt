@@ -6,19 +6,14 @@ import com.v2ray.ang.BuildConfig
 import com.v2ray.ang.R
 import com.v2ray.ang.core.CoreNativeManager
 import com.v2ray.ang.dto.CheckUpdateResult
-import com.v2ray.ang.handler.MmkvManager
 import com.v2ray.ang.handler.UpdateCheckerManager
+import com.v2ray.ang.handler.UpdateNotice
 import com.v2ray.ang.util.LogUtil
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 class CheckUpdateViewModel(application: Application) : BaseViewModel(application) {
-
-    private val _checkPreRelease = MutableStateFlow(
-        MmkvManager.decodeSettingsBool(AppConfig.PREF_CHECK_UPDATE_PRE_RELEASE, false)
-    )
-    val checkPreRelease: StateFlow<Boolean> = _checkPreRelease.asStateFlow()
 
     private val _updateResult = MutableStateFlow<CheckUpdateResult?>(null)
     val updateResult: StateFlow<CheckUpdateResult?> = _updateResult.asStateFlow()
@@ -28,18 +23,15 @@ class CheckUpdateViewModel(application: Application) : BaseViewModel(application
 
     val versionText: String by lazy {
         val libVersion = CoreNativeManager.getLibVersion()
-        "v${BuildConfig.VERSION_NAME} ($libVersion)"
-    }
-
-    fun toggleCheckPreRelease(enabled: Boolean) {
-        _checkPreRelease.value = enabled
-        MmkvManager.encodeSettings(AppConfig.PREF_CHECK_UPDATE_PRE_RELEASE, enabled)
+        "v${BuildConfig.ANFIM_VERSION} ($libVersion)"
     }
 
     fun checkForUpdates() {
         launchLoading {
             try {
-                val result = UpdateCheckerManager.checkForUpdate(_checkPreRelease.value)
+                val result = UpdateCheckerManager.checkForUpdate()
+                // So that the window on return to the app agrees with this answer.
+                UpdateNotice.remember(result)
                 if (result.hasUpdate) {
                     _updateResult.value = result
                     _showUpdateDialog.value = true

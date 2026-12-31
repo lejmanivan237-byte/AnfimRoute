@@ -800,4 +800,8 @@
     <string name="anfim_menu_test">Yoxlama</string>
     <string name="anfim_menu_list">Siyahı</string>
     <string name="anfim_menu_delete">Silmə</string>
+    <string name="anfim_update_title">Yeniləmə çıxdı</string>
+    <string name="anfim_update_whats_new">Nə yenilik var</string>
+    <string name="anfim_update_download">Endir</string>
+    <string name="anfim_update_no_notes">Təsvir yoxdur</string>
 </resources>

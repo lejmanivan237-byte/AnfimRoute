@@ -793,4 +793,8 @@
     <string name="anfim_menu_test">Kiểm tra</string>
     <string name="anfim_menu_list">Danh sách</string>
     <string name="anfim_menu_delete">Xóa</string>
+    <string name="anfim_update_title">Đã có bản cập nhật</string>
+    <string name="anfim_update_whats_new">Có gì mới</string>
+    <string name="anfim_update_download">Tải xuống</string>
+    <string name="anfim_update_no_notes">Không có mô tả</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.v2ray.ang.ui.mobile.main
 
+import com.v2ray.ang.ui.mobile.UpdateNoticeHost
 import android.content.Intent
 import android.net.VpnService
 import android.os.Build
@@ -109,6 +110,7 @@ open class MainActivity : HelperBaseComponentActivity() {
     override fun ScreenContent() {
         BackHandler { moveTaskToBack(false) }
         MainContent(mainViewModel, ::handleMainAction, ::navigateTo)
+        UpdateNoticeHost()
     }
 
     @Composable

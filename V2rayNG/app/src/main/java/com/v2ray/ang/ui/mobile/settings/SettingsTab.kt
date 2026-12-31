@@ -336,6 +336,7 @@ private fun RootSections(
                 trailingPath = AnfimIcons.EXTERNAL,
             )
         },
+        { SettingsRow(stringResource(R.string.update_check_for_update), { onNavigate(MainDestination.CheckUpdate) }, AnfimIcons.UP) },
         { SettingsRow(stringResource(R.string.title_about), { onNavigate(MainDestination.About) }, AnfimIcons.INFO) },
         inset = 60.dp,
     )
@@ -425,6 +426,7 @@ private fun SearchResults(
         Section(R.string.title_configuration_backup_restore, AnfimIcons.LAYERS) { onNavigate(MainDestination.BackupRestore) },
         Section(R.string.title_user_asset_setting, AnfimIcons.FILE) { onNavigate(MainDestination.UserAssets) },
         Section(R.string.anfim_logs, AnfimIcons.TEXT) { onNavigate(MainDestination.Logcat) },
+        Section(R.string.update_check_for_update, AnfimIcons.UP) { onNavigate(MainDestination.CheckUpdate) },
         Section(R.string.title_about, AnfimIcons.INFO) { onNavigate(MainDestination.About) },
         Section(R.string.anfim_appearance, AnfimIcons.PALETTE) { onOpen(SettingsPageId.APPEARANCE) },
     ) + ADVANCED_TITLES.map { title ->

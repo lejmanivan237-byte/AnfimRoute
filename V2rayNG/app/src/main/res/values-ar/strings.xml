@@ -818,4 +818,8 @@
     <string name="anfim_menu_test">الاختبار</string>
     <string name="anfim_menu_list">القائمة</string>
     <string name="anfim_menu_delete">الحذف</string>
+    <string name="anfim_update_title">يتوفر تحديث</string>
+    <string name="anfim_update_whats_new">ما الجديد</string>
+    <string name="anfim_update_download">تنزيل</string>
+    <string name="anfim_update_no_notes">لا يوجد وصف</string>
 </resources>

@@ -13,66 +13,58 @@ import com.v2ray.ang.util.LogUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** Looks for an official release of AnfimRoute newer than the installed one. */
 object UpdateCheckerManager {
-    suspend fun checkForUpdate(includePreRelease: Boolean = false): CheckUpdateResult = withContext(Dispatchers.IO) {
-        val url = if (includePreRelease) {
-            AppConfig.APP_API_URL
-        } else {
-            AppConfig.APP_API_URL.concatUrl("latest")
-        }
+    suspend fun checkForUpdate(): CheckUpdateResult = withContext(Dispatchers.IO) {
+        val list = fetch(AppConfig.APP_API_URL + "?per_page=30")
+            ?: throw IllegalStateException("Failed to get response")
+        val releases = JsonUtil.fromJsonSafe(list, Array<GitHubRelease>::class.java)
+            ?: throw IllegalStateException("Unexpected response")
 
-        val proxyUsername = SettingsManager.getSocksUsername()
-        val proxyPassword = SettingsManager.getSocksPassword()
+        // Test builds are published as pre-releases, so only official releases are offered.
+        // Many test builds can push the official one off the list, hence the second request.
+        val release = releases
+            .filterNot { it.prerelease || it.draft }
+            .maxWithOrNull { a, b -> compareVersions(versionOf(a), versionOf(b)) }
+            ?: fetch(AppConfig.APP_API_URL.concatUrl("latest"))
+                ?.let { JsonUtil.fromJsonSafe(it, GitHubRelease::class.java) }
+            ?: return@withContext CheckUpdateResult(hasUpdate = false)
 
-        var response = HttpUtil.getUrlContent(
+        val version = versionOf(release)
+        LogUtil.i(AppConfig.TAG, "Latest release: $version (current: ${BuildConfig.ANFIM_VERSION})")
+        if (!isNewer(version)) return@withContext CheckUpdateResult(hasUpdate = false)
+
+        val asset = assetFor(release, Build.SUPPORTED_ABIS.firstOrNull().orEmpty())
+        CheckUpdateResult(
+            hasUpdate = true,
+            latestVersion = version,
+            releaseNotes = release.body.orEmpty(),
+            // Without a fitting file the page of the release is opened.
+            downloadUrl = asset?.browserDownloadUrl ?: release.htmlUrl,
+            publishedAt = release.publishedAt,
+            size = asset?.size ?: 0
+        )
+    }
+
+    fun isNewer(version: String): Boolean =
+        version.isNotBlank() && compareVersions(version, BuildConfig.ANFIM_VERSION) > 0
+
+    /** Tags look like "v1.1" or "v1.1-60", where the last number counts builds. */
+    private fun versionOf(release: GitHubRelease): String =
+        release.tagName.removePrefix("v").substringBefore("-")
+
+    private fun fetch(url: String): String? {
+        val direct = HttpUtil.getUrlContent(UrlContentRequest(url = url, timeout = 5000))
+        if (!direct.isNullOrEmpty()) return direct
+        return HttpUtil.getUrlContent(
             UrlContentRequest(
                 url = url,
-                timeout = 5000
+                timeout = 5000,
+                httpPort = SettingsManager.getHttpPort(),
+                proxyUsername = SettingsManager.getSocksUsername(),
+                proxyPassword = SettingsManager.getSocksPassword()
             )
-        )
-        if (response.isNullOrEmpty()) {
-            val httpPort = SettingsManager.getHttpPort()
-            response = HttpUtil.getUrlContent(
-                UrlContentRequest(
-                    url = url,
-                    timeout = 5000,
-                    httpPort = httpPort,
-                    proxyUsername = proxyUsername,
-                    proxyPassword = proxyPassword
-                )
-            )
-                ?: throw IllegalStateException("Failed to get response")
-        }
-
-        val latestRelease = if (includePreRelease) {
-            JsonUtil.fromJsonSafe(response, Array<GitHubRelease>::class.java)
-                ?.firstOrNull()
-                ?: throw IllegalStateException("No pre-release found")
-        } else {
-            JsonUtil.fromJsonSafe(response, GitHubRelease::class.java)
-        }
-        if (latestRelease == null) {
-            return@withContext CheckUpdateResult(hasUpdate = false)
-        }
-
-        val latestVersion = latestRelease.tagName.removePrefix("v")
-        LogUtil.i(
-            AppConfig.TAG,
-            "Found new version: $latestVersion (current: ${BuildConfig.VERSION_NAME})"
-        )
-
-        return@withContext if (compareVersions(latestVersion, BuildConfig.VERSION_NAME) > 0) {
-            val downloadUrl = getDownloadUrl(latestRelease, Build.SUPPORTED_ABIS[0])
-            CheckUpdateResult(
-                hasUpdate = true,
-                latestVersion = latestVersion,
-                releaseNotes = latestRelease.body,
-                downloadUrl = downloadUrl,
-                isPreRelease = latestRelease.prerelease
-            )
-        } else {
-            CheckUpdateResult(hasUpdate = false)
-        }
+        )?.takeIf { it.isNotEmpty() }
     }
 
     private fun compareVersions(version1: String, version2: String): Int {
@@ -80,27 +72,16 @@ object UpdateCheckerManager {
         val v2 = version2.split(".")
 
         for (i in 0 until maxOf(v1.size, v2.size)) {
-            val num1 = if (i < v1.size) v1[i].toInt() else 0
-            val num2 = if (i < v2.size) v2[i].toInt() else 0
-            if (num1 != num2) return num1 - num2
+            val num1 = v1.getOrNull(i)?.toIntOrNull() ?: 0
+            val num2 = v2.getOrNull(i)?.toIntOrNull() ?: 0
+            if (num1 != num2) return num1.compareTo(num2)
         }
         return 0
     }
 
-    private fun getDownloadUrl(release: GitHubRelease, abi: String): String {
-        val fDroid = "fdroid"
-
-        val assetsByAbi = release.assets.filter {
-            (it.name.contains(abi, true))
-        }
-
-        val asset = if (BuildConfig.APPLICATION_ID.contains(fDroid, ignoreCase = true)) {
-            assetsByAbi.firstOrNull { it.name.contains(fDroid) }
-        } else {
-            assetsByAbi.firstOrNull { !it.name.contains(fDroid) }
-        }
-
-        return asset?.browserDownloadUrl
-            ?: throw IllegalStateException("No compatible APK found")
+    private fun assetFor(release: GitHubRelease, abi: String): GitHubRelease.Asset? {
+        val apks = release.assets.filter { it.name.endsWith(".apk", ignoreCase = true) }
+        val own = if (abi == "arm64-v8a") apks.firstOrNull { it.name.contains("arm64", true) } else null
+        return own ?: apks.firstOrNull { it.name.contains("universal", true) }
     }
 }

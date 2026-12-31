@@ -812,4 +812,8 @@
     <string name="anfim_rule_iran_ip">繞過伊朗IP</string>
     <string name="anfim_rule_russia_domain">繞過俄羅斯網域</string>
     <string name="anfim_rule_russia_ip">繞過俄羅斯IP</string>
+    <string name="anfim_update_title">發現新版本</string>
+    <string name="anfim_update_whats_new">更新內容</string>
+    <string name="anfim_update_download">下載</string>
+    <string name="anfim_update_no_notes">暫無說明</string>
 </resources>
